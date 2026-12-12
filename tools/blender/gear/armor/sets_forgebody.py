@@ -67,9 +67,13 @@ def _cut(o, co, no, sel=None, drop=None):
     return o
 
 
-def _front(K, x, z, lift=0.016, front=True):
-    """point `lift` above the skin where a ray along Y from in front of (behind) the body meets it (None: no hit)"""
+def _front(K, x, z, lift=0.016, front=True, near=False):
+    """point `lift` above the skin where a ray along Y from in front of (behind) the body meets it (None: no hit).
+    near: when the ray misses (the line was tuned on the authoring body; a narrower body is not under it everywhere)
+    take the nearest skin point instead, so a guide path keeps all its points on every body"""
     ok, loc, nrm, _f = K.c.ref.ray_cast(Vector((x, -1.0 if front else 1.0, z)), Vector((0, 1.0 if front else -1.0, 0)))
+    if not ok and near:
+        ok, loc, nrm, _f = K.c.ref.closest_point_on_mesh(Vector((x, -0.25 if front else 0.25, z)))
     return (np.array(loc) + np.array(nrm) * lift) if ok else None
 
 
@@ -390,6 +394,7 @@ def _robe_edge(K, drop=0.020, lift=0.02):
 def t1(K):
     _mats()
     c, B = K.c, K.B
+    K.opts["helm"] = dict(force_hide=("hair",))
     with K.slot("helm"):
         _headband(K, "brow_rag", "fb_bandage", z=1.746, width=0.036, off=0.0065, tilt=0.006, roll=0.012, knot_a=math.pi + 0.95, tails=(0.11, 0.065))
     with K.slot("chest"):
@@ -443,9 +448,9 @@ def t2(K):
         nk = lambda p: math.hypot(p.x, p.y - 0.035) < 0.090                    # round the neck only (the shoulders stay covered)
         _cut(vest, (0, 0, 1.530), (0, 0, 1), sel=lambda p: nk(p) and p.z > 1.49, drop=lambda p: nk(p) and p.z > 1.530)
         _cut(vest, (0, 0, 0), (0, 0, 0.0001), drop=lambda p: p.y < 0.045 and p.z > 1.325 and xr(p.z) < p.x < xl(p.z))
-        la = [_front(K, xr(z) - 0.012, z) for z in (1.315, 1.36, 1.41, 1.46, 1.505)] + [(-0.080, 0.02, 1.540), (-0.058, 0.11, 1.530), (0.0, 0.135, 1.525),
+        la = [_front(K, xr(z) - 0.012, z, near=True) for z in (1.315, 1.36, 1.41, 1.46, 1.505)] + [(-0.080, 0.02, 1.540), (-0.058, 0.11, 1.530), (0.0, 0.135, 1.525),
                                                                                        (0.058, 0.11, 1.530), (0.080, 0.02, 1.540)]
-        lb = [(0.080, 0.03, 1.540)] + [_front(K, xl(z) + 0.012, z) for z in (1.505, 1.46, 1.41, 1.36, 1.31, 1.26, 1.21, 1.16, 1.115, 1.085)]
+        lb = [(0.080, 0.03, 1.540)] + [_front(K, xl(z) + 0.012, z, near=True) for z in (1.505, 1.46, 1.41, 1.36, 1.31, 1.26, 1.21, 1.16, 1.115, 1.085)]
         _band(K, "binding_r", "fb_dark", la, width=0.028, thick=0.004, off=0.0160, only=BODY_BONES + ("neck_01",))
         _band(K, "binding_l", "fb_dark", lb, width=0.028, thick=0.005, off=0.0178)
         K.skirt("peplum", "fb_vest", z_top=1.05, z_bot=0.885, gap_top=0.023, gap_bot=0.052, nv=5, folds=((6, 0.022, 0.2),), calf=0.0)
@@ -470,6 +475,7 @@ def t2(K):
 def t3(K):
     _mats()
     c, B = K.c, K.B
+    K.opts["helm"] = dict(force_hide=("hair",))
     with K.slot("helm"):
         o, P = K.circlet("circlet", "bronze", z=1.750, arc=104.0, r=0.0085, lift=0.0068)
         mid = P[len(P) // 2]

@@ -9,6 +9,8 @@ Conventions (see game/assets/gear/armor/REGIONS.md):
 """
 from contextlib import contextmanager
 from gearlib import *
+import drapefix
+import bodyfit
 
 L1, L2, L3 = 0.0055, 0.0095, 0.0145
 ARM_Y, ARM_Z = 0.068, 1.438
@@ -53,13 +55,22 @@ HOOD_POINT = [(1.455, 0.030, 0.165, 0.122, 0.150), (1.52, 0.020, 0.112, 0.098, 0
 
 
 class Kit:
-    def __init__(self, c, cls, look):
+    def __init__(self, c, cls, look, sex=None, auth=None):
+        """sex: 'm' / 'f' of the body the look is built on (default: the body's own kind).
+        auth: the Kit of the AUTHORING body when this build is the second one, on the body of the other sex (or on a
+        re-exported body): everything that is placed with absolute numbers (plates on the arms, knee cops, helms) is
+        then built exactly as on the authoring body and carried over by bodyfit afterwards, so those builders must
+        see the authoring body's limb radii, not this body's (see build_set.py)."""
         self.c, self.B, self.cls, self.look = c, c.B, cls, look
         self.vr = vert_regions(c.B)
         self.female = c.kind == "female"
+        self.sex = sex or ("f" if self.female else "m")
+        self.auth = auth
         self.seed = CLASSES.index(cls) * 11 + int(look[1]) * 5
+        self.roll_fold = drapefix.ROLL_FOLD  # 0 disables knee folding and the matching vents
         self.opts = {}              # slot -> keywords for gearpiece.hides_and_carry (ray, force_hide, never_hide)
         self.decimate = {}          # slot -> ratio
+        self.fit = {}               # part name (or prefix + '*') -> 'native' | 'free' | 'rigid' | 'shift': overrides build_set's choice
         B = self.B
         self.L = B.x > 0
         # forearm / calf thickness of this body (bulked heroes need wider rings)
@@ -67,7 +78,15 @@ class Kit:
         self.forearm_r = float(np.sqrt((B.y[fa] - ARM_Y) ** 2 + (B.z[fa] - ARM_Z) ** 2).max()) if fa.any() else 0.045
         ua = (B.w("upperarm") > 0.5) & self.L & (np.abs(B.x - 0.34) < 0.03)
         self.upperarm_r = float(np.sqrt((B.y[ua] - ARM_Y) ** 2 + (B.z[ua] - ARM_Z) ** 2).max()) if ua.any() else 0.055
-        log("kit %s %s: female=%s forearm r %.3f upper arm r %.3f" % (cls, look, self.female, self.forearm_r, self.upperarm_r))
+        self.own_forearm_r, self.own_upperarm_r = self.forearm_r, self.upperarm_r
+        if auth is not None:
+            self.forearm_r, self.upperarm_r = auth.forearm_r, auth.upperarm_r
+        log("kit %s %s: sex=%s forearm r %.3f upper arm r %.3f%s" % (cls, look, self.sex, self.own_forearm_r, self.own_upperarm_r,
+                                                                   "  (second build: authoring radii used)" if auth else ""))
+
+    def pick(self, m=None, f=None):
+        """a number (or anything else) per sex of the body being dressed: K.pick(m=0.20, f=0.12)"""
+        return f if self.sex == "f" else m
 
     # ------------------------------------------------------------------ bookkeeping
     @contextmanager
@@ -75,6 +94,7 @@ class Kit:
         assert name in SLOTS, name
         n0 = len(mk.PARTS)
         seen = set(mk.PARTS)
+        self._skirts = []           # skirts of this slot so far: panels made after them hang OVER them (see panel)
         yield self
         for o in mk.PARTS:
             if o not in seen:
@@ -88,6 +108,50 @@ class Kit:
         return np.isin(self.vr, [SKIN_REGIONS.index(n) for n in names])
 
     # ------------------------------------------------------------------ measurements
+    def clear_of_body(self, o, gap, horiz=True, zmin=None, smooth=2, deep=0.010, most=0.030):
+        """Lofts are measured through bounding rings of the body, a few heights apart; the real body (buttocks, bust,
+        hips of the other sex, shoulder blades) can come closer than the asked gap between and inside those rings.
+        Pushes the sheet out wherever it is nearer than `gap` to the skin (sideways only with horiz, so hems stay
+        level). Call before the part gets its thickness. Returns the largest push in metres."""
+        co = get_co(o).astype(np.float64)
+        if not len(co) or gap <= 0:
+            return 0.0
+        h, nn, _q = bodyfit.signed_distance(bodyfit.surf_of(self.c.ref), co)
+        push = np.zeros(len(co))
+        dirs = np.zeros((len(co), 3))
+        for i in range(len(co)):
+            if zmin is not None and co[i, 2] < zmin:
+                continue
+            n = nn[i]
+            if horiz:
+                h2 = math.hypot(n[0], n[1])
+                if h2 > 0.35:
+                    n = np.array((n[0] / h2, n[1] / h2, 0.0))
+            dirs[i] = n
+            # only what lies NEAR the skin is eased. A rim that sits centimetres deep in the body (the neck edge of a
+            # cuirass under the shoulders) is tucked in on purpose: pushing it out by its depth made a 71 mm bulge.
+            if -deep < h[i] < gap:
+                push[i] = min(gap - h[i], most)
+        mx = float(push.max())
+        if mx < 3e-4:
+            return 0.0
+        E = mk.mesh_edges(o)
+        if smooth and len(E):
+            push = np.maximum(push, mk.laplacian(push[:, None], E, smooth, 0.5)[:, 0])
+        set_co(o, co + dirs * push[:, None])
+        o.data.update()
+        if mx > 0.004:
+            log("   %s: eased %.0f mm off the body (%d verts)" % (o.name, mx * 1000, int((push > 0.001).sum())))
+        return mx
+
+    def off_body(self, pts, clear):
+        """path points of something that hangs down from a belt (knot ends, sash tails): where the body under the belt
+        comes further out than on the body the drop was tuned on (hips and lower belly of the other sex), the point
+        moves out to `clear` from the skin. Points that are clear already stay."""
+        P = np.array([np.array(p, dtype=float) for p in pts])
+        h, n, q = bodyfit.signed_distance(bodyfit.surf_of(self.c.ref), P)
+        return [(q[i] + n[i] * clear) if h[i] < clear else P[i] for i in range(len(P))]
+
     def ring(self, z, gap=0.0):
         for dz in (0.02, 0.035, 0.06):
             s = self.B.slice(z, dz)
@@ -113,10 +177,52 @@ class Kit:
         return [tuple(s) for s in sorted(st)]
 
     # ------------------------------------------------------------------ shells (deform exactly like the skin)
+    def edge_ring(self, m, zlo=None, zhi=None, margin=0.045):
+        """A shell is cut along the body's own edge loops: a border asked at a height lands on the last loop inside it,
+        which is a few mm off on one body and 5 cm on another (hunter t1: bare skin between shirt hem and trousers at the
+        back). Returns the mask grown by the one ring of vertices just beyond the z border(s); Kit.shell(zclip=) then
+        pulls that ring back onto the border, so the edge is where it was asked on every body."""
+        B = self.B
+        beyond = np.zeros(len(B.co), dtype=bool)
+        if zhi is not None:
+            beyond |= (B.z >= zhi) & (B.z < zhi + margin)
+        if zlo is not None:
+            beyond |= (B.z <= zlo) & (B.z > zlo - margin)
+        return m | (B.grow(m, 1) & ~m & beyond & (B.w("upperarm", "lowerarm", *BONES_HAND) < 0.3))
+
+    def snap_z(self, o, zlo=None, zhi=None):
+        co = get_co(o).astype(np.float64)
+        out = np.zeros(len(co), dtype=bool)
+        if zhi is not None:
+            out |= co[:, 2] > zhi
+        if zlo is not None:
+            out |= co[:, 2] < zlo
+        if not out.any():
+            return o
+        ref = self.c.ref
+        for i in np.nonzero(out)[0]:
+            ok, loc, nrm, fi = ref.closest_point_on_mesh(Vector(co[i]))
+            d = float(np.linalg.norm(co[i] - np.array(loc))) if ok else 0.01
+            p = co[i].copy()
+            if zhi is not None and p[2] > zhi:
+                p[2] = zhi
+            if zlo is not None and p[2] < zlo:
+                p[2] = zlo
+            ok, loc, nrm, fi = ref.closest_point_on_mesh(Vector(p))
+            if ok:
+                q = np.array(loc) + np.array(nrm) * d
+                q[2] = p[2]
+                p = q
+            co[i] = p
+        set_co(o, co)
+        o.data.update()
+        return o
+
     def shell(self, name, mask, src, cls="cloth", off=0.012, smooth=2, hem=None, chew=0, chew_p=0.4, keep=None, wrinkle=0.0,
-              waxis="z", wfreq=26.0, wmask=None, **kw):
+              waxis="z", wfreq=26.0, wmask=None, zclip=None, **kw):
         """body shell. hem = (z_lo, z_hi, min offset): the offset rises to at least `min offset` below z_hi.
-        chew = rounds of ragged-edge erosion, wrinkle = amplitude (m) of compression folds across `waxis`."""
+        chew = rounds of ragged-edge erosion, wrinkle = amplitude (m) of compression folds across `waxis`.
+        zclip = (z_lo or None, z_hi or None): vertices beyond come back onto that height (see edge_ring)."""
         if hem:
             zlo, zhi, mo = hem
             base = off
@@ -124,6 +230,8 @@ class Kit:
         else:
             offv = off
         o = shell(self.B, mask, offv, name, cls, src, smooth=smooth, sharp=180, **kw)
+        if zclip:
+            self.snap_z(o, zclip[0], zclip[1])
         if chew:
             chew_edge(o, rounds=int(chew), p=chew_p, seed=self.rs(), keep=keep)
         if wrinkle:
@@ -152,6 +260,9 @@ class Kit:
         m = self.torso_mask(lo, hi, sleeve, vneck, vwidth, one_shoulder=one_shoulder, back_lo=back_lo)
         hem = (lo, lo + 0.07, 0.0165) if lo < 1.06 else None
         kw.setdefault("smooth", 3)
+        if back_lo is None and lo > 0.90:
+            m = self.edge_ring(m, zlo=lo)
+            kw.setdefault("zclip", (lo, None))
         return self.shell(name, m, src, cls, off, hem=hem, **kw)
 
     def sleeves(self, name, src, x0=0.20, x1=0.70, off=L1, cls="cloth", sides="lr", **kw):
@@ -192,17 +303,23 @@ class Kit:
         B = self.B
         top = min(top, 1.03)
         m = m_legs(B, bottom, top)
+        if top > 0.90:
+            m = self.edge_ring(m, zhi=top)
         if baggy:
             base = off
             b0 = bottom
             offv = lambda co: base + baggy * sstep(co[:, 2], b0 + 0.02, b0 + 0.16) * (1 - sstep(co[:, 2], 0.86, 0.99))
             o = shell(B, m, offv, name, cls, src, smooth=kw.pop("smooth", 4), sharp=180)
+            if top > 0.90:
+                self.snap_z(o, None, top)
             if kw.get("chew"):
                 chew_edge(o, rounds=int(kw["chew"]), p=0.4, seed=self.rs())
             if kw.get("wrinkle"):
                 wrinkle_shell(o, kw["wrinkle"], kw.get("wfreq", 22.0), "z", self.rs())
             return o
         kw.setdefault("smooth", 3)
+        if top > 0.90:
+            kw.setdefault("zclip", (None, top))
         return self.shell(name, m, src, cls, off, **kw)
 
     def boots(self, name, src, top=0.30, off=L3, cls="leather", cuff=0.0, toe=True, toe_h=0.050, toe_grow=0.010, **kw):
@@ -229,12 +346,55 @@ class Kit:
         zlim = zmin - slope * B.y * (1 if not back_drop else 1) - back_drop * sstep(B.y, 0.0, 0.10)
         core = (B.w(*BONES_TORSO, "clavicle", "neck_01") > 0.5) & (B.z > zlim) & (B.z < 1.545) & (np.abs(B.x) < 0.20)
         mm = (core | arms) & (B.w(*BONES_HAND, "lowerarm") < 0.3)
-        o = shell(B, mm, off, name, cls, src, smooth=4, sharp=180, solidify=thick, **kw)
+        o = shell(B, mm, off, name, cls, src, smooth=4, sharp=180, **kw)
         if chew:
             chew_edge(o, rounds=int(chew), p=0.36, seed=self.rs(), keep=lambda co: co.z > 1.47 and abs(co.x) < 0.13)
-        return o
+        # Even thickness magnifies narrow folds under the raised arm into spikes.
+        return solid(o, thick)
 
     # ------------------------------------------------------------------ lofts (hang from the body)
+    def finish_skirt(self, o, thick):
+        """Open two side seams under a continuous hip yoke. The front can
+        ride the thighs without towing the entire train around the knees.
+        Split the sheet first so solidify also closes the cut edges.
+        """
+        if self.roll_fold > 0 and thick and get_co(o)[:, 2].min() < 0.68:
+            bm = bmesh.new()
+            try:
+                bm.from_mesh(o.data)
+                cy = drapefix.VENT_Y
+                # Snap near misses to avoid sliver faces along the piping.
+                for v in bm.verts:
+                    if abs(v.co.y - cy) < 0.005:
+                        v.co.y = cy
+                bmesh.ops.bisect_plane(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces),
+                                       plane_co=(0, cy, 0), plane_no=(0, 1, 0), dist=1e-5)
+                cut = [e for e in bm.edges if e.is_manifold and
+                       all(abs(v.co.y - cy) < 1.1e-5 and v.co.z <= drapefix.VENT_TOP for v in e.verts)]
+                if cut:
+                    bmesh.ops.split_edges(bm, edges=cut)
+                    # Remember the actual panel through solidification. Using
+                    # just the sign of y can assign a turned edge to its opposite.
+                    tag = bm.verts.layers.float.new("drape_panel")
+                    for v in bm.verts:
+                        if abs(v.co.y - cy) > 1.1e-5:
+                            v[tag] = 1.0 if v.co.y > cy else -1.0
+                            continue
+                        signs = {1 if f.calc_center_median().y > cy else -1 for f in v.link_faces}
+                        if len(signs) == 1:
+                            v[tag] = signs.pop()
+                            # A hairline opening at rest, tapering to the last
+                            # shared vertex to separate the edge returns.
+                            v.co.y += v[tag] * 0.002 * float(sstep(0.79 - v.co.z, 0.0, 0.18))
+                    bm.normal_update()
+                    bm.to_mesh(o.data)
+                    o.data.update()
+                    o["vented"] = True
+                    log("   drapes: %s side vents, %d edges" % (o.name, len(cut)))
+            finally:
+                bm.free()
+        return solid(o, thick)
+
     def skirt(self, name, src, z_top=1.06, z_bot=0.55, gap_top=0.020, gap_bot=0.045, cls="cloth", nu=30, nv=10, thick=0.005,
               folds=((7, 0.028, 0.15), (13, 0.010, 0.6)), tails=0, tail_depth=0.16, ragged=0.0, u0=0.0, u1=1.0, close=True,
               calf=0.5, **kw):
@@ -250,10 +410,12 @@ class Kit:
             mod = fold_mod(list(folds), cy=cy) if folds else None
         o = robe(self.c, src, st, nu=nu, nv=nv, name=name, cls=cls, thick=0.0, ragged=ragged, u0=u0, u1=u1, close=close,
                  calf_to_thigh=calf, mod=mod, seed=self.rs(), **kw)
-        return solid(o, thick)
+        self.clear_of_body(o, max(min(gap_top, gap_bot) * 0.85, 0.017))      # pants + wrinkles reach 13 mm
+        getattr(self, "_skirts", []).append((o, thick))
+        return self.finish_skirt(o, thick)
 
     def panel(self, name, src, x0, x1, z_top, z_bot, front=True, gap=0.022, cls="cloth", flare=0.12, point=0.0, nu=9, nv=10,
-              thick=0.005, folds=((2.0, 0.006, 0.2),), zmod=None):
+              thick=0.005, folds=((2.0, 0.006, 0.2),), zmod=None, over=None, lift=0.010):
         """hanging cloth panel (tabard half, apron, loin flap, stole) in front of / behind the body"""
         n = max(3, int(round((z_top - z_bot) / 0.12)) + 2)
         zs = np.linspace(z_bot, z_top, n)
@@ -261,8 +423,43 @@ class Kit:
         yfn = front_y(st, 0.0) if front else back_y(st, 0.0)
         o = drape(name, x0, x1, z_top, z_bot, yfn, cls, src, nu=nu, nv=nv, thick=thick, out=-1.0 if front else 1.0, folds=folds,
                   flare=flare, point=point, zmod=zmod)
-        w_func(o, hang_w)
+        self.clear_of_body(o, float(np.min(gap)) * 0.85)      # gap: scalar or one per station
+        self.clear_of_skirts(o, front, over, lift=lift)
+        # the cloth follows the skin it hangs over, each side its own leg (hang_w let the thighs through in a stride)
+        drapefix.drape_follow(o, self.c.ref, front=front, roll_fold=self.roll_fold)
         return o
+
+    def clear_of_skirts(self, o, front=True, over=None, lift=0.010):
+        """a panel hangs over the skirts made before it in the same slot (or the parts in `over`): wherever one of them
+        is nearer to the viewer than the panel (seen from the front / from behind), the panel moves out to `lift` in
+        front of it. Bodies differ: a gap tuned on one of them does not keep two layers apart on the other."""
+        hosts = [(h, t) for h, t in (getattr(self, "_skirts", []) if over is None else [(q, 0.006) for q in over]) if h is not o]
+        if not hosts:
+            return 0.0
+        co = get_co(o).astype(np.float64)
+        sgn = -1.0 if front else 1.0
+        push = np.zeros(len(co))
+        for h, t in hosts:
+            for i in range(len(co)):
+                ok, loc, nrm, fi = h.ray_cast(Vector((co[i, 0], sgn * 1.2, co[i, 2])), Vector((0.0, -sgn, 0.0)))
+                if not ok:
+                    continue
+                lim = loc[1] + sgn * (t + lift)           # the panel must be at least this far out
+                d = (lim - co[i, 1]) * sgn
+                if d > push[i]:
+                    push[i] = d
+        mx = float(push.max())
+        if mx < 5e-4:
+            return 0.0
+        E = mk.mesh_edges(o)
+        if len(E):
+            push = np.maximum(push, mk.laplacian(push[:, None], E, 2, 0.5)[:, 0])
+        co[:, 1] += sgn * push
+        set_co(o, co)
+        o.data.update()
+        if mx > 0.004:
+            log("   %s: moved %.0f mm out over the skirt under it (%d verts)" % (o.name, mx * 1000, int((push > 0.001).sum())))
+        return mx
 
     def cloak(self, name, src, z_top=1.46, z_bot=0.60, width=0.22, arc=0.44, cls="cloth", ragged=0.0, **kw):
         ck = cloak(self.c, src, z_top=z_top, z_bot=z_bot, width=width, depth_top=0.165, depth_bot=0.24, arc=arc, cls=cls, name=name,
@@ -288,14 +485,18 @@ class Kit:
 
         def mod(U, V, x, y, z):
             return x, y - ridge * np.exp(-((U - 0.75) / 0.035) ** 2), z
-        return add(name, g_stations(st, nu=nu, nv=nv, p=2.3, mod=mod if ridge else None), cls, src, solidify=thick, bone=bone, sharp=50,
-                   bevel=0.002)
+        o = add(name, g_stations(st, nu=nu, nv=nv, p=2.3, mod=mod if ridge else None), cls, src, solidify=thick, bone=bone, sharp=50,
+                bevel=0.002)
+        self.clear_of_body(o, gap * 0.6, horiz=False)
+        return o
 
     def band_plate(self, name, src, z0, z1, gap0=0.03, gap1=0.024, bone="spine_01", cls="metal", thick=0.006, nu=28, u0=0.0, u1=1.0):
         """one lame round the body between z0 and z1 (fauld, plackart, wide belt plate); u0..u1 limits it to an arc"""
         st = self.stations([z0, z1], [gap0, gap1])
         g = g_stations(st, nu=nu, nv=3, p=2.3, close=(u1 - u0) > 0.999, u0=u0, u1=u1)
-        return add(name, g, cls, src, solidify=thick, bone=bone, sharp=50, bevel=0.002)
+        o = add(name, g, cls, src, solidify=thick, bone=bone, sharp=50, bevel=0.002)
+        self.clear_of_body(o, min(gap0, gap1) * 0.6)
+        return o
 
     def pauldron(self, name, src, size=1.0, trim=None, cls="metal", tilt=18.0, sides="lr", lift=0.0, rows=None, th_out=98.0,
                  th_in=50.0, thick=0.006, wts=(0.58, 0.42)):
@@ -376,10 +577,24 @@ class Kit:
         """bands round the arm (bracer bands, shackles, arm rings); rigid"""
         gs = []
         for x in xs:
-            r = (self.forearm_r if x > 0.47 else self.upperarm_r) + grow
-            gs.append(gxf(g_lathe([(r, 0.0), (r + 0.003, width * 0.5), (r, width)], n=12), frame((x, ARM_Y, ARM_Z - 0.001), (1, 0, 0))))
+            cy, cz, ry, rz = self.arm_section(x + width * 0.5)
+            ry, rz = ry + grow, rz + grow
+            gs.append(gxf(g_lathe([(ry, 0.0), (ry + 0.003, width * 0.5), (ry, width)], n=14, sx=rz / ry), frame((x, cy, cz), (1, 0, 0))))
         o = add(name + "_l", gjoin(*gs), cls, src, solidify=0.004, bone=bone + "_l", sharp=50)
         return [o, mirrored(o)] if sides == "lr" else [o]
+
+    def arm_section(self, x, dx=0.016):
+        """(cy, cz, ry, rz): the left arm's cross-section at x along the arm (T-pose), measured on the body. In the
+        second build of a look (see __init__) it is the authoring body's, so the part can be carried over as a whole."""
+        if self.auth is not None:
+            return self.auth.arm_section(x, dx)
+        B = self.B
+        m = self.L & (np.abs(B.x - x) < dx) & (B.w("upperarm", "lowerarm", "hand") > 0.5)
+        if m.sum() < 4:
+            r = self.forearm_r if x > 0.47 else self.upperarm_r
+            return ARM_Y, ARM_Z, r, r
+        y0, y1, z0, z1 = float(B.y[m].min()), float(B.y[m].max()), float(B.z[m].min()), float(B.z[m].max())
+        return (y0 + y1) / 2, (z0 + z1) / 2, (y1 - y0) / 2, (z1 - z0) / 2
 
     def kneecop(self, name, src, cls="metal", wing=None, size=1.0):
         o = add(name + "_l", gxf(g_sphere(1.0, 10, 6), T(0.085, -0.021, 0.536) @ S(0.062 * size, 0.056 * size, 0.072 * size)), cls, src, sharp=60)
@@ -420,9 +635,14 @@ class Kit:
         if knot:
             rg = self.ring(z, gap)
             kp = np.array((rg[2] * 0.45, rg[1] - rg[3] * 0.92, z))
+            # the two ends hang down over the lower belly: along the body, not straight through it (see off_body)
+            e1 = self.off_body([kp, kp + np.array((0.012, -0.010, -0.07)), kp + np.array((0.018, -0.006, -0.15))], r * 1.2 + 0.004)
+            e2 = self.off_body([kp, kp + np.array((-0.014, -0.008, -0.06)), kp + np.array((-0.02, -0.004, -0.11))], r * 1.2 + 0.004)
+            kp = e1[0]
+            e2[0] = kp
             k = add(name + "_knot", gjoin(gxf(g_sphere(1.0, 7, 5), T(*kp) @ S(r * 2.0, r * 1.7, r * 1.9)),
-                                          g_tube([kp, kp + np.array((0.012, -0.010, -0.07)), kp + np.array((0.018, -0.006, -0.15))], [r, r * 0.9, r * 1.2], n=5),
-                                          g_tube([kp, kp + np.array((-0.014, -0.008, -0.06)), kp + np.array((-0.02, -0.004, -0.11))], [r, r * 0.9, r * 1.2], n=5)),
+                                          g_tube(e1, [r, r * 0.9, r * 1.2], n=5),
+                                          g_tube(e2, [r, r * 0.9, r * 1.2], n=5)),
                     cls, src, sharp=180)
             w_func(k, lambda co: {"spine_01": 0.5, "pelvis": 0.5})
             out.append(k)
@@ -442,6 +662,7 @@ class Kit:
         for i, ln in enumerate(tails):
             d = np.array((side * (0.012 + 0.02 * i), -0.012 + 0.02 * i, -1.0))
             path = [kp + d * ln * t + np.array((side * 0.01 * math.sin(3 * t), 0, 0)) for t in (0.0, 0.3, 0.65, 1.0)]
+            path = [path[0]] + self.off_body(path[1:], 0.012)
             tl = add("%s_tail_%d" % (name, i), g_tube(path, [0.8, 1.0, 1.15, 1.3], n=6, sx=0.006, sy=0.034, up=(side, 0, 0)), cls, src, sharp=180)
             w_func(tl, lambda co: dict(zip(("pelvis", "thigh_l" if side > 0 else "thigh_r"),
                                            (1 - 0.6 * sstep(1.0 - co[:, 2], 0.0, 0.3), 0.6 * sstep(1.0 - co[:, 2], 0.0, 0.3)))))
@@ -530,7 +751,9 @@ class Kit:
         cx, cy = float(B.x[m].mean()), float(B.y[m].mean())
         rx = float(np.abs(B.x[m] - cx).max()) + grow
         ry = float(np.abs(B.y[m] - cy).max()) + grow
-        return [(cx + rx * math.cos(a), cy + ry * math.sin(a), z) for a in np.linspace(0, TAU, n, endpoint=False)]
+        # the guide never crosses to the other leg's side: on a body whose thighs / knees stand closer together a ring
+        # grown by `grow` reached over the midline, and the strap was laid (and weighted) onto the OTHER leg there
+        return [(side * max(side * (cx + rx * math.cos(a)), 0.006), cy + ry * math.sin(a), z) for a in np.linspace(0, TAU, n, endpoint=False)]
 
     def fur_collar(self, name, src, radius=0.050, z=1.545, wide=0.190, cls="cloth", bone="spine_03"):
         """rolled fur collar lying on the shoulders round the neck"""

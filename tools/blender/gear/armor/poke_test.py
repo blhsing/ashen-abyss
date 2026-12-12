@@ -1,4 +1,4 @@
-"""poke_test.py <class> <outfit> [<outfit> ...] [--clips Clip:t,t,t;Clip2:t] -- numeric deformation check.
+"""poke_test.py <class> <outfit> [<outfit> ...] [--clips Clip:t,t,t;Clip2:t] [--tabard] [--compare] -- numeric deformation check.
 
 For every pose it counts the vertices that are covered at rest (by another worn piece) but come out in the pose:
   body skin through armour, the inner piece of two overlapping slots through the outer one (pants through boots / chest
@@ -10,6 +10,8 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gearlib import *
 import gearfin as gf
+from drapefix import VENT_Y
+import sexlib
 from mathutils.bvhtree import BVHTree
 
 DEFAULT = {
@@ -90,10 +92,109 @@ def hits(co, nr, bvh, dist=0.06):
     return out
 
 
+def tabard_layers(co, tri):
+    """Find the three cloth islands *after* bake and glTF splitting, using
+    position welds for connectivity only. Keep original indices for posing."""
+    from bodyfit import _islands
+    from gearpiece import _weld_map
+    wm = _weld_map(co, 2e-5)
+    islands = _islands(int(wm.max()) + 1, wm[tri])[wm]
+    parts = {}
+    for i in np.unique(islands):
+        p = co[islands == i]
+        lo, hi = p.min(0), p.max(0)
+        if lo[2] < 0.65 and hi[2] > 1.35:
+            name = "front" if p[:, 1].mean() < 0 else "back"
+        elif 0.65 < lo[2] < 0.76 and 1.0 < hi[2] < 1.11 and hi[0] - lo[0] > 0.25:
+            name = "mail"
+        else:
+            continue
+        if name in parts:
+            raise RuntimeError("ambiguous tabard island: " + name)
+        parts[name] = tri[islands[tri[:, 0]] == i]
+    if set(parts) != {"front", "back", "mail"}:
+        raise RuntimeError("missing tabard island, found " + str(list(parts)))
+    return parts
+
+
+def check_tabard(key, rest_co, posed_co, parts):
+    """Triangle intersections inside the chest slot, separate from vertex POKE totals."""
+    verts = posed_co.tolist()
+    trees = {k: BVHTree.FromPolygons(verts, faces.tolist(), all_triangles=True)
+             for k, faces in parts.items()}
+    for panel in ("front", "back"):
+        pairs = trees["mail"].overlap(trees[panel])
+        where = ""
+        if pairs:
+            p = rest_co[parts["mail"][[i for i, j in pairs]]].mean(1)
+            where = " mail rest x %.3f..%.3f z %.3f..%.3f" % (
+                p[:, 0].min(), p[:, 0].max(), p[:, 2].min(), p[:, 2].max())
+        log("TABARD %s mail/%s intersecting triangle pairs=%d%s" % (key, panel, len(pairs), where))
+
+
+def pelvis_frame(arm, co):
+    """Undo the posed pelvis transform first. World XY is meaningless
+    when the character is upside down. Measure about the rest hip axis."""
+    bone = arm.pose.bones["pelvis"]
+    inv = np.asarray(bone.bone.matrix_local @ bone.matrix.inverted(), dtype=float)
+    hips = np.mean([tuple(arm.data.bones[n].head_local) for n in ("thigh_l", "thigh_r")], axis=0)
+    return co @ inv[:3, :3].T + inv[:3, 3] - hips
+
+
+def bowl_stats(rest_co, neutral, posed_co):
+    """Track the same vertices in the bottom 12 cm of the chest drape.
+    Remove UV duplicates. Keep separate readings for the leg-driven front
+    and body-supported rear, since one extreme front corner can mask a fold.
+    """
+    bottom = rest_co[:, 2].min()
+    if bottom >= 0.70:
+        return ""
+    rim = np.flatnonzero(rest_co[:, 2] <= bottom + 0.120)
+    _, ids = np.unique(rest_co[rim].round(5), axis=0, return_index=True)
+    rim = rim[ids]
+    result = []
+    for panel, pick in (("rear", rest_co[rim, 1] > VENT_Y), ("front", rest_co[rim, 1] <= VENT_Y)):
+        idx = rim[pick]
+        if not len(idx):
+            continue
+        r0, r1 = (np.linalg.norm(q[idx, :2], axis=1) for q in (neutral, posed_co))
+        q0, q1 = np.percentile(r0, 90), np.percentile(r1, 90)
+        result.append("%s max=%.0f->%.0fmm p90=%.0f->%.0fmm (%.2fx)" % (
+            panel, 1000 * r0.max(), 1000 * r1.max(), 1000 * q0, 1000 * q1, q1 / max(q0, 1e-6)))
+    return "  ".join(result)
+
+
+def published_chest(cls, sex, look, arm):
+    """Read-only control for a preview. Never include it in collisions."""
+    path = os.path.join(sexlib.GAME_ARMOR, sexlib.piece_id(cls, "chest", look, sex) + ".glb")
+    if not os.path.isfile(path):
+        log("BOWL published chest unavailable", path)
+        return []
+    a2, ms = load_glb(path)
+    for o in ms:
+        rebind(o, arm)
+    bpy.data.objects.remove(a2, do_unlink=True)
+    return [o for o in ms if not o.name.split(".")[0].endswith("_skin")]
+
+
 def main():
-    a = args()
+    sex, a = sexlib.take_sex(args())
     cls = a[0]
     clips = DEFAULT[KIND[cls]]
+    global BEHIND, WHERE
+    BEHIND = 0.03
+    WHERE = "--where" in a           # also print where (rest-pose coordinates) the vertices that came through are
+    if WHERE:
+        a.remove("--where")
+    if "--behind" in a:           # how far behind a vertex its cover may lie to count as "came through" (m): 0.12 finds whole thighs through a tabard
+        BEHIND = float(a[a.index("--behind") + 1])
+        del a[a.index("--behind"):a.index("--behind") + 2]
+    tabard = "--tabard" in a
+    if tabard:
+        a.remove("--tabard")
+    compare = "--compare" in a
+    if compare:
+        a.remove("--compare")
     outfits = []
     i = 1
     while i < len(a):
@@ -114,13 +215,17 @@ def main():
         poses += [(nm, float(t)) for t in ts.split(",")]
     report = {}
     for label, outfit in outfits:
-        arm, body = load_glb(os.path.join(OUT_CHARS, "hero_%s_base.glb" % cls))
+        if tabard and (cls != "lampknight" or outfit.get("chest") != "t2"):
+            raise ValueError("--tabard requires lampknight t2 chest")
+        arm, body = load_glb(sexlib.base_path(cls, sex))
+        for o in body:
+            if o.data.shape_keys is not None:
+                o.shape_key_clear()
         layers = []                       # (name, slot or 'body', [objects])
         hidden = set()
         for slot, look in outfit.items():
-            pid = "arm_%s_%s_%s" % (cls, slot, look)
-            path = os.path.join(OUT_ARMOR, pid + ".glb")
-            if not os.path.isfile(path):
+            path = sexlib.piece_path(cls, slot, look, sex)
+            if path is None:
                 continue
             a2, ms = load_glb(path)
             skin, gear = [], []
@@ -139,13 +244,16 @@ def main():
             vis_body.append(o)
         inner = [("body", vis_body + [o for _, _, sk in layers for o in sk])] + [(s, g) for s, g, _ in layers]
         outer = [(s, g) for s, g, _ in layers]
+        control = []
+        if compare and "chest" in outfit:
+            control = [("published", published_chest(cls, sex, outfit["chest"], arm))]
         rest = {}
         res = {}
         for (act, t) in poses:
             set_pose(arm, acts[act] if act else None, t)
             dg = bpy.context.evaluated_depsgraph_get()
             data = {}
-            for nm, objs in inner + outer:
+            for nm, objs in inner + control:
                 if (nm, "d") in data or not objs:
                     continue
                 cs, ns, ts_, off = [], [], [], 0
@@ -163,6 +271,28 @@ def main():
                 co, nr, tr = data[(nm, "d")]
                 bv[nm] = BVHTree.FromPolygons([tuple(map(float, v)) for v in co], [tuple(map(int, f)) for f in tr], all_triangles=True)
             key = "%s@%.2f" % (act or "rest", t)
+            if act is None and "boots" in outfit:
+                skin = data[("body", "d")][0] if ("body", "d") in data else np.empty((0, 3))
+                log("SOLES %s feet_hidden=%s visible_skin_verts_below_50mm=%d" % (
+                    label, "feet" in hidden, int((skin[:, 2] < 0.050).sum())))
+            if WHERE or compare:
+                for name in ("published", "chest"):
+                    if (name, "d") not in data:
+                        continue
+                    co = data[(name, "d")][0]
+                    frame = pelvis_frame(arm, co)
+                    if act is None:
+                        rest[(name, "rim")] = (co.copy(), frame)
+                    else:
+                        msg = bowl_stats(*rest[(name, "rim")], frame)
+                        if msg:
+                            log("BOWL %s %s %s %s" % (label, name, key, msg))
+            if tabard:
+                chest, _, tri = data[("chest", "d")]
+                if act is None:
+                    chest_rest = chest.copy()
+                    cloth = tabard_layers(chest, tri)
+                check_tabard(key, chest_rest, chest, cloth)
             worst = []
             for inm, iobjs in inner:
                 if not iobjs:
@@ -173,6 +303,7 @@ def main():
                         continue
                     if act is None:
                         rest[(inm, onm)] = hits(co, nr, bv[onm]) >= 4
+                        rest[(inm, "co")] = co.copy()
                         continue
                     cov = rest.get((inm, onm))
                     if cov is None or not cov.any():
@@ -183,7 +314,13 @@ def main():
                     out = 0
                     if len(cand):
                         # really through: the cover now lies BEHIND the vertex (rays back along the normal hit it close by)
-                        out = int((hits(co[cand], -nr[cand], bv[onm], 0.03) >= 3).sum())
+                        thr = hits(co[cand], -nr[cand], bv[onm], BEHIND) >= 3
+                        out = int(thr.sum())
+                        if out >= 6 and WHERE:
+                            rc = rest[(inm, "co")][cand[thr]]
+                            log("      where %s>%s %s: rest z %.2f..%.2f (median %.2f)  |x| %.2f..%.2f  y %.2f..%.2f  front %d back %d" % (
+                                inm, onm, key, rc[:, 2].min(), rc[:, 2].max(), float(np.median(rc[:, 2])), np.abs(rc[:, 0]).min(),
+                                np.abs(rc[:, 0]).max(), rc[:, 1].min(), rc[:, 1].max(), int((rc[:, 1] < 0.02).sum()), int((rc[:, 1] >= 0.02).sum())))
                     if out:
                         worst.append((out, "%s>%s" % (inm, onm), round(100.0 * out / len(idx), 1)))
             if act is not None:
@@ -194,11 +331,11 @@ def main():
         report[label] = {k: [list(w) for w in v] for k, v in res.items()}
         tot = sum(w[0] for v in res.values() for w in v)
         mx = max([sum(w[0] for w in v) for v in res.values()] or [0])
-        log("POKE %s %s: total %d vertex-poses out, worst pose %d" % (cls, label, tot, mx))
+        log("POKE %s%s %s: total %d vertex-poses out, worst pose %d" % (cls, ("_" + sex) if sex else "", label, tot, mx))
         for o in list(bpy.data.objects):
             if o.type in ('MESH', 'ARMATURE'):
                 bpy.data.objects.remove(o, do_unlink=True)
-    p = os.path.join(WORK, "poke_%s.json" % cls)
+    p = os.path.join(WORK, "poke_%s%s.json" % (cls, ("_" + sex) if sex else ""))
     old = {}
     if os.path.isfile(p):
         with open(p) as f:

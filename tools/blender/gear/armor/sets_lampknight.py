@@ -67,12 +67,23 @@ def t2(K):
         K.nasal("nasal", "lk_steel", z0=1.742, z1=1.668)
     with K.slot("chest"):
         K.tunic("hauberk", "mail", lo=1.0, hi=1.50, sleeve=0.60, off=0.008, cls="metal", smooth=2)
-        K.skirt("mail_skirt", "mail", z_top=1.05, z_bot=0.70, gap_top=0.016, gap_bot=0.026, cls="metal", thick=0.004, nv=7, calf=0.0,
-                folds=((6, 0.03, 0.15), (11, 0.012, 0.6)))
+        # Scallop the mail only beneath the two tabard panels. Leave the visible
+        # side drops at full length. Shape the sheet before the turned hem is made.
+        mail = K.skirt("mail_skirt", "mail", z_top=1.05, z_bot=0.70, gap_top=0.016, gap_bot=0.026, cls="metal",
+                       thick=0.004, nu=36, nv=8, calf=0.0, folds=((6, 0.03, 0.15), (11, 0.012, 0.6)))
+        co = get_co(mail)
+        under = 1.0 - sstep(np.abs(co[:, 0]), 0.035, 0.129)
+        co[:, 2] += 0.110 * under * sstep(1.015 - co[:, 2], 0.0, 0.315)
+        set_co(mail, co)
+        mail.data.update()
+        K.clear_of_body(mail, 0.017)
+        bpy.context.view_layer.update()
         K.shell("tab_yoke", K.torso_mask(1.385, 1.52, 0.20) & (np.abs(B.x) < 0.165), "lk_tabard", off=0.021, smooth=3)
         f = K.panel("tab_front", "lk_tabard", -0.118, 0.118, 1.43, 0.58, front=True, gap=0.024, flare=0.16,
+                    nu=13, nv=18, lift=0.016,
                     folds=((1.6, 0.010, 0.15), (3.2, 0.004, 0.6)))
-        K.panel("tab_back", "lk_tabard", -0.125, 0.125, 1.44, 0.56, front=False, gap=0.024, flare=0.16, folds=((2.2, 0.011, 0.3),))
+        K.panel("tab_back", "lk_tabard", -0.125, 0.125, 1.44, 0.56, front=False, gap=0.024, flare=0.16,
+                nu=13, nv=18, lift=0.016, folds=((2.2, 0.011, 0.3),))
         K.belt("belt", "strap", z=1.075, width=0.048, gap=0.040, buckle="lk_steel")
         lamp_sigil(f, 1.27, (0, 1, 0), "sigil")
         K.pauldron("spaulder", "lk_steel", size=0.84, tilt=16.0, th_out=90.0)

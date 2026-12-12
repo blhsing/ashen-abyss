@@ -101,9 +101,12 @@ public sealed partial class Hero
     public int NextStrike() { StrikeHand = DualWielding ? 1 - StrikeHand : 0; return StrikeHand; }
 
     /// <summary>New hero: the class's starter weapon (two of them for the forgebody's fists) and no armour at all.</summary>
-    public static SaveData NewCharacter(string name, ClassId cls, bool hardcore)
+    public static SaveData NewCharacter(string name, ClassId cls, bool hardcore, Sex sex = Sex.Unset, FaceData face = null)
     {
         var d = new SaveData { Name = name, Class = cls, Hardcore = hardcore };
+        // CHARGEN: the sex and face chosen at creation (else --sex=m|f or the class's own sex, and its default face)
+        d.Sex = sex != Sex.Unset ? sex : HeroLook.DefaultSexFor(cls);
+        d.Face = face?.Clone() ?? FaceManifest.DefaultFace(cls, d.Sex);
         string basic = SkillDb.DefaultBasic(cls);
         d.Skills[basic] = 1;
         d.Bar[0] = basic;
@@ -161,12 +164,14 @@ public sealed partial class Hero
         if (Spec != null) foreach (var (s, v) in Spec.Stats) S.Add(s, v);
         ApplyParagonStats();
         ApplyBookStats();                                              // [golem] 亡者名冊 sacrifice bonuses (Hero.Book.cs)
+        SexStats.Apply(this);                                          // CHARGEN: 剛健 / 靈敏 (HeroLook.cs)
         foreach (var b in Buffs) if (b.Def.Stat != Stat.Count) S.Add(b.Def.Stat, b.Def.Value * b.Stacks);
         if (Uniques.Contains("u_emberheart")) S.Add(Stat.DmgAll, 35);
         S.Add(Stat.Thorns, S[Stat.Thorns] * Asp("thornmail") / 100f);
 
         // attributes → derived
         armor += S[Stat.Armor] + S[Stat.Str];
+        armor *= SexStats.ArmorMul(D);                                 // CHARGEN: 剛健 armour
         Armor = armor;
         S.Add(Stat.ResAll, S[Stat.Int] * 0.04f);
         S.Add(Stat.Dodge, S[Stat.Dex] * 0.015f);

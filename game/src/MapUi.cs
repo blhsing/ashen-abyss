@@ -1091,7 +1091,13 @@ public partial class MapUi : UiPanel
     private NavGrid _grid;
     private ImageTexture _areaTex;
     private int _texW, _texH;
-    private byte[] _vis;
+    private byte[] _vis, _fogDist;
+    private float[] _fogF;
+    // the real boundaries (explored floor against explored rock, pit or the map edge) as segments in texel space,
+    // and the same segments lengthened by half the line width so their corners close (rebuilt when the zoom changes)
+    private readonly List<Vector2> _edgeSegs = new();
+    private Vector2[] _edgeDraw;
+    private float _edgeDrawW = -1f;
     private Vector2 _focus, _right = new(1, 0), _fwd = new(0, -1);
     private float _scale = 6f, _fitScale = 3f, _objProgress, _explored;
     private bool _objDone;
@@ -1225,7 +1231,7 @@ public partial class MapUi : UiPanel
 
         // The side column is one sub-panel: the place, then what there is to do, the quest tracker and the legend,
         // each section under its own heading. The width of its text follows the text scale (400 / 460 / 520 px), and
-        // whatever does not fit the height of the pane scrolls inside the moulding.
+        // whatever does not fit the height of the pane scrolls inside the moulding — all but the legend, pinned below.
         var sidePanel = UiTheme.Frame(false) ?? new PanelContainer();
         sidePanel.SizeFlagsVertical = SizeFlags.ExpandFill;
         sidePanel.MouseFilter = MouseFilterEnum.Pass;
@@ -1235,7 +1241,11 @@ public partial class MapUi : UiPanel
             SizeFlagsVertical = SizeFlags.ExpandFill,
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
         }, SideW + 24f, 0f);
-        sidePanel.AddChild(scroll);
+        // the legend stays pinned under the scrolling part, so all of its rows show at every text size
+        var sideCol = WorldUiKit.VBox(4);
+        sideCol.MouseFilter = MouseFilterEnum.Ignore;
+        sidePanel.AddChild(sideCol);
+        sideCol.AddChild(scroll);
         var side = UiTheme.MinSize(WorldUiKit.VBox(5), SideW + 8f, 0f);
         side.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         scroll.AddChild(side);
@@ -1277,10 +1287,10 @@ public partial class MapUi : UiPanel
         legendBox.AddChild(SideGap());
         legendBox.AddChild(WorldUiKit.Heading("圖例", FsHead));
         _legendHead = legendBox;
-        side.AddChild(legendBox);
+        sideCol.AddChild(legendBox);
         _legend = new Control { MouseFilter = MouseFilterEnum.Ignore };
         _legend.Draw += DrawLegend;
-        side.AddChild(_legend);
+        sideCol.AddChild(_legend);
         SizeLegend();
     }
 
@@ -1294,12 +1304,15 @@ public partial class MapUi : UiPanel
     /// <summary>One legend row of the area tab: the line of text (its box carries air of its own), never less than the glyphs need.</summary>
     private static float LegendRow => MathF.Max(26f, MathF.Ceiling(WorldUiKit.LineHeight(WorldUiKit.SmallFont, FsLegend) * 0.95f));
 
-    /// <summary>The legend is drawn by hand, so its box is sized by hand too: from the row height at the current text scale.</summary>
+    /// <summary>
+    /// The legend is drawn by hand, so its box is sized by hand too: two columns of entries (the hero, the main quest's
+    /// way, the quest pins, the markers, the two kinds of edge), plus a full-width row for the quest colour key.
+    /// </summary>
     private void SizeLegend()
     {
         if (_legend == null) return;
-        int rows = _legendStyles.Count + 2 + (_goals.Count > 0 ? 1 : 0)        // + the hero and the fog
-            + (_legendQuest.Count > 0 ? _legendQuest.Count + 1 : 0);             // + the quest pins and their colour key
+        int entries = 1 + (_goals.Count > 0 ? 1 : 0) + _legendQuest.Count + _legendStyles.Count + 2;
+        int rows = (entries + 1) / 2 + (_legendQuest.Count > 0 ? 1 : 0);
         _legend.CustomMinimumSize = new Vector2(UiTheme.Px(SideW), LegendRow * rows + 4f);
     }
 
@@ -1610,6 +1623,8 @@ public partial class MapUi : UiPanel
         }
 
         int floorAll = 0, floorSeen = 0;
+        if (_fogDist == null || _fogDist.Length < n) { _fogDist = new byte[n]; _fogF = new float[n]; }
+        MapEdges.FogDistance(g, allSeen ? null : seen, _fogDist);
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
             {
@@ -1620,11 +1635,14 @@ public partial class MapUi : UiPanel
                     bool s = allSeen || seen[i];
                     if (cells[i] == NavGrid.Floor) { floorAll++; if (s) floorSeen++; }
                     if (s) v = 2;
-                    else if (SeenOpen(x - 1, y) || SeenOpen(x + 1, y) || SeenOpen(x, y - 1) || SeenOpen(x, y + 1)) v = 1;   // soft edge of the fog
+                    else if (_fogDist[i] <= MapEdges.FogReach) v = 1;          // the soft fade into the unexplored
                 }
                 else if (SeenOpen(x - 1, y) || SeenOpen(x + 1, y) || SeenOpen(x, y - 1) || SeenOpen(x, y + 1)
-                    || SeenOpen(x - 1, y - 1) || SeenOpen(x + 1, y - 1) || SeenOpen(x - 1, y + 1) || SeenOpen(x + 1, y + 1)) v = 2;   // only the rim of solid rock is inked
+                    || SeenOpen(x - 1, y - 1) || SeenOpen(x + 1, y - 1) || SeenOpen(x - 1, y + 1) || SeenOpen(x + 1, y + 1)) v = 2;   // explored rock: the rim along open ground
+                else if (!allSeen && _fogDist[i] <= MapEdges.FogReach) v = 1;
                 _vis[i] = v;
+                // how far the fade has come: 1 on explored ground (and rock, so floor beside a wall never dims), falling into the unexplored
+                _fogF[i] = v == 2 ? 1f : v == 1 ? MapEdges.Fade(_fogDist[i]) : 0f;
             }
         _explored = floorAll > 0 ? floorSeen * 100f / floorAll : 0f;
 
@@ -1638,7 +1656,18 @@ public partial class MapUi : UiPanel
         Color cRoom = new Color(0.47f, 0.43f, 0.38f).Lerp(accent, 0.06f);
         Color cArena = new Color(0.55f, 0.36f, 0.28f);
         Color cShore = new Color(0.33f, 0.31f, 0.28f);
-        Color cWall = new Color(0.13f, 0.115f, 0.10f);
+        Color cWall = new Color(0.20f, 0.185f, 0.165f);                 // explored rock: solid, dark, grained
+        Color cMist = cGround.Lerp(new Color(0.24f, 0.28f, 0.34f), 0.55f) * 0.62f;   // the cool fog the ground fades into
+
+        float FogAt(float fx, float fy)
+        {
+            // bilinear over cell centres, clamped to the grid
+            fx -= 0.5f; fy -= 0.5f;
+            int x0 = (int)MathF.Floor(fx), y0 = (int)MathF.Floor(fy);
+            float ax = fx - x0, ay = fy - y0;
+            float F(int x, int y) => _fogF[Math.Clamp(y, 0, h - 1) * w + Math.Clamp(x, 0, w - 1)];
+            return (F(x0, y0) * (1 - ax) + F(x0 + 1, y0) * ax) * (1 - ay) + (F(x0, y0 + 1) * (1 - ax) + F(x0 + 1, y0 + 1) * ax) * ay;
+        }
 
         int tw = w * SS, th = h * SS;
         var buf = new byte[tw * th * 4];
@@ -1649,8 +1678,10 @@ public partial class MapUi : UiPanel
                 byte v = _vis[i];
                 if (v == 0) continue;
                 byte t = cells[i];
+                bool rock = v == 2 && t == NavGrid.Wall;
                 Color c;
-                if (t == NavGrid.Wall) c = cWall;
+                if (v == 1) c = cGround;                                   // unexplored: its kind is not given away
+                else if (rock) c = cWall;
                 else if (t == NavGrid.Pit) c = cPit;
                 else
                     switch (deco != null ? deco[i] : (byte)0)
@@ -1663,25 +1694,41 @@ public partial class MapUi : UiPanel
                         default: c = cGround; break;
                     }
                 float jitter = 0.93f + 0.14f * WorldUiKit.Hash01(x, y, 3);
-                byte alpha = (byte)(v == 1 ? 92 : t == NavGrid.Wall ? 235 : 245);
-                bool floor = t == NavGrid.Floor;
-                bool eL = floor && g.Get(x - 1, y) != NavGrid.Floor, eR = floor && g.Get(x + 1, y) != NavGrid.Floor;
-                bool eT = floor && g.Get(x, y - 1) != NavGrid.Floor, eB = floor && g.Get(x, y + 1) != NavGrid.Floor;
                 for (int py = 0; py < SS; py++)
                     for (int px = 0; px < SS; px++)
                     {
-                        float k = jitter;
-                        if (floor && ((px == 0 && eL) || (px == SS - 1 && eR) || (py == 0 && eT) || (py == SS - 1 && eB))) k *= 0.5f;   // inked outline
-                        else if (t == NavGrid.Wall && (px == 0 || py == 0)) k *= 1.5f;                                                // a little relief on the rim
+                        Color o4; float a;
+                        if (rock)
+                        {
+                            // grain per texel and a little relief on the rim
+                            float k = jitter * (0.82f + 0.36f * WorldUiKit.Hash01(x * SS + px, y * SS + py, 11));
+                            if (px == 0 || py == 0) k *= 1.25f;
+                            o4 = c * k; a = 0.96f;
+                        }
+                        else
+                        {
+                            float f = FogAt(x + (px + 0.5f) / SS, y + (py + 0.5f) / SS);
+                            if (v == 2 && f >= 0.999f) { o4 = c * jitter; a = 0.96f; }
+                            else
+                            {
+                                // the fade: the ground melts into the cool mist, dithered texel by texel — never a line
+                                float dither = (WorldUiKit.Hash01(x * SS + px, y * SS + py, 7) - 0.5f) * 0.16f;
+                                float s = Math.Clamp((f - 0.45f) / 0.55f + dither, 0f, 1f);
+                                s = s * s * (3f - 2f * s);
+                                o4 = cMist.Lerp(c * jitter, s);
+                                a = Math.Clamp(f * 1.05f + dither, 0f, 1f) * 0.96f;
+                            }
+                        }
                         int o = ((y * SS + py) * tw + x * SS + px) * 4;
-                        buf[o] = (byte)(Math.Clamp(c.R * k, 0f, 1f) * 255f);
-                        buf[o + 1] = (byte)(Math.Clamp(c.G * k, 0f, 1f) * 255f);
-                        buf[o + 2] = (byte)(Math.Clamp(c.B * k, 0f, 1f) * 255f);
-                        buf[o + 3] = alpha;
+                        buf[o] = (byte)(Math.Clamp(o4.R, 0f, 1f) * 255f);
+                        buf[o + 1] = (byte)(Math.Clamp(o4.G, 0f, 1f) * 255f);
+                        buf[o + 2] = (byte)(Math.Clamp(o4.B, 0f, 1f) * 255f);
+                        buf[o + 3] = (byte)(a * 255f);
                     }
             }
         _areaTex = ImageTexture.CreateFromImage(Image.CreateFromData(tw, th, false, Image.Format.Rgba8, buf));
         _texW = tw; _texH = th;
+        BakeEdges(g, allSeen ? null : seen);
 
         var marks = lv.Markers;
         if (marks != null)
@@ -1696,6 +1743,71 @@ public partial class MapUi : UiPanel
         }
         _legendStyles.Sort((a, b) => a.Order.CompareTo(b.Order));
         BakeQuestLegend(lv);
+    }
+
+    /// <summary>
+    /// The real boundaries of the explored floor (MapEdges.Solid: explored rock, pit or the map edge), merged into
+    /// straight runs, as line segments in texel space. Sides toward the unexplored get none — they fade instead.
+    /// </summary>
+    private void BakeEdges(NavGrid g, bool[] seen)
+    {
+        _edgeSegs.Clear(); _edgeDraw = null; _edgeDrawW = -1f;
+        int w = g.W, h = g.H;
+        bool Open(int x, int y) => g.T[y * w + x] == NavGrid.Floor && (seen == null || seen[y * w + x]);
+        // horizontal runs: the top (dy = -1) and bottom (dy = +1) sides of each row
+        for (int dy = -1; dy <= 1; dy += 2)
+            for (int y = 0; y < h; y++)
+            {
+                int run = -1;
+                for (int x = 0; x <= w; x++)
+                {
+                    bool e = x < w && Open(x, y) && MapEdges.Solid(g, seen, x, y, 0, dy);
+                    if (e && run < 0) run = x;
+                    else if (!e && run >= 0)
+                    {
+                        float ly = (dy < 0 ? y : y + 1) * SS;
+                        _edgeSegs.Add(new Vector2(run * SS, ly)); _edgeSegs.Add(new Vector2(x * SS, ly));
+                        run = -1;
+                    }
+                }
+            }
+        // vertical runs: the left and right sides of each column
+        for (int dx = -1; dx <= 1; dx += 2)
+            for (int x = 0; x < w; x++)
+            {
+                int run = -1;
+                for (int y = 0; y <= h; y++)
+                {
+                    bool e = y < h && Open(x, y) && MapEdges.Solid(g, seen, x, y, dx, 0);
+                    if (e && run < 0) run = y;
+                    else if (!e && run >= 0)
+                    {
+                        float lx = (dx < 0 ? x : x + 1) * SS;
+                        _edgeSegs.Add(new Vector2(lx, run * SS)); _edgeSegs.Add(new Vector2(lx, y * SS));
+                        run = -1;
+                    }
+                }
+            }
+    }
+
+    /// <summary>Draws the boundary lines in texel space under the map transform; <paramref name="k"/> = design px per texel.</summary>
+    private void DrawEdges(CanvasItem cv, float k)
+    {
+        if (_edgeSegs.Count == 0 || k <= 0f) return;
+        float lw = 2f * UiTheme.TextScale / k;                 // ~2 px on screen, following the UI size setting
+        if (_edgeDraw == null || !Mathf.IsEqualApprox(lw, _edgeDrawW))
+        {
+            _edgeDrawW = lw;
+            _edgeDraw = new Vector2[_edgeSegs.Count];
+            float ext = lw * 0.5f;
+            for (int i = 0; i + 1 < _edgeSegs.Count; i += 2)
+            {
+                Vector2 a = _edgeSegs[i], b = _edgeSegs[i + 1], d = (b - a).Normalized() * ext;
+                _edgeDraw[i] = a - d; _edgeDraw[i + 1] = b + d;
+            }
+        }
+        cv.DrawMultiline(_edgeDraw, new Color(0.03f, 0.025f, 0.02f, 0.55f), lw + 2.2f / k);   // a thin dark seat so the line stays crisp on pale ground
+        cv.DrawMultiline(_edgeDraw, new Color(0.86f, 0.80f, 0.66f), lw);
     }
 
     /// <summary>Marks the exits and dungeon entrances of this area that lead to where the main quest continues.</summary>
@@ -1952,6 +2064,7 @@ public partial class MapUi : UiPanel
             float k = NavGrid.Cell / SS * _scale;
             cv.DrawSetTransformMatrix(new Transform2D(new Vector2(_right.X, -_fwd.X) * k, new Vector2(_right.Y, -_fwd.Y) * k, W2S(_grid.Origin)));
             cv.DrawTextureRect(_areaTex, new Rect2(0, 0, _texW, _texH), false);
+            DrawEdges(cv, k);
             cv.DrawSetTransformMatrix(Transform2D.Identity);
         }
         catch (Exception e) { DrawFail(e); }
@@ -2276,53 +2389,82 @@ public partial class MapUi : UiPanel
         try
         {
             var cv = _legend; var font = WorldUiKit.SmallFont;
-            // rows step by the measured line height (SizeLegend sizes the box with the same number); each caption is
-            // centred on its glyph, and cut with an ellipsis should the column ever be too narrow for it
+            // Two columns of entries, then the full-width key to the quest colours. Rows step by the measured line height
+            // (SizeLegend sizes the box with the same numbers); each caption is centred on its glyph and cut with an
+            // ellipsis should a column ever be too narrow for it.
             float row = LegendRow, lineH = WorldUiKit.LineHeight(font, FsLegend), ascent = WorldUiKit.Ascent(font, FsLegend);
             const float tx = 36f;
-            float tw = MathF.Max(40f, cv.Size.X - tx - 2f);
-            float y = MathF.Round(row * 0.5f);
+            float colW = MathF.Floor(cv.Size.X * 0.5f);
+            float tw = MathF.Max(40f, colW - tx - 4f);
             float Baseline(float centre) => MathF.Round(centre - lineH * 0.5f + ascent);
+            int n = 0;
+            // the origin of the next entry: (left of its column, centre line of its row)
+            Vector2 Next() { var o = new Vector2((n % 2) * colW, MathF.Round(row * 0.5f) + (n / 2) * row); n++; return o; }
+            void Caption(Vector2 o, string s, Color c) => WorldUiKit.Text(cv, font, new Vector2(o.X + tx, Baseline(o.Y)), s, FsLegend, c, HorizontalAlignment.Left, tw);
+
             // the hero
-            T3[0] = new Vector2(14, y - 8); T3[1] = new Vector2(21, y + 7); T3[2] = new Vector2(7, y + 7);
-            cv.DrawCircle(new Vector2(14, y), 11f, new Color(0.02f, 0.015f, 0.01f, 0.8f));
+            var p = Next(); float y = p.Y, x = p.X;
+            T3[0] = new Vector2(x + 14, y - 8); T3[1] = new Vector2(x + 21, y + 7); T3[2] = new Vector2(x + 7, y + 7);
+            cv.DrawCircle(new Vector2(x + 14, y), 11f, new Color(0.02f, 0.015f, 0.01f, 0.8f));
             cv.DrawColoredPolygon(T3, new Color(1f, 0.85f, 0.5f));
-            WorldUiKit.Text(cv, font, new Vector2(tx, Baseline(y)), "你的位置", FsLegend, UiTheme.Text, HorizontalAlignment.Left, tw);
-            y += row;
+            Caption(p, "你的位置", UiTheme.Text);
             if (_goals.Count > 0)
             {
-                cv.DrawArc(new Vector2(14, y), 9f, 0f, Mathf.Tau, 20, new Color(1f, 0.83f, 0.35f), 1.8f, true);
-                cv.DrawArc(new Vector2(14, y), 5f, 0f, Mathf.Tau, 16, new Color(1f, 0.83f, 0.35f, 0.5f), 1.4f, true);
-                WorldUiKit.Text(cv, font, new Vector2(tx, Baseline(y)), "主線的去向", FsLegend, UiTheme.Gold, HorizontalAlignment.Left, tw);
-                y += row;
+                p = Next();
+                cv.DrawArc(p + new Vector2(14, 0), 9f, 0f, Mathf.Tau, 20, new Color(1f, 0.83f, 0.35f), 1.8f, true);
+                cv.DrawArc(p + new Vector2(14, 0), 5f, 0f, Mathf.Tau, 16, new Color(1f, 0.83f, 0.35f, 0.5f), 1.4f, true);
+                Caption(p, "主線的去向", UiTheme.Gold);
             }
-            if (_legendQuest.Count > 0)
+            // the quest pins: one entry per kind of target present (their colour key closes the legend)
+            foreach (var (kind, main) in _legendQuest)
             {
-                // the quest pins: one row per kind of target present, then the key to their two colours
-                foreach (var (kind, main) in _legendQuest)
-                {
-                    QuestGlyph.Pin(cv, kind, main ? QuestMarks.MainCol : QuestMarks.SideCol, new Vector2(14, y + 9f), 7.5f);
-                    WorldUiKit.Text(cv, font, new Vector2(tx, Baseline(y)), QuestMarks.KindName(kind), FsLegend, main ? UiTheme.Gold : UiTheme.Text, HorizontalAlignment.Left, tw);
-                    y += row;
-                }
-                cv.DrawCircle(new Vector2(9, y), 5f, QuestMarks.MainCol);
-                cv.DrawCircle(new Vector2(20, y), 5f, QuestMarks.SideCol);
-                WorldUiKit.Text(cv, font, new Vector2(tx, Baseline(y)), "金色：主線　銀藍：支線", FsLegend, UiTheme.Dim, HorizontalAlignment.Left, tw);
-                y += row;
+                p = Next();
+                QuestGlyph.Pin(cv, kind, main ? QuestMarks.MainCol : QuestMarks.SideCol, p + new Vector2(14, 9f), 7.5f);
+                Caption(p, QuestMarks.KindName(kind), main ? UiTheme.Gold : UiTheme.Text);
             }
             foreach (var st in _legendStyles)
             {
-                MapGlyphs.Draw(cv, st, new Vector2(14, y), 7.5f);
-                WorldUiKit.Text(cv, font, new Vector2(tx, Baseline(y)), st.Name, FsLegend, UiTheme.Text, HorizontalAlignment.Left, tw);
-                y += row;
+                p = Next();
+                MapGlyphs.Draw(cv, st, p + new Vector2(14, 0), 7.5f);
+                Caption(p, st.Name, UiTheme.Text);
             }
-            // the fog: a swatch of the well's own floor in a fine line frame
+            // the two kinds of edge (MapEdges.cs): a real boundary — ground, a crisp stone line, solid rock — and the
+            // unexplored, where the ground melts into the cool mist and the dark of the well
             LookArt();
-            var fog = new Rect2(5, y - 8, 18, 16);
-            if (_pWellField != null) UiArt.Tile(cv, _pWellField, fog); else cv.DrawRect(fog, new Color(0.03f, 0.027f, 0.025f));
-            if (_pLine != null) UiArt.Nine(cv, _pLine, fog, new Color(UiTheme.Dim, 0.75f));
-            else cv.DrawRect(fog, new Color(UiTheme.Dim, 0.6f), false, 1f);
-            WorldUiKit.Text(cv, font, new Vector2(tx, Baseline(y)), "灰霧：尚未踏足之處", FsLegend, UiTheme.Dim, HorizontalAlignment.Left, tw);
+            p = Next();
+            var sw = new Rect2(p.X + 3, p.Y - 8, 24, 16);
+            cv.DrawRect(new Rect2(sw.Position, new Vector2(12, 16)), new Color(0.40f, 0.36f, 0.30f));
+            cv.DrawRect(new Rect2(sw.Position + new Vector2(12, 0), new Vector2(12, 16)), new Color(0.20f, 0.185f, 0.165f));
+            cv.DrawRect(new Rect2(sw.Position + new Vector2(15, 3), new Vector2(3, 2)), new Color(0.26f, 0.24f, 0.21f));
+            cv.DrawRect(new Rect2(sw.Position + new Vector2(19, 10), new Vector2(2, 3)), new Color(0.15f, 0.14f, 0.12f));
+            var l0 = new Vector2(sw.Position.X + 12, sw.Position.Y); var l1 = new Vector2(sw.Position.X + 12, sw.End.Y);
+            cv.DrawLine(l0, l1, new Color(0.03f, 0.025f, 0.02f, 0.55f), 4f);
+            cv.DrawLine(l0, l1, new Color(0.86f, 0.80f, 0.66f), 2f);
+            Caption(p, "牆壁／邊界", UiTheme.Text);
+            p = Next();
+            sw = new Rect2(p.X + 3, p.Y - 8, 24, 16);
+            if (_pWellField != null) UiArt.Tile(cv, _pWellField, sw); else cv.DrawRect(sw, new Color(0.03f, 0.027f, 0.025f));
+            var ground = new Color(0.40f, 0.36f, 0.30f);
+            var mist = ground.Lerp(new Color(0.24f, 0.28f, 0.34f), 0.55f) * 0.62f;
+            for (int i = 0; i < 24; i++)
+                for (int j = 0; j < 16; j += 2)
+                {
+                    float f = 1f - i / 23f;
+                    float d = (WorldUiKit.Hash01(i, j, 7) - 0.5f) * 0.25f;
+                    float s = Math.Clamp((f - 0.45f) / 0.55f + d, 0f, 1f);
+                    var c = mist.Lerp(ground, s * s * (3f - 2f * s));
+                    c.A = Math.Clamp(f * 1.05f + d, 0f, 1f) * 0.96f;
+                    cv.DrawRect(new Rect2(sw.Position.X + i, sw.Position.Y + j, 1, 2), c);
+                }
+            Caption(p, "未探索", UiTheme.Dim);
+            if (_legendQuest.Count > 0)
+            {
+                // the key to the quest pins' two colours, across the full width
+                float ky = MathF.Round(row * 0.5f) + ((n + 1) / 2) * row;
+                cv.DrawCircle(new Vector2(9, ky), 5f, QuestMarks.MainCol);
+                cv.DrawCircle(new Vector2(20, ky), 5f, QuestMarks.SideCol);
+                WorldUiKit.Text(cv, font, new Vector2(tx, Baseline(ky)), "金色：主線　銀藍：支線", FsLegend, UiTheme.Dim, HorizontalAlignment.Left, MathF.Max(40f, cv.Size.X - tx - 2f));
+            }
         }
         catch (Exception e) { DrawFail(e); }
     }

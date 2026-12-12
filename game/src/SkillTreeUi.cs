@@ -1255,6 +1255,8 @@ public partial class SkillTreeUi : UiPanel
         var th = Game.I?.Hero;
         if (th != null && th.Class == cls)
         {
+            // CHARGEN: the sex trait (剛健 / 靈敏), for every class
+            if (!SexStats.Off) { var sx = HeroLook.SexOf(th.D); _traits.Add(($"{SexStats.TraitName(sx)}　{HeroLook.Name(sx)}性：{SexStats.Summary(sx)}", true)); }
             if (cls == ClassId.Forgebody)
             {
                 _traits.Add(($"鍛體　天生：傷害減免 +{Hero.ForgedBodyDrPct:0}%", true));

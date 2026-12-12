@@ -7,7 +7,7 @@ Hero materials reused: under, hose, dark, jerkin, strap, iron, brass, cloak, hoo
   t2  scout: leather cap with ear flaps and a rolled neck scarf, shirt + plain leather jerkin with a short peplum, belt
       with pouch and a bandolier, gloves with banded bracers, trousers with leather knee pads, knee boots.
   t3  master stalker: feathered wide hat over a half mask, long fitted leather coat split in front with a fur collar and
-      a one-sided shoulder cape, brass-banded bracers, strapped fitted pants, thigh-high boots.
+      a one-sided shoulder cape, brass-bound vambraces, strapped fitted pants, thigh-high boots.
 """
 from gearkit import *
 
@@ -34,7 +34,7 @@ def t1(K):
         K.headband("scarf_band", "hn_scarf", z=1.742, width=0.030, tails=(0.20, 0.13), off=0.010)
     with K.slot("chest"):
         K.tunic("shirt", "hn_rag", lo=1.0, hi=1.49, sleeve=0.31, off=0.009, vneck=0.10, vwidth=0.05, wrinkle=0.0022, chew=2, chew_p=0.35,
-                keep=lambda co: 1.10 < co.z < 1.40 and abs(co.x) < 0.22)
+                keep=lambda co: co.z < 1.07 or (1.10 < co.z < 1.40 and abs(co.x) < 0.22))
         K.shell("vest", K.torso_mask(1.04, 1.47, 0.20, vneck=0.20, vwidth=0.075), "hn_hide", cls="leather", off=0.018, smooth=3, chew=2, chew_p=0.3,
                 keep=lambda co: 1.12 < co.z < 1.36)
         K.rope("rope_belt", "hn_rope", z=1.055, gap=0.030, r=0.008, cls="cloth", turns=1)
@@ -44,7 +44,7 @@ def t1(K):
         K.palm_wrap("palm_wraps", "hn_rag")
         K.limb_straps("wrist_strap", "strap", "lowerarm", (0.67,), width=0.018, off=0.008, sides="r")
     with K.slot("pants"):
-        K.pants("trousers", "hn_patch", top=1.02, bottom=0.27, wrinkle=0.003, chew=2)
+        K.pants("trousers", "hn_patch", top=1.02, bottom=0.27, wrinkle=0.003, chew=2, keep=lambda co: co.z > 0.80)
         K.limb_straps("thigh_strap", "strap", "thigh", (0.70,), width=0.018, off=L2 + 0.004, sides="l")
     with K.slot("boots"):
         K.boots("boots", "dark", top=0.215, off=L3, toe_h=0.046, wrinkle=0.0025, chew=1)
@@ -83,6 +83,62 @@ def t2(K):
         K.boots("boots", "dark", top=0.44, off=L3, cuff=0.006, toe_h=0.048)
 
 
+def _vambraces(K):
+    """Swept leather guards. The brass bindings turn over the cut ends onto
+    the lining. Both materials share the same section at each join."""
+    n = 20
+    ang = np.arange(n) * (TAU / n)
+    dirs = np.stack([np.zeros(n), np.cos(ang), np.sin(ang)], axis=1)
+    ridge = np.maximum(0.0, -dirs[:, 1]) ** 5
+    # The outer point extends towards the elbow. Scoop out the inside of
+    # the elbow for flexion, then narrow the wrist over the glove cuff.
+    elbow = 0.541 - 0.024 * ridge
+    wrist = 0.684 + 0.009 * ridge
+    ref = K.c.ref
+    rows = {}
+
+    def row(t, relief=0.0):
+        if t not in rows:
+            xs = elbow + (wrist - elbow) * t
+            pts = []
+            for x, d in zip(xs, dirs):
+                p = np.array([x, ARM_Y, ARM_Z])
+                ok, q, _, _ = ref.ray_cast(Vector(p + 0.18 * d), Vector(-d))
+                if not ok:
+                    raise ValueError("Hunter forearm ray missed at x=%.4f" % x)
+                pts.append(np.array(q))
+            # Smooth the section, keeping the radius at least as large as the
+            # measured one. The inside of the guard clears the fitted sleeve.
+            p = np.array(pts)
+            avg = (np.roll(p, 1, axis=0) + np.roll(p, -1, axis=0)) * 0.5
+            p += dirs * np.maximum(0, ((avg - p) * dirs).sum(1))[:, None] * 0.5
+            rows[t] = p + dirs * (0.0145 - 0.002 * t + 0.0015 * ridge)[:, None]
+        return rows[t] + dirs * relief
+
+    def strip(profile):
+        verts = np.concatenate([row(t, h) for t, h in profile])
+        faces = []
+        for j in range(len(profile) - 1):
+            for i in range(n):
+                a, b = j * n + i, j * n + (i + 1) % n
+                faces.append((a, b, b + n, a + n))
+        return geo(verts.tolist(), faces)
+
+    ts = (0.08, 0.22, 0.40, 0.60, 0.78, 0.94)
+    hide = strip([(t, 0.0) for t in ts])
+    lining = strip([(t, -0.0035) for t in reversed(ts)])
+    top = strip([(0.08, -0.0035), (0, -0.0035), (0, 0.0006), (0.014, 0.0020),
+                 (0.057, 0.0020), (0.08, 0.0)])
+    bottom = strip([(0.94, 0.0), (0.956, 0.0016), (0.990, 0.0016), (1, 0.0003),
+                    (1, -0.0035), (0.94, -0.0035)])
+    studs = [gxf(g_sphere(1.0, 8, 5), frame(row(t)[i], dirs[i]) @ S(0.004, 0.004, 0.0024))
+             for t in (0.22, 0.78) for i in (8, 12)]
+    K.fit["bracer*"] = "native"
+    for name, g, kind, src in (("bracer_l", gjoin(hide, lining), "leather", "dark"),
+                               ("bracer_binding_l", gjoin(top, bottom, *studs), "metal", "brass")):
+        mirrored(add(name, g, kind, src, bone="lowerarm_l", sharp=45))
+
+
 def t3(K):
     _mats()
     c, B = K.c, K.B
@@ -99,12 +155,15 @@ def t3(K):
         add("hat_pin", gxf(g_gem(0.011, 0.024, 6, 0.5), T(0.104, -0.005, 1.792)), "emis", "teal", bone="Head", sharp=30)
         K.face_mask("mask", "mask", z_top=1.650, z_bot=1.535)
     with K.slot("chest"):
-        K.tunic("coat", "hn_coat", lo=1.02, hi=1.52, sleeve=0.63, off=0.016, cls="leather", wrinkle=0.0018, smooth=3)
+        m = K.edge_ring(K.torso_mask(1.0, 1.52, 0.63), zlo=1.0)
+        def coat_offset(co):
+            sleeve = sstep(np.abs(co[:, 0]), 0.32, 0.49)
+            return 0.016 + 0.0005 * (1 - sstep(co[:, 2], 1.0, 1.07)) - 0.010 * sleeve
+        K.shell("coat", m, "hn_coat", cls="leather", off=coat_offset, wrinkle=0.0018, smooth=3, zclip=(1.0, None))
         K.skirt("coat_tails", "hn_coat", z_top=1.05, z_bot=0.50, gap_top=0.024, gap_bot=0.055, cls="leather", thick=0.006, nv=10,
                 folds=((5, 0.03, 0.1), (9, 0.012, 0.5)), calf=0.35, u0=0.75 + 0.05, u1=1.75 - 0.05, close=False)
         K.fur_collar("fur_collar", "hn_fur", radius=0.036, z=1.535, wide=0.150)
-        cp = K.capelet("cape", "hn_cape", zmin=1.33, arm_x=0.44, off=0.030, chew=1)
-        co = get_co(cp)
+        K.capelet("cape", "hn_cape", zmin=1.33, arm_x=0.44, off=0.030)
         K.belt("belt", "strap", z=1.075, width=0.050, gap=0.034, buckle="brass")
         K.bandolier("bandolier", "dark", width=0.040, off=0.040, flip=True)
         K.pouch("pouch", "dark", side=-1, z=0.99, flap="strap")
@@ -113,8 +172,7 @@ def t3(K):
         add("clasp_gem", gxf(g_gem(0.008, 0.016, 6, 0.5), frame((0.0, -0.128, 1.458), (0, -1, 0.35))), "emis", "teal", bone="spine_03", sharp=30)
     with K.slot("gloves"):
         K.gloves("gloves", "hn_cap", cuff=0.62, off=0.0055)
-        K.sleeves("bracers", "dark", x0=0.515, x1=0.675, off=0.020, cls="leather")
-        K.arm_rings("bracer_bands", "brass", xs=(0.53, 0.59, 0.65), width=0.014, grow=0.0235)
+        _vambraces(K)
     with K.slot("pants"):
         K.pants("pants", "hn_coat", top=1.02, bottom=0.12, cls="leather", wrinkle=0.0025)
         K.limb_straps("thigh_straps", "strap", "thigh", (0.66, 0.74), width=0.014, off=L2 + 0.004)

@@ -58,6 +58,15 @@ A `boss_*` voice name that is not in `voices.py` gets a neutral boss voice of it
 `check_ids.py` compares the ids the game code can request (`Y:\game\src\Dialogue.cs`) with `vo_lines.json` and with
 the audio in the game folder.
 
+## Hero voices by sex (added 2026-11-28, character creation 0.5)
+
+Every class has a hero voice for each sex: voice ids `hero_<class>_<sex>` (`m` / `f`). The voice the class had before,
+which is its original sex (m: emberblade, soulbinder, wildsoul, forgebody, pactbinder; f: astromancer, hunter,
+lampknight), keeps its id `hero_<class>`, its anchor and its files `hero_<class>_<what>.ogg`. `hero_<class>_<that sex>`
+is an alias of it (`voices.HERO_ALIAS`, also used by `profiles.resolve`). The other sex is a voice of its own, with
+lines `hero_<class>_<sex>_<what>.ogg` (same texts). In the game, `DialogueDb.HeroLineId(classKey, sex, what)` picks the
+line; `--hero-voice=m|f` forces the sex for a test. Batch for these voices: `run_sex_voices.ps1 [voice ...]`.
+
 ## Pronunciation (Taiwan readings)
 
 VoxCPM2 reads mainland readings unless told otherwise (measured). `tw_text.py` gives it hints inside the text

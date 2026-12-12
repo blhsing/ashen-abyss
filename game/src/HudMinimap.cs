@@ -15,7 +15,8 @@ public partial class HudMinimap : Control
     public const float Diameter = 236f;
     private const float RangeM = 46f;             // world metres from the centre to the inner edge of the ring
     private const float RingR = 0.9f;             // must match R in the map shader
-    private static readonly StringName PMap = "map_tex", PCenter = "center", PSpan = "span", PHasMap = "has_map";
+    private static readonly StringName PMap = "map_tex", PCenter = "center", PSpan = "span", PHasMap = "has_map",
+        PEdge = "edge_tex", PTexSize = "tex_size", PLineW = "line_w", PDiam = "diam";
 
     /// <summary>How one kind of marker looks. Edge = it stays on the rim of the map when it is out of range.</summary>
     private sealed class MarkStyle
@@ -65,9 +66,11 @@ public partial class HudMinimap : Control
     private NavGrid _grid;
     private Image _img;
     private ImageTexture _tex;
-    private byte[] _px;
+    private byte[] _px, _epx, _dist;
+    private Image _edgeImg;
+    private ImageTexture _edgeTex;
     private int _seenCount = -1;
-    private float _refresh, _unseen, _questT;
+    private float _refresh, _unseen, _questT, _lineW;
     private bool _hasMap;
     private Vector2 _hero;
     private float _facing;
@@ -111,10 +114,15 @@ public partial class HudMinimap : Control
         if (!ReferenceEquals(grid, _grid) || !ReferenceEquals(lv, _level))
         {
             _level = lv; _grid = grid;
-            _px = new byte[grid.W * grid.H * 4];
-            _img = Image.CreateFromData(grid.W, grid.H, false, Image.Format.Rgba8, _px);
+            _px = new byte[(grid.W + 2) * (grid.H + 2) * 4];
+            _img = Image.CreateFromData(grid.W + 2, grid.H + 2, false, Image.Format.Rgba8, _px);
             _tex = ImageTexture.CreateFromImage(_img);
             _mat.SetShaderParameter(PMap, _tex);
+            _epx = new byte[(grid.W + 2) * (grid.H + 2) * 2];
+            _edgeImg = Image.CreateFromData(grid.W + 2, grid.H + 2, false, Image.Format.Rg8, _epx);
+            _edgeTex = ImageTexture.CreateFromImage(_edgeImg);
+            _mat.SetShaderParameter(PEdge, _edgeTex);
+            _mat.SetShaderParameter(PTexSize, new Vector2(grid.W + 2, grid.H + 2));
             _seenCount = -1; _refresh = 0f; _unseen = 0f; _questT = 0f;
         }
         if (!_hasMap) { _hasMap = true; _mat.SetShaderParameter(PHasMap, 1f); }
@@ -139,56 +147,86 @@ public partial class HudMinimap : Control
             catch (Exception e) { UiSafe.Report("minimap quest target", e); _questArea = null; _questAreaName = null; }
         }
 
-        Vector2 world = grid.Size;
-        var center = new Vector2((_hero.X - grid.Origin.X) / world.X, (_hero.Y - grid.Origin.Y) / world.Y);
-        var span = new Vector2(RangeM / world.X, RangeM / world.Y);
+        // texture space: one texel per cell plus the one-texel frame around the map
+        float tw = grid.W + 2, th = grid.H + 2;
+        var center = new Vector2(((_hero.X - grid.Origin.X) / NavGrid.Cell + 1f) / tw, ((_hero.Y - grid.Origin.Y) / NavGrid.Cell + 1f) / th);
+        var span = new Vector2(RangeM / NavGrid.Cell / tw, RangeM / NavGrid.Cell / th);
         _mat.SetShaderParameter(PCenter, center);
         _mat.SetShaderParameter(PSpan, span);
+        float lw = 1.7f * UiTheme.TextScale;            // the boundary line follows the UI size setting (標準／大／特大)
+        if (!Mathf.IsEqualApprox(lw, _lineW)) { _lineW = lw; _mat.SetShaderParameter(PLineW, lw); _mat.SetShaderParameter(PDiam, Diameter); }
         _over.QueueRedraw();
     }
 
-    /// <summary>Packs floor / road / pit / seen into the map texture; uploads only when the explored area changed.</summary>
+    /// <summary>
+    /// Packs the explored map into the two textures (see the map shader in HudGlobe.cs) — floor / road / pit / explored,
+    /// and the fog fade / explored rock that tell a real boundary from the edge of the unexplored (MapEdges.cs). The
+    /// textures carry a one-texel frame so the edge of the map reads as a boundary. Rebuilt and uploaded only when the
+    /// explored area changed.
+    /// </summary>
     private void Rebuild(Level lv, NavGrid g)
     {
-        int n = g.W * g.H;
+        int w = g.W, h = g.H, n = w * h;
         bool[] seen = lv.Seen;
         bool fog = seen != null && seen.Length == n;
-        byte[] deco = lv.Data?.Deco;
-        bool hasDeco = deco != null && deco.Length == n;
-        byte[] cells = g.T;
-        byte[] px = _px;
-        int count = 0;
-        for (int i = 0; i < n; i++)
-        {
-            int o = i * 4;
-            if (fog && !seen[i]) { px[o] = 0; px[o + 1] = 0; px[o + 2] = 0; px[o + 3] = 0; continue; }
-            count++;
-            byte t = cells[i];
-            byte road = 0;
-            if (hasDeco && t == NavGrid.Floor) { byte d = deco[i]; road = d == 1 ? (byte)255 : d == 3 || d == 4 ? (byte)120 : (byte)0; }
-            px[o] = t == NavGrid.Floor ? (byte)255 : (byte)0;
-            px[o + 1] = road;
-            px[o + 2] = t == NavGrid.Pit ? (byte)255 : (byte)0;
-            px[o + 3] = 255;
-        }
+        int count = n;
+        if (fog) { count = 0; for (int i = 0; i < n; i++) if (seen[i]) count++; }
         if (count != _seenCount)
         {
             _seenCount = count;
-            _img.SetData(g.W, g.H, false, Image.Format.Rgba8, px);
+            Pack(lv, g, fog ? seen : null);
+            _img.SetData(w + 2, h + 2, false, Image.Format.Rgba8, _px);
             _tex.Update(_img);
+            _edgeImg.SetData(w + 2, h + 2, false, Image.Format.Rg8, _epx);
+            _edgeTex.Update(_edgeImg);
         }
 
         // normally the level lifts its own fog; if the ground under the hero stays unknown, lift it from here
         if (fog)
         {
             Vector2I c = g.CellOf(_hero);
-            if (g.In(c.X, c.Y) && !seen[c.Y * g.W + c.X])
+            if (g.In(c.X, c.Y) && !seen[c.Y * w + c.X])
             {
                 _unseen += 0.25f;
                 if (_unseen >= 0.75f) lv.Reveal(_hero, 18f);
             }
             else _unseen = 0f;
         }
+    }
+
+    private void Pack(Level lv, NavGrid g, bool[] seen)
+    {
+        int w = g.W, h = g.H, n = w * h, tw = w + 2, th = h + 2;
+        byte[] deco = lv.Data?.Deco;
+        bool hasDeco = deco != null && deco.Length == n;
+        byte[] cells = g.T;
+        if (_dist == null || _dist.Length != n) _dist = new byte[n];
+        MapEdges.FogDistance(g, seen, _dist);
+        byte[] px = _px, ep = _epx;
+        for (int ty = 0; ty < th; ty++)
+            for (int tx = 0; tx < tw; tx++)
+            {
+                int o = (ty * tw + tx) * 4, eo = (ty * tw + tx) * 2;
+                int x = Math.Clamp(tx - 1, 0, w - 1), y = Math.Clamp(ty - 1, 0, h - 1), i = y * w + x;
+                bool known = seen == null || seen[i];
+                bool frame = tx == 0 || ty == 0 || tx == tw - 1 || ty == th - 1;
+                byte t = cells[i];
+                ep[eo] = (byte)(MapEdges.Fade(_dist[i]) * 255f);
+                if (!known) { px[o] = 0; px[o + 1] = 0; px[o + 2] = 0; px[o + 3] = 0; ep[eo + 1] = 0; continue; }
+                if (frame)
+                {
+                    // beyond the edge of the map: explored rock wherever the cell inside it is explored
+                    px[o] = 0; px[o + 1] = 0; px[o + 2] = 0; px[o + 3] = 255; ep[eo] = 0; ep[eo + 1] = 255;
+                    continue;
+                }
+                byte road = 0;
+                if (hasDeco && t == NavGrid.Floor) { byte d = deco[i]; road = d == 1 ? (byte)255 : d == 3 || d == 4 ? (byte)120 : (byte)0; }
+                px[o] = t == NavGrid.Floor ? (byte)255 : (byte)0;
+                px[o + 1] = road;
+                px[o + 2] = t == NavGrid.Pit ? (byte)255 : (byte)0;
+                px[o + 3] = 255;
+                ep[eo + 1] = t == NavGrid.Wall ? (byte)255 : (byte)0;
+            }
     }
 
     private static MarkStyle StyleOf(MapMarker m)

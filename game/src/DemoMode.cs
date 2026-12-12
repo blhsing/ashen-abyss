@@ -310,7 +310,15 @@ public partial class DemoMode : Node
         _featured = s.Named?.NameZh ?? (s.Kind == Kind.StoryBoss ? MonsterDb.Get(s.Region?.Boss)?.Name : null);
 
         SaveData d;
-        try { d = Hero.NewCharacter(Names.Class(_cls), _cls, false); }
+        // CHARGEN: a random sex and face (the class default, another preset or a random attractive face)
+        var sex = _rng.Next(2) == 0 ? Sex.Male : Sex.Female;
+        FaceData face;
+        double roll = _rng.NextDouble();
+        var extra = FaceManifest.PresetsFor(sex).Where(p => !p.Id.StartsWith("default_", StringComparison.Ordinal)).ToList();
+        if (roll < 0.4 || extra.Count == 0) face = FaceManifest.DefaultFace(_cls, sex);
+        else if (roll < 0.75) face = extra[_rng.Next(extra.Count)].Face.Clone();
+        else face = FaceManifest.Random(_cls, sex, _rng);
+        try { d = Hero.NewCharacter(Names.Class(_cls), _cls, false, sex, face); }
         catch (Exception e) { Log.Error("demo", "creating the demo character failed", e); Stop("error"); return; }
         d.Level = level; d.Xp = 0;
         d.Seed = _rng.Next(1, int.MaxValue);
@@ -321,7 +329,7 @@ public partial class DemoMode : Node
         g.CardTitle = s.Place;
         g.CardSub = $"{Names.Class(_cls)}　·　等級 {level}{(_featured != null ? "　·　對決 " + _featured : "")}";
         g.CardTip = _attract ? "展示模式　·　按任意鍵返回" : "展示模式　·　按任意鍵返回主選單";
-        Log.Info("demo", $"scene {_scenes}: {s.Kind} {s.Area} ({s.Place}, look {s.Theme}) class={Names.ClassKey(_cls)} lv{level} for {_sceneLen:0}s");
+        Log.Info("demo", $"scene {_scenes}: {s.Kind} {s.Area} ({s.Place}, look {s.Theme}) class={Names.ClassKey(_cls)} sex={HeroLook.Key(sex)} face={face.Preset ?? "random"} lv{level} for {_sceneLen:0}s");
         g.DemoSession(d, s.Area);
         var h = g.Hero;
         if (h == null || h.D != d) { Log.Error("demo", "the demo character did not take over"); Stop("error"); return; }

@@ -200,6 +200,7 @@ public partial class MainMenu : Control
 
     private void Tick(float dt)
     {
+        PrewarmFaces();                                    // CHARGEN: morph shapes of the eight bodies while the title idles
         if (_infoScroll != null && _infoMore != null)
         {
             var bar = _infoScroll.GetVScrollBar();
@@ -365,14 +366,18 @@ public partial class MainMenu : Control
         {
             // class:<key> — the class sheet of one class (test harness)
             StartNewGame(0);
-            int idx = Array.IndexOf(Names.ClassKeys, want[6..]);
+            // CHARGEN: class:<key>:<m|f> also picks the sex
+            string[] cp = want[6..].Split(':');
+            int idx = Array.IndexOf(Names.ClassKeys, cp[0]);
             if (idx < 0) { Log.Warn("menu", $"Open: unknown class '{want[6..]}'"); return; }
+            var wantSex = cp.Length > 1 ? HeroLook.Parse(cp[1]) : Sex.Unset;
             // after the screen's own deferred focus call (which selects the class whose row takes the focus)
             Callable.From(() =>
             {
                 if (_page != Page.ClassPick || _classBtns[idx] == null) return;
                 SelectClass((ClassId)idx, true);
                 _classBtns[idx].GrabFocus();
+                if (wantSex != Sex.Unset) PickSex(wantSex, false);
             }).CallDeferred();
             return;
         }
@@ -383,6 +388,7 @@ public partial class MainMenu : Control
             case "load": Go(Page.Load); break;
             case "settings": Go(Page.Settings); break;
             case "credits": Go(Page.Credits); break;
+            case "face": case "look": if (_page != Page.ClassPick && _page != Page.Identity) StartNewGame(0); GetTree().CreateTimer(0.9).Timeout += OpenDesigner; break;   // CHARGEN (tests)
             default: Go(Page.Title); break;
         }
     }
@@ -469,6 +475,7 @@ public partial class MainMenu : Control
 
     private void Back()
     {
+        if (Designer != null) { _designer.Cancel(); return; }      // CHARGEN: Esc leaves the face designer first
         if (_modal != null) { _modal.Cancel(); return; }
         switch (_page)
         {
@@ -926,6 +933,7 @@ public partial class MainMenu : Control
 
     private void StartNewGame(int presetSlot)
     {
+        ResetLooks();                                      // CHARGEN: every class starts in its own sex and default face
         RefreshSlots();
         _newSlot = presetSlot;
         if (_newSlot < 1 || _newSlot > SaveSystem.SlotCount)
@@ -973,11 +981,17 @@ public partial class MainMenu : Control
 
         _classPane = BuildClassPane();
         root.AddChild(_classPane);
+        _sexRow = BuildSexRow();                            // CHARGEN: 男／女 over the stage, per class
+        MenuKit.Place(_sexRow, 0, 0, 1, 0, Edge + ListW + 24, PaneTop, -(Edge + InfoW + 24), PaneTop + 90);
+        root.AddChild(_sexRow);
         _identPane = BuildIdentityPane();
         root.AddChild(_identPane);
         root.AddChild(BuildInfoPane());
 
         _classBar = BuildBar("返回", () => Go(Page.Title), "下一步　銘記其名", GoIdentity, out _nextBtn);
+        var lookBtn = Btn("外觀", OpenDesigner, MenuTone.Normal, 22, 150f);      // CHARGEN: the face designer
+        _classBar.AddChild(lookBtn);
+        _classBar.MoveChild(lookBtn, _classBar.GetChildCount() - 2);
         root.AddChild(_classBar);
         _identBar = BuildBar("返回", () => Go(Page.ClassPick), "點燃燼火", TryStart, out _startBtn);
         root.AddChild(_identBar);
@@ -1172,6 +1186,7 @@ public partial class MainMenu : Control
         _ciDiffNote = MenuKit.Wrap("", UiTheme.Fs(20), MenuKit.Ash, 0f, MenuKit.UiFont);
         diffRow.AddChild(_ciDiffNote);
         col.AddChild(diffRow);
+        col.AddChild(BuildSexPanel(w));                    // CHARGEN: 性別特質
 
         col.AddChild(MenuKit.Spacer(0, 4));
         col.AddChild(MenuKit.Text("招牌技能", UiTheme.Fs(26), MenuKit.Gold, MenuKit.TitleFont));
@@ -1309,6 +1324,7 @@ public partial class MainMenu : Control
         // an empty label still keeps one line free for the message; a long message wraps instead of leaving the pane
         _nameMsg = MenuKit.Wrap("", UiTheme.Fs(20), new Color(0.96f, 0.46f, 0.38f), w, MenuKit.UiFont);
         col.AddChild(_nameMsg);
+        col.AddChild(BuildLookRow());                      // CHARGEN: 外觀
 
         _hcCheck = NewHardcoreCheck();
         col.AddChild(_hcCheck);
@@ -1392,6 +1408,7 @@ public partial class MainMenu : Control
         _identPane.Visible = identity;
         _identBar.Visible = identity;
         _dragHint.Visible = !identity;
+        if (_sexRow != null) _sexRow.Visible = !identity;         // CHARGEN
         _plate.Visible = identity;
         _dragArea.OffsetLeft = Edge + (identity ? IdentW : ListW) + 24f;
         SelectClass(_cls, false);
@@ -1424,7 +1441,8 @@ public partial class MainMenu : Control
             _infoFilled = true;
             if (_nameAuto) ApplySuggestedName();
         }
-        if (_heroClass != (int)c) SetHero(c, flourish);
+        FillSex(c);                                        // CHARGEN
+        if (_heroClass != (int)c || _heroSex != (int)SexFor(c)) SetHero(c, flourish);
         _rimTarget = Names.ClassColor(c);
         UpdatePlate();
     }
@@ -1495,7 +1513,7 @@ public partial class MainMenu : Control
     private void ApplySuggestedName()
     {
         if (_nameEdit == null) return;
-        var names = MenuKit.Blurb(_cls).Suggestions;
+        var names = SuggestionsFor(_cls, SexFor(_cls));      // CHARGEN: names that fit the chosen sex
         if (names == null || names.Length == 0) return;
         _nameEdit.Text = names[((_suggest % names.Length) + names.Length) % names.Length];
         _nameEdit.CaretColumn = _nameEdit.Text.Length;
@@ -1612,12 +1630,13 @@ public partial class MainMenu : Control
         int slot = _newSlot;
         var cls = _cls;
         bool hardcore = _hardcore;
-        Log.Info("menu", $"new game: slot={slot} class={Names.ClassKey(cls)} hardcore={hardcore} overwrite={overwrite}");
+        var sex = SexFor(cls); var face = FaceFor(cls, sex).Clone();      // CHARGEN
+        Log.Info("menu", $"new game: slot={slot} class={Names.ClassKey(cls)} sex={HeroLook.Key(sex)} face={face.Preset ?? "custom"} hardcore={hardcore} overwrite={overwrite}");
         Leave("starting a new game", () =>
         {
             if (overwrite) SaveSystem.Delete(slot);       // also removes the old backup, so it can never resurface as this hero
             RememberSlot(slot);
-            Game.I.NewGame(slot, name, cls, hardcore);
+            Game.I.NewGame(slot, name, cls, hardcore, sex, face);
         });
     }
 
@@ -2347,7 +2366,8 @@ public partial class MainMenu : Control
         _rimLight = new SpotLight3D
         {
             Name = "Rim", LightColor = Palette.Ember, LightEnergy = 0f, SpotRange = 9f, SpotAngle = 40f, SpotAttenuation = 0.7f,
-            SpotAngleAttenuation = 0.5f, ShadowEnabled = false, LightVolumetricFogEnergy = 0f, Visible = false,
+            SpotAngleAttenuation = 0.5f, ShadowEnabled = true, ShadowBias = 0.03f,      // CHARGEN: back lights cast shadows, else they shine through the head
+            LightVolumetricFogEnergy = 0f, Visible = false,
             Transform = new Transform3D(Basis.LookingAt((rimAt - rimPos).Normalized(), Vector3.Up), rimPos),
         };
         _scene.AddChild(_rimLight);
@@ -2365,7 +2385,8 @@ public partial class MainMenu : Control
         _rim2Light = new SpotLight3D
         {
             Name = "Rim2", LightColor = new Color(0.92f, 0.95f, 1f), LightEnergy = 0f, SpotRange = 9f, SpotAngle = 34f, SpotAttenuation = 0.7f,
-            SpotAngleAttenuation = 0.5f, ShadowEnabled = false, LightVolumetricFogEnergy = 0f, Visible = false,
+            SpotAngleAttenuation = 0.5f, ShadowEnabled = true, ShadowBias = 0.03f,
+            LightVolumetricFogEnergy = 0f, Visible = false,
             Transform = new Transform3D(Basis.LookingAt((rimAt - rim2Pos).Normalized(), Vector3.Up), rim2Pos),
         };
         _scene.AddChild(_rim2Light);
@@ -2576,7 +2597,9 @@ public partial class MainMenu : Control
         }
         Color cc = Names.ClassColor(c);
         CharModel m = null;
-        try { m = CharModel.Create("hero_" + Names.ClassKey(c)); }
+        var sx = SexFor(c);                                 // CHARGEN: the class in the chosen sex and face
+        _heroSex = (int)sx;
+        try { m = CharModel.CreateHero(c, sx, FaceFor(c, sx)); }
         catch (Exception e) { Log.Error("menu", $"hero preview for {Names.ClassKey(c)} failed", e); }
 
         bool usable = m != null && m.GetChildCount() > 0;

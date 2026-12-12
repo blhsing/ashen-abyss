@@ -49,13 +49,14 @@ def main():
     boss_ids = sorted(set(re.findall(r'"(boss_[a-z_]+?)"', all_code)) - {"boss_"})
     boss_ids = [b for b in boss_ids if not re.search(r"_(intro|phase|death)$", b)]
     classes = sorted(set(re.findall(r'"hero_([a-z]+)_', code)))
-    hero_what = sorted(set(re.findall(r'"hero_[a-z]+_([a-z]+)"', code)))
+    hero_what = sorted(set(re.findall(r'"hero_[a-z]+_([a-z]+)"', code)) - {"m", "f"})        # hero_<class>_<sex> is a voice profile, not a line kind
     missing_rt = []
     for b in boss_ids:
         if any((b + s) in decl for s in ("_intro", "_phase", "_death")):
             missing_rt += [b + s for s in ("_intro", "_phase", "_death") if (b + s) not in decl]
     for c in classes:
         missing_rt += [f"hero_{c}_{w}" for w in hero_what if f"hero_{c}_{w}" not in decl]
+        missing_rt += [f"hero_{c}_{s}_{w}" for s in ("m", "f") if any(k.startswith(f"hero_{c}_{s}_") for k in decl) for w in hero_what if f"hero_{c}_{s}_{w}" not in decl]
     print("boss ids named in the code:", boss_ids)
     print("  of these WITHOUT any voice line:", [b for b in boss_ids if (b + "_intro") not in decl] or "none")
     print("hero classes:", classes, "| hero line kinds:", hero_what)

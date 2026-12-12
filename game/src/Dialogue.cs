@@ -54,6 +54,15 @@ public static class DialogueDb
         { "hero_forgebody", "鍛身者" },
         { "hero_lampknight", "誓燈騎士" },
         { "hero_pactbinder", "縛淵術士" },
+        // the other sex of each hero (chargen 0.5; ids hero_<class>_<sex>, lines hero_<class>_<sex>_<what>)
+        { "hero_emberblade_f", "燼刃衛" },
+        { "hero_astromancer_m", "星術師" },
+        { "hero_hunter_m", "影獵手" },
+        { "hero_soulbinder_f", "喚魂師" },
+        { "hero_wildsoul_f", "荒靈行者" },
+        { "hero_forgebody_f", "鍛身者" },
+        { "hero_lampknight_m", "誓燈騎士" },
+        { "hero_pactbinder_f", "縛淵術士" },
     };
 
     /// <summary>Loose spellings other modules may use for a hero one-liner (underscores removed) → the canonical suffix.</summary>
@@ -380,6 +389,57 @@ public static class DialogueDb
         L("hero_pactbinder", "hero_pactbinder_bagfull", "裝滿了。連小魔都不肯替我背。");
         L("hero_pactbinder", "hero_pactbinder_legendary", "嘖。這東西身上的契，比我的還老。");
 
+        // the other sex of each hero (chargen 0.5, VOICE 2026-11-28): same lines, voice hero_<class>_<sex>; the original sex keeps
+        // hero_<class>_<what>. Pick the id with HeroLineId.
+
+        L("hero_emberblade_f", "hero_emberblade_f_levelup", "劍更沉了。很好，沉的東西才砍得深。");
+        L("hero_emberblade_f", "hero_emberblade_f_lowlife", "甲裂了……還站得住。還站得住。");
+        L("hero_emberblade_f", "hero_emberblade_f_noresource", "怒焰不夠。再挨幾下，就夠了。");
+        L("hero_emberblade_f", "hero_emberblade_f_bagfull", "背不動了。得丟點東西。");
+        L("hero_emberblade_f", "hero_emberblade_f_legendary", "這東西裡頭有火。不是我的火。");
+
+        L("hero_astromancer_m", "hero_astromancer_m_levelup", "又看懂了一顆星。可惜天上早就沒有星了。");
+        L("hero_astromancer_m", "hero_astromancer_m_lowlife", "血肉真是不可靠的容器……撐住。");
+        L("hero_astromancer_m", "hero_astromancer_m_noresource", "靈能見底了。等一等，讓它漲回來。");
+        L("hero_astromancer_m", "hero_astromancer_m_bagfull", "裝不下了。學問不佔地方，這些破銅爛鐵佔。");
+        L("hero_astromancer_m", "hero_astromancer_m_legendary", "有意思。這上面的紋路，是活的。");
+
+        L("hero_hunter_m", "hero_hunter_m_levelup", "手更穩了。下一箭，不必瞄那麼久。");
+        L("hero_hunter_m", "hero_hunter_m_lowlife", "血流得太多了。該退一步。");
+        L("hero_hunter_m", "hero_hunter_m_noresource", "喘口氣。精力還沒回來。");
+        L("hero_hunter_m", "hero_hunter_m_bagfull", "滿了。獵人不該背這麼多。");
+        L("hero_hunter_m", "hero_hunter_m_legendary", "好貨。原主人大概死得不甘心。");
+
+        L("hero_soulbinder_f", "hero_soulbinder_f_levelup", "亡者們，又多告訴了我一些事。");
+        L("hero_soulbinder_f", "hero_soulbinder_f_lowlife", "還不到時候……那邊的，先別來接我。");
+        L("hero_soulbinder_f", "hero_soulbinder_f_noresource", "魂能枯了。這裡的殘魂太少。");
+        L("hero_soulbinder_f", "hero_soulbinder_f_bagfull", "行囊滿了。連一根骨頭都塞不進去。");
+        L("hero_soulbinder_f", "hero_soulbinder_f_legendary", "這上面附著一個名字。我會好好用你的。");
+
+        L("hero_wildsoul_f", "hero_wildsoul_f_levelup", "熊靈和狼靈都在叫。牠們知道我變強了。");
+        L("hero_wildsoul_f", "hero_wildsoul_f_lowlife", "傷得深了……大地，借我一口氣。");
+        L("hero_wildsoul_f", "hero_wildsoul_f_noresource", "靈息散了。得先打幾下，把它喚回來。");
+        L("hero_wildsoul_f", "hero_wildsoul_f_bagfull", "背得太多，跑不動了。");
+        L("hero_wildsoul_f", "hero_wildsoul_f_legendary", "連風都繞著它走。這是老東西。");
+
+        L("hero_forgebody_f", "hero_forgebody_f_levelup", "又淬了一回火。這副身子，還能再硬一點。");
+        L("hero_forgebody_f", "hero_forgebody_f_lowlife", "骨頭在響……很好，還沒斷。");
+        L("hero_forgebody_f", "hero_forgebody_f_noresource", "氣焰不足。出拳，把它打回來。");
+        L("hero_forgebody_f", "hero_forgebody_f_bagfull", "拿不下了。拳頭本來就不需要這麼多行李。");
+        L("hero_forgebody_f", "hero_forgebody_f_legendary", "熱的。像剛出爐。是誰打的？");
+
+        L("hero_lampknight_m", "hero_lampknight_m_levelup", "誓言又重了一分。我擔得起。");
+        L("hero_lampknight_m", "hero_lampknight_m_lowlife", "燈還亮著……我就不會倒。");
+        L("hero_lampknight_m", "hero_lampknight_m_noresource", "信念不足。……不，是我打得還不夠。");
+        L("hero_lampknight_m", "hero_lampknight_m_bagfull", "行囊已滿。貪多，不合誓約。");
+        L("hero_lampknight_m", "hero_lampknight_m_legendary", "願它從前的主人安息。這份光，我接下了。");
+
+        L("hero_pactbinder_f", "hero_pactbinder_f_levelup", "契約又添了一條。這回，是我佔便宜。");
+        L("hero_pactbinder_f", "hero_pactbinder_f_lowlife", "別高興，魔物們。我還沒死，債還得還。");
+        L("hero_pactbinder_f", "hero_pactbinder_f_noresource", "咒力空了。稍等，利息馬上就到。");
+        L("hero_pactbinder_f", "hero_pactbinder_f_bagfull", "裝滿了。連小魔都不肯替我背。");
+        L("hero_pactbinder_f", "hero_pactbinder_f_legendary", "嘖。這東西身上的契，比我的還老。");
+
         // ───────────────────────── rotating pools ─────────────────────────
 
         foreach (var npc in new[] { "smith", "merchant", "occultist", "jeweler" })
@@ -446,6 +506,21 @@ public static class DialogueDb
 
     /// <summary>The voice id a bark key resolves to right now (pools rotate), or null.</summary>
     public static string VoiceOf(string key) => BarkLine(key)?.Voice;
+
+    /// <summary>
+    /// Voice id of a hero one-liner for a class key, the hero's sex ("m" / "f") and the canonical what (levelup, lowlife,
+    /// noresource, bagfull, legendary). The other sex of a class speaks hero_&lt;class&gt;_&lt;sex&gt;_&lt;what&gt;; the class's original
+    /// sex (and an unknown or empty sex) speaks hero_&lt;class&gt;_&lt;what&gt;. Test switch --hero-voice=m|f overrides the sex.
+    /// </summary>
+    public static string HeroLineId(string classKey, string sex, string what)
+    {
+        string forced = Game.I?.ArgValue("hero-voice");
+        if (forced is "m" or "f") sex = forced;
+        string pick = "hero_" + classKey + "_" + what;
+        if (!string.IsNullOrEmpty(sex) && Lines.ContainsKey("hero_" + classKey + "_" + sex + "_" + what)) pick = "hero_" + classKey + "_" + sex + "_" + what;
+        if (forced is "m" or "f") Log.Info("test", $"--hero-voice={forced}: hero bark '{what}' → {pick}");
+        return pick;
+    }
 
     private static string _saidVoice;
     private static long _saidAt;
@@ -715,7 +790,7 @@ internal static class StoryVoice
         if (g.Ui != null && g.Ui.IsOpen("dialogue")) return false;      // never talk over a conversation
         long now = System.Environment.TickCount64;
         if (now - _anyAt < AnyGapMs || now - _bossSpokeAt < AfterBossGapMs) return false;     // nor over a boss
-        if (!DialogueDb.Say("hero_" + Names.ClassKey(_h.Class) + "_" + what)) return false;
+        if (!DialogueDb.Say(DialogueDb.HeroLineId(Names.ClassKey(_h.Class), HeroLook.Key(HeroLook.SexOf(_h.D)), what))) return false;      // CHARGEN: the hero's sex
         _anyAt = now;
         return true;
     }

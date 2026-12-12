@@ -1010,6 +1010,8 @@ public partial class AudioMan : Node
             if (!string.IsNullOrEmpty(voiceId))
             {
                 const string dir = SoundBank.AudioRoot + "vo/";
+                // CHARGEN: a hero line in the voice of the hero's sex (hero_<class>_<m|f>_<line>, VOICE) when it is recorded
+                voiceId = HeroLook.VoiceFor(voiceId, v => ResourceLoader.Exists(dir + v + ".ogg") || ResourceLoader.Exists(dir + v + ".wav"));
                 s = SoundBank.LoadStream(dir + voiceId + ".ogg") ?? SoundBank.LoadStream(dir + voiceId + ".wav");
                 // recordings arrive late in production: a missing line is noted once, not raised as a warning
                 if (s == null) SoundBank.NoteOnce("voice", voiceId, $"voice '{voiceId}' has no recording, using a timed stand-in");

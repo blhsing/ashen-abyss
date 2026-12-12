@@ -2,7 +2,7 @@
 
 Every spoken line in `game/assets/audio/vo/<id>.ogg` is synthetic speech generated offline on the developer's
 machine with one openly licensed model. **No recording of any person is used anywhere**: no voice actor, no
-reference clip, no voice cloning. All 32 voices are *designed* — invented by the model from a short written
+reference clip, no voice cloning. All 40 voices are *designed* — invented by the model from a short written
 description of each character (listed in `tools/voice_tw/voices.py`).
 
 ## Speech model — VoxCPM2
@@ -22,7 +22,8 @@ disinformation, and recommends marking AI-generated content clearly; this file i
 
 ## How the lines were made
 
-- Script: `game/data/vo_lines.json` (207 lines, 32 voices: narrator, 7 town characters, 8 heroes, 16 bosses and named foes), Traditional Chinese, original writing for this game.
+- Script: `game/data/vo_lines.json` (247 lines, 40 voices: narrator, 7 town characters, 16 heroes - each of the 8 classes as a
+  man and as a woman, the second sex added 2026-11-28 -, 16 bosses and named foes), Traditional Chinese, original writing for this game.
 - Pronunciation: Taiwan readings (教育部《重編國語辭典修訂本》) are given to the model as hints in the text it reads
   (e.g. 寂 ㄐㄧˊ, 血 ㄒㄧㄝˇ, 熄 ㄒㄧˊ, 誰 ㄕㄟˊ, 薇 ㄨㄟˊ, full tones in 故事 / 地方 / 知道). The stored script is not changed.
   Table: `tools/voice_tw/tw_text.py`.

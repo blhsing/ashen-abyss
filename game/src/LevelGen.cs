@@ -2311,6 +2311,7 @@ public static class LevelGen
             TownStation("villager", 22, 37, null, 0f);
             TownStation("villager", 11, 22, null, 0f);
             AddPoi("stash", 21, 30, null, 0f, ToPlaza(21, 30));
+            AddPoi("mirror", 18, 31, null, 0f, ToPlaza(18, 31), 1.6f);   // CHARGEN: the mirror (外觀, free)
             AddPoi("waypoint", 27, 30, null, 0f, ToPlaza(27, 30));
             AddPoi("tierstatue", 24, 9, null, 0f, FaceOf(0, 1));
             AddPoi("riftstone", 39, 24, null, 0f, FaceOf(-1, 0));

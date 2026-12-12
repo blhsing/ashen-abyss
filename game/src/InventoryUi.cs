@@ -1269,6 +1269,13 @@ public partial class InventoryUi : UiPanel
         helmBtn.Pressed += () => { GearAdapter.SetHideHelm(h, !h.D.HideHelm); helmBtn.Text = h.D.HideHelm ? "頭盔：隱藏" : "頭盔：顯示"; };
         _cells.AddChild(helmBtn);
         Pin(helmBtn, 0.5f, -NicheW * 0.5f + 8f, NicheTop + 8f, 128f, 38f);
+        // CHARGEN: the face designer, free, in 殘燈鎮 (also the mirror by the well there)
+        bool inTown = h.D.Area == "town";
+        var faceBtn = UiTheme.Button("外觀", () => { if (h.D.Area == "town") Game.I?.Ui?.Open("face"); }, UiTheme.FsCaption);
+        faceBtn.Disabled = !inTown;
+        faceBtn.TooltipText = inTown ? "調整英雄的容貌、髮型與膚色（免費）。" : "只能在殘燈鎮調整外觀。";
+        _cells.AddChild(faceBtn);
+        Pin(faceBtn, 0.5f, NicheW * 0.5f - 8f - 104f, NicheTop + 8f, 104f, 38f);
         _doll.QueueRedraw();
         _nicheRim.QueueRedraw();
     }
@@ -1996,6 +2003,14 @@ public partial class InventoryUi : UiPanel
         Head("專精");
         if (h.Spec != null) Row(h.Spec.Name, "", h.Spec.Desc);
         else Row(d.Level >= SkillDb.SpecLevel ? "尚未選擇專精" : $"等級 {SkillDb.SpecLevel} 開放", "");
+
+        // CHARGEN: the sex trait (剛健 / 靈敏)
+        if (!SexStats.Off)
+        {
+            var sx = HeroLook.SexOf(d);
+            Head($"體質　{SexStats.TraitName(sx)}（{HeroLook.Name(sx)}性）");
+            foreach (var l in SexStats.Lines(sx)) { int sp = l.LastIndexOf(' '); Row(l[..sp], l[(sp + 1)..], SexStats.Note(sx) + "\n" + SexStats.Fairness); }
+        }
 
         // 可用武器: the class's loadout (the same table the tooltips, filters and loot use)
         Head("可用武器");

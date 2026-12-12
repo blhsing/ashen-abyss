@@ -511,7 +511,8 @@ public static class GearCatalog
         if (Off || Pins.ContainsKey("showcase")) return;
         PreloadLoadouts("showcase", Enum.GetValues<ClassId>().Select(GearSet.Showcase).ToList());
         if (Held.Count > 0) return;
-        var paths = Names.ClassKeys.Select(k => $"res://assets/chars/hero_{k}_base.glb").Where(p => ResourceLoader.Exists(p)).ToList();
+        // CHARGEN: the bodies of both sexes (ART-CHAR's hero_<class>_<m|f>_base where they exist)
+        var paths = Names.ClassKeys.SelectMany(k => new[] { $"res://assets/chars/hero_{k}_base.glb", $"res://assets/chars/hero_{k}_m_base.glb", $"res://assets/chars/hero_{k}_f_base.glb" }).Where(p => ResourceLoader.Exists(p)).ToList();
         foreach (var p in paths) ResourceLoader.LoadThreadedRequest(p, "", true);
         if (Engine.GetMainLoop() is not SceneTree tree) return;
         var left = new List<string>(paths);
@@ -575,11 +576,31 @@ public static class GearCatalog
     public static string WeaponId(string b, int v) => $"wpn_{b}_v{v}";
 
     /// <summary>The armour look to show: the asked one, else the nearest tier of the same class and slot, else null.</summary>
-    public static string ResolveArmor(ClassId c, ArmorPick a)
+    public static string ResolveArmor(ClassId c, ArmorPick a, string sexKey = null)
     {
         if (a == null) return null;
+        if (sexKey != null) return ResolveArmorFor(c, a, sexKey);
         if (a.Model != null && a.Model.StartsWith($"arm_{Names.ClassKey(c)}_") && Has(a.Model)) return a.Model;
         foreach (int t in Nearest(a.Tier, 4)) { string id = ArmorId(c, a.Slot, t); if (Has(id)) return id; }
+        return null;
+    }
+
+    /// <summary>CHARGEN: armour id for a sex-specific body (arm_<class>_<m|f>_<slot>_<tN>, ART-ARMOR).</summary>
+    public static string ArmorId(ClassId c, string sexKey, string slot, int tier) => $"arm_{Names.ClassKey(c)}_{sexKey}_{slot}_t{tier}";
+
+    /// <summary>
+    /// CHARGEN (CONTRACT §3 interim): on a sex-specific body only pieces made for that body are shown: the asked look of that
+    /// sex, else the nearest tier of that sex, else none (the body shows). The other body's mesh is never put on it.
+    /// </summary>
+    private static string ResolveArmorFor(ClassId c, ArmorPick a, string sexKey)
+    {
+        string k = Names.ClassKey(c);
+        if (a.Model != null && a.Model.StartsWith($"arm_{k}_"))
+        {
+            string sexed = a.Model.StartsWith($"arm_{k}_{sexKey}_") ? a.Model : $"arm_{k}_{sexKey}_" + a.Model[($"arm_{k}_").Length..];
+            if (Has(sexed)) return sexed;
+        }
+        foreach (int t in Nearest(a.Tier, 4)) { string id = ArmorId(c, sexKey, a.Slot, t); if (Has(id)) return id; }
         return null;
     }
 
@@ -958,7 +979,7 @@ public partial class CharModel
     private PackedScene ResolveModular()
     {
         if (!IsHeroBody || GearCatalog.Off || GearCatalog.ForceBaked) return null;
-        string id = ModelId + "_base";
+        string id = BaseBodyId();          // CHARGEN: hero_<class>_<m|f>_base once ART-CHAR publishes it, else the class's 0.4 body
         if (ResourceLoader.Exists($"res://assets/chars/{id}.glb"))
         {
             var s = LoadScene(id);
@@ -983,6 +1004,7 @@ public partial class CharModel
             _body.Add(mi);
             mi.LodBias = 100f;          // body regions stay on LOD 0: coarser LODs open hairline cracks at the region borders (REGIONS.md)
         }
+        PrepareFace();                // CHARGEN: morph shapes on the face meshes, empty hair / beard / brow nodes (FaceRig.cs)
     }
 
     /// <summary>
@@ -1009,7 +1031,7 @@ public partial class CharModel
     private bool GearReady(GearSet g)
     {
         bool ok = true;
-        if (Modular) foreach (var a in g.Armor) { string id = GearCatalog.ResolveArmor(g.Class, a); if (id != null && !GearCatalog.Prefetch(id)) ok = false; }
+        if (Modular) foreach (var a in g.Armor) { string id = GearCatalog.ResolveArmor(g.Class, a, ArmorSexKey); if (id != null && !GearCatalog.Prefetch(id)) ok = false; }
         foreach (var w in new[] { g.Main, g.Off }) { string id = GearCatalog.ResolveWeapon(w); if (id != null && !GearCatalog.Prefetch(id)) ok = false; }
         return ok;
     }
@@ -1017,6 +1039,7 @@ public partial class CharModel
     /// <summary>Called every frame while a loadout waits for its files (CharModel._Process).</summary>
     private void TickGear()
     {
+        if (_pendingFace != null) TickFace();     // CHARGEN: face assets that were still loading
         if (_prebuild.Count > 0 && _pendingGear == null) TickPrebuild();
         if (_pendingGear == null || !GearReady(_pendingGear)) return;
         var g = _pendingGear;
@@ -1043,7 +1066,7 @@ public partial class CharModel
                 foreach (var a in g.Armor)
                 {
                     if (a == null) continue;
-                    string id = GearCatalog.ResolveArmor(g.Class, a);
+                    string id = GearCatalog.ResolveArmor(g.Class, a, ArmorSexKey);
                     if (id == null) { report.Add($"{a.Slot}:none"); continue; }
                     if (AttachArmor(id, a, fresh)) report.Add(id + (GearCatalog.HasFile(id) ? "" : " (placeholder)"));
                 }
@@ -1063,6 +1086,7 @@ public partial class CharModel
             mi.SetInstanceShaderParameter(PDissolve, _dissolve);
         }
         SetRim(_rim);
+        RecolorGear(fresh);               // CHARGEN: skin carried by armour pieces takes the face's skin tone
         _glow = null;
         if (vis < 0.99f) SetVisibility(vis);
         GearReport = $"{(Modular ? (_phBase ? "modular(placeholder body)" : "modular") : "baked")} stance={Stance} [{string.Join(", ", report)}]";
@@ -1104,7 +1128,7 @@ public partial class CharModel
     private ulong _pieceClock;
     private const int MaxPieces = 40;            // three or four full sets of seven pieces, and what is worn
     /// <summary>True while the model has gear work to do over the next frames (a loadout waiting for files, pieces being pre-built).</summary>
-    private bool GearBusy => _pendingGear != null || _prebuild.Count > 0;
+    private bool GearBusy => _pendingGear != null || _prebuild.Count > 0 || _pendingFace != null;
 
     private static string ArmorKey(string id) => "arm:" + id;
     private static string WeaponKey(WeaponPick w, string id, bool main) => $"wpn:{id ?? "prim_" + w.Base + w.Variant}@{GearCatalog.MountFor(id, w.Base, main)}";
@@ -1249,7 +1273,7 @@ public partial class CharModel
             if (Modular)
                 foreach (var a in g.Armor)
                 {
-                    string id = GearCatalog.ResolveArmor(g.Class, a);
+                    string id = GearCatalog.ResolveArmor(g.Class, a, ArmorSexKey);
                     if (id == null || _pieces.ContainsKey(ArmorKey(id))) continue;
                     string slot = a.Slot;
                     _prebuild.Enqueue((ArmorKey(id), () => BuildArmorPiece(id, slot)));

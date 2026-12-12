@@ -114,7 +114,7 @@ public partial class Player : Actor
         Radius = 0.45f;
         Name = "Player";
         Exec = new SkillExec(this);
-        Model = CharModel.Create("hero_" + Names.ClassKey(hero.Class));
+        Model = CharModel.CreateHero(hero);         // CHARGEN: the body of the hero's sex, the saved face
         AddChild(Model);
         HeightM = Model.Height;
         if (hero.Class == ClassId.Wildsoul)
@@ -158,6 +158,7 @@ public partial class Player : Actor
         Pips = Mathf.Min(Pips, Hero.MaxPips);
         EvadeMax = 5f * (1f - Hero.Asp("ashen_step") / 100f);
         UpdateWeaponTier();
+        (_forms[0] ?? Model)?.SetFace(Hero.D.Face);     // CHARGEN: cheap unless the face changed (the mirror in town)
     }
 
     /// <summary>The model shows the hero's equipment: armour pieces, weapons in hand and the stance (GearVisual.cs); the old weapon tier otherwise.</summary>

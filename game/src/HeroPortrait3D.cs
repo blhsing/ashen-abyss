@@ -65,6 +65,7 @@ public partial class HeroPortrait3D : Control
     private CharModel _model;
     private string _modelId, _idle = "", _wpnSig = "";
     private string _ownedSig = "";                 // the gear signature whose materials the portrait owns copies of
+    private string _ownedFace = "";                // CHARGEN: the face whose meshes wear the portrait's material copies
     private readonly Dictionary<ulong, ShaderMaterial> _mats = new();       // the level's shared material → the portrait's own copy
     private Hero _hero;
     private int _class = -1;                        // shown without a Hero (SetClass)
@@ -189,8 +190,18 @@ public partial class HeroPortrait3D : Control
             id = _forceId; scale = _forceScale;
         }
 
-        if (_model == null || id != _modelId) BuildModel(id, cls);
+        // CHARGEN: the hero's sex and face (a different sex is another body: the model is built again)
+        Sex sex = _hero != null ? HeroLook.SexOf(_hero.D) : world?.BodySex ?? HeroLook.NativeSex(cls);
+        if (sex == Sex.Unset) sex = HeroLook.NativeSex(cls);
+        FaceData face = _hero?.D.Face ?? world?.Face;
+        if (_model == null || id != _modelId || (_model.HeroClass != null && _model.BodySex != sex)) BuildModel(id, cls, sex, face);
         if (_model == null) return;
+        if (face != null)
+        {
+            _model.SetFace(face);
+            string fs = _model.Face?.Signature ?? "";
+            if (fs != _ownedFace) { OwnMaterials(_model); _ownedFace = fs; }      // a new hair or brow mesh wears the level's shared materials: the portrait's own copies
+        }
         // the exact equipment (armour pieces, weapons, stance) of the hero, or of the live model when it is the one played
         if (_model.GearManaged)
         {
@@ -244,12 +255,12 @@ public partial class HeroPortrait3D : Control
 
     // ───────────────────────── model ─────────────────────────
 
-    private void BuildModel(string id, ClassId cls)
+    private void BuildModel(string id, ClassId cls, Sex sex = Sex.Unset, FaceData face = null)
     {
         ulong t0 = Time.GetTicksUsec();
         DropModel();
         CharModel m = null;
-        try { m = CharModel.Create(id); }
+        try { m = id.StartsWith("hero_", StringComparison.Ordinal) && Array.IndexOf(Names.ClassKeys, id[5..]) >= 0 ? CharModel.CreateHero((ClassId)Array.IndexOf(Names.ClassKeys, id[5..]), sex, face) : CharModel.Create(id); }
         catch (Exception e) { Log.Error("portrait", $"model '{id}' could not be created", e); }
         if (m == null || m.GetChildCount() == 0)
         {
@@ -262,6 +273,7 @@ public partial class HeroPortrait3D : Control
         _pivot.AddChild(m);
         OwnMaterials(m);
         _ownedSig = m.GearSignature;
+        _ownedFace = "";
         m.GearChanged += () => { if (IsInstanceValid(this)) _syncPending = true; };     // a loadout that waited for its files arrived
         // the same hint of the class colour on the edges that the hero carries in the world
         m.SetRim(Names.ClassColor(cls) * 0.35f);
@@ -309,7 +321,7 @@ public partial class HeroPortrait3D : Control
             for (int s = 0; s < n; s++)
             {
                 if (mi.GetSurfaceOverrideMaterial(s) is not ShaderMaterial src || src.Shader == null) continue;
-                if (!src.Shader.ResourcePath.EndsWith("char.gdshader", StringComparison.Ordinal)) continue;
+                if (!src.Shader.ResourcePath.EndsWith("char.gdshader", StringComparison.Ordinal) && src.Shader.ResourceName != "char_hair") continue;      // CHARGEN: the soft-fringe hair variant too
                 if (_mats.ContainsValue(src)) continue;          // already the portrait's own copy (gear changed: only new pieces need one)
                 if (!_mats.TryGetValue(src.GetInstanceId(), out var own))
                 {
@@ -654,13 +666,15 @@ void fragment() {
         _stage.AddChild(_key);
         _rim = new DirectionalLight3D
         {
-            Name = "Rim", LightColor = new Color(0.52f, 0.68f, 1f), LightEnergy = 3.8f, LightSpecular = 1f, ShadowEnabled = false,
+            Name = "Rim", LightColor = new Color(0.52f, 0.68f, 1f), LightEnergy = 3.8f, LightSpecular = 1f, ShadowEnabled = true,      // CHARGEN: a back light without shadow shines through the head (white bands down the nose)
+            DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal, DirectionalShadowMaxDistance = 12f, ShadowBias = 0.05f, ShadowNormalBias = 1.2f,
             LightCullMask = FigureLayer, SkyMode = DirectionalLight3D.SkyModeEnum.LightOnly,
         };
         _stage.AddChild(_rim);
         _kick = new DirectionalLight3D
         {
-            Name = "Kick", LightColor = new Color(0.45f, 0.58f, 0.80f), LightEnergy = 1.5f, LightSpecular = 0.6f, ShadowEnabled = false,
+            Name = "Kick", LightColor = new Color(0.45f, 0.58f, 0.80f), LightEnergy = 1.5f, LightSpecular = 0.6f, ShadowEnabled = true,
+            DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal, DirectionalShadowMaxDistance = 12f, ShadowBias = 0.05f, ShadowNormalBias = 1.2f,
             LightCullMask = FigureLayer, SkyMode = DirectionalLight3D.SkyModeEnum.LightOnly,
         };
         _stage.AddChild(_kick);
@@ -742,6 +756,9 @@ void fragment() {
         _vp.PositionalShadowAtlas16Bits = sh16;
         bool shadow = q >= 1;
         _key.ShadowEnabled = shadow;
+        // CHARGEN: without shadows (低) the back lights would shine through the head: they are dimmed instead
+        _rim.ShadowEnabled = shadow; _kick.ShadowEnabled = shadow;
+        _rim.LightEnergy = shadow ? 3.8f : 1.6f; _kick.LightEnergy = shadow ? 1.5f : 0.6f;
         _vp.PositionalShadowAtlasSize = shadow ? 1024 : 0;
         _env.TonemapExposure = bright * bright;
         _env.GlowEnabled = true;

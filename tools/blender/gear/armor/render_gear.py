@@ -1,7 +1,9 @@
 """render_gear.py -- contact sheets of assembled heroes, built from the exported files exactly as the game does it:
 base body + armour pieces on one skeleton, body regions hidden per the piece's `hides`.
 
-  render_gear.py <class> <sheet name> <outfit> [<outfit> ...] [--poses rest,idle,atk,run,back] [--cell 560x640]
+  render_gear.py <class> <sheet name> <outfit> [<outfit> ...] [--sex m|f] [--poses rest,idle,atk,run,back] [--cell 560x640]
+  --sex: the body hero_<class>_<sex>_base.glb with the pieces made for it; the sheet then goes to
+         Y:/shots/chargen/armor/<class>_<sex>_<sheet name>.jpg
   outfit:  base | t1..t4 (full set) | helm=t1,chest=t3,gloves=t2,pants=t4,boots=t1 (any subset, any mix)
            optionally prefixed "label:"
 Writes Y:\\shots\\gear\\armor\\<class>_<sheet name>.jpg (+ the single frames in _frames\\).
@@ -10,7 +12,9 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gearlib import *
 import gearfin as gf
+import sexlib
 
+SHOTS_SEX = "Y:/shots/chargen/armor"
 ATK = {"emberblade": ("Sword_Regular_A", 0.55), "astromancer": ("Spell_Simple_Shoot", 0.45), "hunter": ("Pistol_Shoot", 0.4),
        "soulbinder": ("Spell_Simple_Shoot", 0.45), "wildsoul": ("Sword_Regular_A", 0.55), "forgebody": ("Punch_Cross", 0.45),
        "lampknight": ("Sword_Regular_A", 0.55), "pactbinder": ("Spell_Simple_Shoot", 0.45)}
@@ -26,6 +30,10 @@ POSES = {
     "punch": ("Punch_Cross", 0.45, "front"), "block": ("Sword_Block", 0.5, "front"), "restclose": (None, 0, "restclose"),
     "idleside": ("Idle_Loop", 0.5, "side"), "crouch": ("Crouch_Idle_Loop", 0.5, "front"), "legs": ("Jog_Fwd_Loop", 0.3, "legs"),
     "top": ("ATK", None, "top"),
+    "rollin": ("Roll", 0.32, "side"), "rollout": ("Roll", 0.58, "side"),
+    "rollside": ("Roll", 0.45, "side"), "rollback": ("Roll", 0.45, "back"),
+    "rollclose": ("Roll", 0.45, "rollclose"), "rollgame": ("Roll", 0.45, "rollgame"),
+    "bracer": (None, 0, "bracer"), "bracerflex": ("ATK", 0.45, "bracer"),
 }
 
 
@@ -84,18 +92,23 @@ def parse_outfit(s):
 
 
 class Hero:
-    def __init__(self, cls, outfit, mani):
+    def __init__(self, cls, outfit, mani, sex=None):
         self.cls = cls
-        self.arm, self.body = load_glb(os.path.join(OUT_CHARS, "hero_%s_base.glb" % cls))
+        self.arm, self.body = load_glb(sexlib.base_path(cls, sex))
+        for o in self.body:
+            if o.data.shape_keys is not None:
+                o.shape_key_clear()
         self.gear = []
         self.missing = []
         hidden = set()
         for slot, look in outfit.items():
-            pid = "arm_%s_%s_%s" % (cls, slot, look)
-            path = os.path.join(OUT_ARMOR, pid + ".glb")
-            if not os.path.isfile(path):
+            pid = sexlib.piece_id(cls, slot, look, sex)
+            path = sexlib.piece_path(cls, slot, look, sex)
+            if path is None:
                 self.missing.append(pid)
                 continue
+            if True:        # the file itself is the truth for hides (the manifest can be older than a rebuilt piece)
+                mani = {}
             a2, ms = load_glb(path)
             for o in ms:
                 rebind(o, self.arm)
@@ -121,6 +134,10 @@ class Hero:
         bpy.data.objects.remove(self.arm, do_unlink=True)
 
 
+def gf_test():
+    return os.path.normcase(sexlib.armor_dir()) != os.path.normcase(sexlib.GAME_ARMOR)
+
+
 def frame_cam(cam, hero, preset):
     mn, mx = world_bbox(hero.meshes())
     c = (mn + mx) / 2
@@ -128,6 +145,20 @@ def frame_cam(cam, hero, preset):
     yaw = 28
     if preset == "game":
         aim_camera(cam, (c[0], c[1], 0.85), 35, 52, 20.0, lens=165.0)
+    elif preset in ("rollclose", "rollgame", "bracer"):
+        bones = hero.arm.pose.bones
+        if preset == "bracer":
+            focus = bones["lowerarm_l"].head.lerp(bones["hand_l"].head, 0.50)
+            yaw = 18
+            aim_camera(cam, focus, yaw, 20, 1.10, lens=78)
+        else:
+            hip = bones["thigh_l"].head.lerp(bones["thigh_r"].head, 0.5)
+            knee = bones["calf_l"].head.lerp(bones["calf_r"].head, 0.5)
+            focus = hip.lerp(knee, 0.52)
+            if preset == "rollclose":
+                aim_camera(cam, focus, yaw, 17, 1.95, lens=68)
+            else:
+                aim_camera(cam, focus, 35, 52, 20.0, lens=165.0)
     elif preset == "rest":
         aim_camera(cam, (0, 0, 0.93), 22, 8, 4.5, lens=62)
     elif preset == "restback":
@@ -164,7 +195,7 @@ def montage(rows, out, cell):
 
 
 def main():
-    a = args()
+    sex, a = sexlib.take_sex(args())
     cls, sheet = a[0], a[1]
     poses = "rest,idle,atk,run,back"
     cell = (560, 640)
@@ -188,11 +219,13 @@ def main():
     setup_stage()
     cam = make_camera()
     mani = manifest()
-    fdir = os.path.join(SHOTS_GEAR, "_frames")
+    shots = SHOTS_SEX if sex else SHOTS_GEAR
+    tag = "%s_%s" % (cls, sex) if sex else cls
+    fdir = os.path.join(shots, "_frames")
     os.makedirs(fdir, exist_ok=True)
     rows = []
     for label, outfit in outfits:
-        h = Hero(cls, outfit, mani)
+        h = Hero(cls, outfit, mani, sex)
         log("outfit %s: gear meshes %d, hidden regions %s%s" % (label, len(h.gear), h.hidden, ("  MISSING " + str(h.missing)) if h.missing else ""))
         row = []
         for pn in poses:
@@ -207,12 +240,12 @@ def main():
                 act = "Idle_Loop"
             set_pose(h.arm, acts[act] if act else None, t or 0)
             frame_cam(cam, h, preset)
-            p = os.path.join(fdir, "%s_%s_%s_%s.png" % (cls, sheet, label.replace("=", "").replace(",", "_"), pn))
+            p = os.path.join(fdir, "%s_%s_%s_%s.png" % (tag, sheet, label.replace("=", "").replace(",", "_"), pn))
             render_to(p)
             row.append(p)
         rows.append(row)
         h.remove()
-    out = os.path.join(SHOTS_GEAR, "%s_%s.jpg" % (cls, sheet))
+    out = os.path.join(shots, "%s_%s.jpg" % (tag, sheet))
     montage(rows, out, cell)
     log("sheet", out)
 

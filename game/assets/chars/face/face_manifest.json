@@ -1,0 +1,2347 @@
+{
+ "version": 1,
+ "notes": "ART-CHAR 0.5; see FACE.md next to this file",
+ "morphs": [
+  {
+   "key": "face_long",
+   "group": "臉型",
+   "label": "臉型長短",
+   "neg": "round",
+   "pos": "long",
+   "negLabel": "圓",
+   "posLabel": "長",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "face_width",
+   "group": "臉型",
+   "label": "臉寬",
+   "neg": "narrow",
+   "pos": "wide",
+   "negLabel": "窄",
+   "posLabel": "寬",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "forehead",
+   "group": "臉型",
+   "label": "額頭",
+   "neg": "flat",
+   "pos": "round",
+   "negLabel": "平",
+   "posLabel": "飽滿",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "cheek_height",
+   "group": "臉型",
+   "label": "顴骨高度",
+   "neg": "low",
+   "pos": "high",
+   "negLabel": "低",
+   "posLabel": "高",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "cheek_width",
+   "group": "臉型",
+   "label": "顴骨寬度",
+   "neg": "narrow",
+   "pos": "wide",
+   "negLabel": "窄",
+   "posLabel": "寬",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "cheek",
+   "group": "臉型",
+   "label": "臉頰",
+   "neg": "hollow",
+   "pos": "full",
+   "negLabel": "削瘦",
+   "posLabel": "豐潤",
+   "default": 0.0,
+   "pretty": [
+    -0.4,
+    0.4
+   ]
+  },
+  {
+   "key": "jaw_width",
+   "group": "臉型",
+   "label": "下顎寬度",
+   "neg": "narrow",
+   "pos": "wide",
+   "negLabel": "窄",
+   "posLabel": "寬",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "chin_len",
+   "group": "臉型",
+   "label": "下巴長度",
+   "neg": "short",
+   "pos": "long",
+   "negLabel": "短",
+   "posLabel": "長",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "chin_width",
+   "group": "臉型",
+   "label": "下巴寬度",
+   "neg": "narrow",
+   "pos": "wide",
+   "negLabel": "窄",
+   "posLabel": "寬",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "chin_point",
+   "group": "臉型",
+   "label": "下巴尖圓",
+   "neg": "round",
+   "pos": "pointed",
+   "negLabel": "圓",
+   "posLabel": "尖",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "chin_proj",
+   "group": "臉型",
+   "label": "下巴前後",
+   "neg": "back",
+   "pos": "fwd",
+   "negLabel": "後縮",
+   "posLabel": "前突",
+   "default": 0.0,
+   "pretty": [
+    -0.35,
+    0.35
+   ]
+  },
+  {
+   "key": "eye_size",
+   "group": "眼睛",
+   "label": "眼睛大小",
+   "neg": "small",
+   "pos": "big",
+   "negLabel": "小",
+   "posLabel": "大",
+   "default": 0.0,
+   "pretty": [
+    -0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "eye_spacing",
+   "group": "眼睛",
+   "label": "兩眼間距",
+   "neg": "close",
+   "pos": "wide",
+   "negLabel": "近",
+   "posLabel": "遠",
+   "default": 0.0,
+   "pretty": [
+    -0.4,
+    0.4
+   ]
+  },
+  {
+   "key": "eye_height",
+   "group": "眼睛",
+   "label": "眼睛高低",
+   "neg": "down",
+   "pos": "up",
+   "negLabel": "低",
+   "posLabel": "高",
+   "default": 0.0,
+   "pretty": [
+    -0.4,
+    0.4
+   ]
+  },
+  {
+   "key": "eye_tilt",
+   "group": "眼睛",
+   "label": "眼角",
+   "neg": "down",
+   "pos": "up",
+   "negLabel": "下垂",
+   "posLabel": "上揚",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "eye_depth",
+   "group": "眼睛",
+   "label": "眼窩深淺",
+   "neg": "shallow",
+   "pos": "deep",
+   "negLabel": "淺",
+   "posLabel": "深",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "eye_lid",
+   "group": "眼睛",
+   "label": "眼瞼",
+   "neg": "open",
+   "pos": "heavy",
+   "negLabel": "明亮",
+   "posLabel": "低垂",
+   "default": 0.0,
+   "pretty": [
+    -0.4,
+    0.4
+   ]
+  },
+  {
+   "key": "brow_height",
+   "group": "眉毛",
+   "label": "眉毛高低",
+   "neg": "down",
+   "pos": "up",
+   "negLabel": "低",
+   "posLabel": "高",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "brow_angle",
+   "group": "眉毛",
+   "label": "眉形",
+   "neg": "down",
+   "pos": "up",
+   "negLabel": "平緩",
+   "posLabel": "上挑",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "brow_thick",
+   "group": "眉毛",
+   "label": "眉毛粗細",
+   "neg": "thin",
+   "pos": "thick",
+   "negLabel": "細",
+   "posLabel": "粗",
+   "default": 0.0,
+   "pretty": [
+    -0.6,
+    0.6
+   ]
+  },
+  {
+   "key": "brow_ridge",
+   "group": "眉毛",
+   "label": "眉骨",
+   "neg": "flat",
+   "pos": "heavy",
+   "negLabel": "平緩",
+   "posLabel": "突出",
+   "default": 0.0,
+   "pretty": [
+    -0.4,
+    0.4
+   ]
+  },
+  {
+   "key": "nose_len",
+   "group": "鼻子",
+   "label": "鼻長",
+   "neg": "short",
+   "pos": "long",
+   "negLabel": "短",
+   "posLabel": "長",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "nose_width",
+   "group": "鼻子",
+   "label": "鼻寬",
+   "neg": "narrow",
+   "pos": "wide",
+   "negLabel": "窄",
+   "posLabel": "寬",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "nose_bridge",
+   "group": "鼻子",
+   "label": "鼻樑",
+   "neg": "low",
+   "pos": "high",
+   "negLabel": "低",
+   "posLabel": "高",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "nose_tip",
+   "group": "鼻子",
+   "label": "鼻尖",
+   "neg": "down",
+   "pos": "up",
+   "negLabel": "下垂",
+   "posLabel": "上翹",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "nose_proj",
+   "group": "鼻子",
+   "label": "鼻尖前後",
+   "neg": "flat",
+   "pos": "sharp",
+   "negLabel": "扁",
+   "posLabel": "挺",
+   "default": 0.0,
+   "pretty": [
+    -0.4,
+    0.4
+   ]
+  },
+  {
+   "key": "nostril",
+   "group": "鼻子",
+   "label": "鼻翼",
+   "neg": "narrow",
+   "pos": "wide",
+   "negLabel": "窄",
+   "posLabel": "寬",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "mouth_width",
+   "group": "嘴巴",
+   "label": "嘴寬",
+   "neg": "narrow",
+   "pos": "wide",
+   "negLabel": "窄",
+   "posLabel": "寬",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "mouth_height",
+   "group": "嘴巴",
+   "label": "嘴巴高低",
+   "neg": "down",
+   "pos": "up",
+   "negLabel": "低",
+   "posLabel": "高",
+   "default": 0.0,
+   "pretty": [
+    -0.4,
+    0.4
+   ]
+  },
+  {
+   "key": "lip_upper",
+   "group": "嘴巴",
+   "label": "上唇",
+   "neg": "thin",
+   "pos": "full",
+   "negLabel": "薄",
+   "posLabel": "豐",
+   "default": 0.0,
+   "pretty": [
+    -0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "lip_lower",
+   "group": "嘴巴",
+   "label": "下唇",
+   "neg": "thin",
+   "pos": "full",
+   "negLabel": "薄",
+   "posLabel": "豐",
+   "default": 0.0,
+   "pretty": [
+    -0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "mouth_corner",
+   "group": "嘴巴",
+   "label": "嘴角",
+   "neg": "down",
+   "pos": "up",
+   "negLabel": "下垂",
+   "posLabel": "上揚",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "ear_size",
+   "group": "耳朵",
+   "label": "耳朵大小",
+   "neg": "small",
+   "pos": "big",
+   "negLabel": "小",
+   "posLabel": "大",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "ear_tilt",
+   "group": "耳朵",
+   "label": "耳朵角度",
+   "neg": "flat",
+   "pos": "out",
+   "negLabel": "貼服",
+   "posLabel": "外張",
+   "default": 0.0,
+   "pretty": [
+    -0.4,
+    0.4
+   ]
+  },
+  {
+   "key": "ear_point",
+   "group": "耳朵",
+   "label": "耳尖",
+   "neg": "round",
+   "pos": "pointed",
+   "negLabel": "圓",
+   "posLabel": "尖",
+   "default": 0.0,
+   "pretty": [
+    -0.3,
+    0.3
+   ]
+  },
+  {
+   "key": "neck_width",
+   "group": "其他",
+   "label": "頸部粗細",
+   "neg": "narrow",
+   "pos": "wide",
+   "negLabel": "細",
+   "posLabel": "粗",
+   "default": 0.0,
+   "pretty": [
+    -0.45,
+    0.45
+   ]
+  },
+  {
+   "key": "age",
+   "group": "其他",
+   "label": "歲月",
+   "neg": "smooth",
+   "pos": "weathered",
+   "negLabel": "光潔",
+   "posLabel": "風霜",
+   "default": 0.0,
+   "pretty": [
+    -0.3,
+    0.3
+   ]
+  }
+ ],
+ "hair": [
+  {
+   "id": "none",
+   "name": "光頭",
+   "sex": "mf"
+  },
+  {
+   "id": "m_buzz",
+   "name": "平頭",
+   "sex": "m",
+   "file": "res://assets/chars/face/hair_m_buzz.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_m_buzz.png",
+   "underHelm": "keep",
+   "triangles": 1800
+  },
+  {
+   "id": "m_crop",
+   "name": "短髮",
+   "sex": "m",
+   "file": "res://assets/chars/face/hair_m_crop.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_m_crop.png",
+   "underHelm": "hide",
+   "triangles": 12244
+  },
+  {
+   "id": "m_swept",
+   "name": "側分短髮",
+   "sex": "m",
+   "file": "res://assets/chars/face/hair_m_swept.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_m_swept.png",
+   "underHelm": "hide",
+   "triangles": 11466
+  },
+  {
+   "id": "m_undercut",
+   "name": "鏟青",
+   "sex": "m",
+   "file": "res://assets/chars/face/hair_m_undercut.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_m_undercut.png",
+   "underHelm": "hide",
+   "triangles": 9554
+  },
+  {
+   "id": "m_slick",
+   "name": "後梳",
+   "sex": "m",
+   "file": "res://assets/chars/face/hair_m_slick.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_m_slick.png",
+   "underHelm": "hide",
+   "triangles": 10972
+  },
+  {
+   "id": "m_mohawk",
+   "name": "戰脊",
+   "sex": "m",
+   "file": "res://assets/chars/face/hair_m_mohawk.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_m_mohawk.png",
+   "underHelm": "hide",
+   "triangles": 8796
+  },
+  {
+   "id": "m_topknot",
+   "name": "頂髻",
+   "sex": "m",
+   "file": "res://assets/chars/face/hair_m_topknot.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_m_topknot.png",
+   "underHelm": "hide",
+   "triangles": 7310
+  },
+  {
+   "id": "m_shoulder",
+   "name": "及肩髮",
+   "sex": "m",
+   "file": "res://assets/chars/face/hair_m_shoulder.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_m_shoulder.png",
+   "underHelm": "hide",
+   "triangles": 12972
+  },
+  {
+   "id": "m_long",
+   "name": "披肩長髮",
+   "sex": "m",
+   "file": "res://assets/chars/face/hair_m_long.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_m_long.png",
+   "underHelm": "hide",
+   "triangles": 12972
+  },
+  {
+   "id": "m_ponytail",
+   "name": "馬尾",
+   "sex": "m",
+   "file": "res://assets/chars/face/hair_m_ponytail.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_m_ponytail.png",
+   "underHelm": "hide",
+   "triangles": 11594
+  },
+  {
+   "id": "m_braid",
+   "name": "長辮",
+   "sex": "m",
+   "file": "res://assets/chars/face/hair_m_braid.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_m_braid.png",
+   "underHelm": "hide",
+   "triangles": 12972
+  },
+  {
+   "id": "m_halfup",
+   "name": "半束髮",
+   "sex": "m",
+   "file": "res://assets/chars/face/hair_m_halfup.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_m_halfup.png",
+   "underHelm": "hide",
+   "triangles": 12980
+  },
+  {
+   "id": "f_buzz",
+   "name": "平頭",
+   "sex": "f",
+   "file": "res://assets/chars/face/hair_f_buzz.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_f_buzz.png",
+   "underHelm": "keep",
+   "triangles": 1800
+  },
+  {
+   "id": "f_crop",
+   "name": "短髮",
+   "sex": "f",
+   "file": "res://assets/chars/face/hair_f_crop.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_f_crop.png",
+   "underHelm": "hide",
+   "triangles": 11734
+  },
+  {
+   "id": "f_swept",
+   "name": "側分短髮",
+   "sex": "f",
+   "file": "res://assets/chars/face/hair_f_swept.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_f_swept.png",
+   "underHelm": "hide",
+   "triangles": 11692
+  },
+  {
+   "id": "f_undercut",
+   "name": "鏟青",
+   "sex": "f",
+   "file": "res://assets/chars/face/hair_f_undercut.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_f_undercut.png",
+   "underHelm": "hide",
+   "triangles": 9928
+  },
+  {
+   "id": "f_topknot",
+   "name": "頂髻",
+   "sex": "f",
+   "file": "res://assets/chars/face/hair_f_topknot.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_f_topknot.png",
+   "underHelm": "hide",
+   "triangles": 8324
+  },
+  {
+   "id": "f_bob",
+   "name": "齊頷短髮",
+   "sex": "f",
+   "file": "res://assets/chars/face/hair_f_bob.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_f_bob.png",
+   "underHelm": "hide",
+   "triangles": 12970
+  },
+  {
+   "id": "f_shoulder",
+   "name": "及肩髮",
+   "sex": "f",
+   "file": "res://assets/chars/face/hair_f_shoulder.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_f_shoulder.png",
+   "underHelm": "hide",
+   "triangles": 12974
+  },
+  {
+   "id": "f_long",
+   "name": "披肩長髮",
+   "sex": "f",
+   "file": "res://assets/chars/face/hair_f_long.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_f_long.png",
+   "underHelm": "hide",
+   "triangles": 12980
+  },
+  {
+   "id": "f_wavy",
+   "name": "波浪長髮",
+   "sex": "f",
+   "file": "res://assets/chars/face/hair_f_wavy.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_f_wavy.png",
+   "underHelm": "hide",
+   "triangles": 12974
+  },
+  {
+   "id": "f_ponytail",
+   "name": "馬尾",
+   "sex": "f",
+   "file": "res://assets/chars/face/hair_f_ponytail.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_f_ponytail.png",
+   "underHelm": "hide",
+   "triangles": 12100
+  },
+  {
+   "id": "f_braid",
+   "name": "長辮",
+   "sex": "f",
+   "file": "res://assets/chars/face/hair_f_braid.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_f_braid.png",
+   "underHelm": "hide",
+   "triangles": 12966
+  },
+  {
+   "id": "f_bun",
+   "name": "髮髻",
+   "sex": "f",
+   "file": "res://assets/chars/face/hair_f_bun.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_f_bun.png",
+   "underHelm": "hide",
+   "triangles": 10058
+  },
+  {
+   "id": "f_halfup",
+   "name": "半束髮",
+   "sex": "f",
+   "file": "res://assets/chars/face/hair_f_halfup.glb",
+   "node": "hair",
+   "thumb": "res://assets/chars/face/thumb/hair_f_halfup.png",
+   "underHelm": "hide",
+   "triangles": 12978
+  }
+ ],
+ "beards": [
+  {
+   "id": "none",
+   "name": "無鬍鬚",
+   "sex": "mf"
+  },
+  {
+   "id": "short",
+   "name": "短鬚",
+   "sex": "m",
+   "file": "res://assets/chars/face/beard_short.glb",
+   "node": "beard",
+   "thumb": "res://assets/chars/face/thumb/beard_short.png",
+   "triangles": 4008
+  },
+  {
+   "id": "full",
+   "name": "絡腮鬍",
+   "sex": "m",
+   "file": "res://assets/chars/face/beard_full.glb",
+   "node": "beard",
+   "thumb": "res://assets/chars/face/thumb/beard_full.png",
+   "triangles": 4008
+  },
+  {
+   "id": "long",
+   "name": "長鬚",
+   "sex": "m",
+   "file": "res://assets/chars/face/beard_long.glb",
+   "node": "beard",
+   "thumb": "res://assets/chars/face/thumb/beard_long.png",
+   "triangles": 4008
+  },
+  {
+   "id": "goatee",
+   "name": "山羊鬍",
+   "sex": "m",
+   "file": "res://assets/chars/face/beard_goatee.glb",
+   "node": "beard",
+   "thumb": "res://assets/chars/face/thumb/beard_goatee.png",
+   "triangles": 1556
+  },
+  {
+   "id": "circle",
+   "name": "圈鬍",
+   "sex": "m",
+   "file": "res://assets/chars/face/beard_circle.glb",
+   "node": "beard",
+   "thumb": "res://assets/chars/face/thumb/beard_circle.png",
+   "triangles": 1940
+  },
+  {
+   "id": "moustache",
+   "name": "八字鬍",
+   "sex": "m",
+   "file": "res://assets/chars/face/beard_moustache.glb",
+   "node": "beard",
+   "thumb": "res://assets/chars/face/thumb/beard_moustache.png",
+   "triangles": 1292
+  },
+  {
+   "id": "chops",
+   "name": "鬢角鬍",
+   "sex": "m",
+   "file": "res://assets/chars/face/beard_chops.glb",
+   "node": "beard",
+   "thumb": "res://assets/chars/face/thumb/beard_chops.png",
+   "triangles": 3780
+  }
+ ],
+ "brows": [
+  {
+   "id": "m_soft",
+   "name": "柔弧眉",
+   "sex": "m",
+   "file": "res://assets/chars/face/brow_m_soft.glb",
+   "node": "brows",
+   "thumb": "res://assets/chars/face/thumb/brow_m_soft.png"
+  },
+  {
+   "id": "m_thin",
+   "name": "細彎眉",
+   "sex": "m",
+   "file": "res://assets/chars/face/brow_m_thin.glb",
+   "node": "brows",
+   "thumb": "res://assets/chars/face/thumb/brow_m_thin.png"
+  },
+  {
+   "id": "m_straight",
+   "name": "平直眉",
+   "sex": "m",
+   "file": "res://assets/chars/face/brow_m_straight.glb",
+   "node": "brows",
+   "thumb": "res://assets/chars/face/thumb/brow_m_straight.png"
+  },
+  {
+   "id": "m_thick",
+   "name": "濃眉",
+   "sex": "m",
+   "file": "res://assets/chars/face/brow_m_thick.glb",
+   "node": "brows",
+   "thumb": "res://assets/chars/face/thumb/brow_m_thick.png"
+  },
+  {
+   "id": "m_sword",
+   "name": "劍眉",
+   "sex": "m",
+   "file": "res://assets/chars/face/brow_m_sword.glb",
+   "node": "brows",
+   "thumb": "res://assets/chars/face/thumb/brow_m_sword.png"
+  },
+  {
+   "id": "m_bushy",
+   "name": "粗獷眉",
+   "sex": "m",
+   "file": "res://assets/chars/face/brow_m_bushy.glb",
+   "node": "brows",
+   "thumb": "res://assets/chars/face/thumb/brow_m_bushy.png"
+  },
+  {
+   "id": "m_slit",
+   "name": "斷眉",
+   "sex": "m",
+   "file": "res://assets/chars/face/brow_m_slit.glb",
+   "node": "brows",
+   "thumb": "res://assets/chars/face/thumb/brow_m_slit.png"
+  },
+  {
+   "id": "m_faint",
+   "name": "淡眉",
+   "sex": "m",
+   "file": "res://assets/chars/face/brow_m_faint.glb",
+   "node": "brows",
+   "thumb": "res://assets/chars/face/thumb/brow_m_faint.png"
+  },
+  {
+   "id": "f_soft",
+   "name": "柔弧眉",
+   "sex": "f",
+   "file": "res://assets/chars/face/brow_f_soft.glb",
+   "node": "brows",
+   "thumb": "res://assets/chars/face/thumb/brow_f_soft.png"
+  },
+  {
+   "id": "f_thin",
+   "name": "細彎眉",
+   "sex": "f",
+   "file": "res://assets/chars/face/brow_f_thin.glb",
+   "node": "brows",
+   "thumb": "res://assets/chars/face/thumb/brow_f_thin.png"
+  },
+  {
+   "id": "f_straight",
+   "name": "平直眉",
+   "sex": "f",
+   "file": "res://assets/chars/face/brow_f_straight.glb",
+   "node": "brows",
+   "thumb": "res://assets/chars/face/thumb/brow_f_straight.png"
+  },
+  {
+   "id": "f_thick",
+   "name": "濃眉",
+   "sex": "f",
+   "file": "res://assets/chars/face/brow_f_thick.glb",
+   "node": "brows",
+   "thumb": "res://assets/chars/face/thumb/brow_f_thick.png"
+  },
+  {
+   "id": "f_sword",
+   "name": "劍眉",
+   "sex": "f",
+   "file": "res://assets/chars/face/brow_f_sword.glb",
+   "node": "brows",
+   "thumb": "res://assets/chars/face/thumb/brow_f_sword.png"
+  },
+  {
+   "id": "f_bushy",
+   "name": "粗獷眉",
+   "sex": "f",
+   "file": "res://assets/chars/face/brow_f_bushy.glb",
+   "node": "brows",
+   "thumb": "res://assets/chars/face/thumb/brow_f_bushy.png"
+  },
+  {
+   "id": "f_slit",
+   "name": "斷眉",
+   "sex": "f",
+   "file": "res://assets/chars/face/brow_f_slit.glb",
+   "node": "brows",
+   "thumb": "res://assets/chars/face/thumb/brow_f_slit.png"
+  },
+  {
+   "id": "f_faint",
+   "name": "淡眉",
+   "sex": "f",
+   "file": "res://assets/chars/face/brow_f_faint.glb",
+   "node": "brows",
+   "thumb": "res://assets/chars/face/thumb/brow_f_faint.png"
+  },
+  {
+   "id": "none",
+   "name": "無眉",
+   "sex": "mf"
+  }
+ ],
+ "overlays": [
+  {
+   "id": "freckles_m",
+   "name": "雀斑",
+   "sex": "m",
+   "tex": "res://assets/chars/face/ov_freckles_m.png",
+   "kind": "skin",
+   "thumb": "res://assets/chars/face/thumb/ov_freckles_m.png"
+  },
+  {
+   "id": "freckles_f",
+   "name": "雀斑",
+   "sex": "f",
+   "tex": "res://assets/chars/face/ov_freckles_f.png",
+   "kind": "skin",
+   "thumb": "res://assets/chars/face/thumb/ov_freckles_f.png"
+  },
+  {
+   "id": "blush_m",
+   "name": "腮紅",
+   "sex": "m",
+   "tex": "res://assets/chars/face/ov_blush_m.png",
+   "kind": "makeup",
+   "thumb": "res://assets/chars/face/thumb/ov_blush_m.png"
+  },
+  {
+   "id": "blush_f",
+   "name": "腮紅",
+   "sex": "f",
+   "tex": "res://assets/chars/face/ov_blush_f.png",
+   "kind": "makeup",
+   "thumb": "res://assets/chars/face/thumb/ov_blush_f.png"
+  },
+  {
+   "id": "kohl_m",
+   "name": "煙燻眼影",
+   "sex": "m",
+   "tex": "res://assets/chars/face/ov_kohl_m.png",
+   "kind": "makeup",
+   "thumb": "res://assets/chars/face/thumb/ov_kohl_m.png"
+  },
+  {
+   "id": "kohl_f",
+   "name": "煙燻眼影",
+   "sex": "f",
+   "tex": "res://assets/chars/face/ov_kohl_f.png",
+   "kind": "makeup",
+   "thumb": "res://assets/chars/face/thumb/ov_kohl_f.png"
+  },
+  {
+   "id": "lips_rose_m",
+   "name": "薔薇唇",
+   "sex": "m",
+   "tex": "res://assets/chars/face/ov_lips_rose_m.png",
+   "kind": "makeup",
+   "thumb": "res://assets/chars/face/thumb/ov_lips_rose_m.png"
+  },
+  {
+   "id": "lips_rose_f",
+   "name": "薔薇唇",
+   "sex": "f",
+   "tex": "res://assets/chars/face/ov_lips_rose_f.png",
+   "kind": "makeup",
+   "thumb": "res://assets/chars/face/thumb/ov_lips_rose_f.png"
+  },
+  {
+   "id": "lips_dark_m",
+   "name": "暗紫唇",
+   "sex": "m",
+   "tex": "res://assets/chars/face/ov_lips_dark_m.png",
+   "kind": "makeup",
+   "thumb": "res://assets/chars/face/thumb/ov_lips_dark_m.png"
+  },
+  {
+   "id": "lips_dark_f",
+   "name": "暗紫唇",
+   "sex": "f",
+   "tex": "res://assets/chars/face/ov_lips_dark_f.png",
+   "kind": "makeup",
+   "thumb": "res://assets/chars/face/thumb/ov_lips_dark_f.png"
+  },
+  {
+   "id": "scar_brow_m",
+   "name": "眉疤",
+   "sex": "m",
+   "tex": "res://assets/chars/face/ov_scar_brow_m.png",
+   "kind": "scar",
+   "thumb": "res://assets/chars/face/thumb/ov_scar_brow_m.png"
+  },
+  {
+   "id": "scar_brow_f",
+   "name": "眉疤",
+   "sex": "f",
+   "tex": "res://assets/chars/face/ov_scar_brow_f.png",
+   "kind": "scar",
+   "thumb": "res://assets/chars/face/thumb/ov_scar_brow_f.png"
+  },
+  {
+   "id": "scar_cheek_m",
+   "name": "頰疤",
+   "sex": "m",
+   "tex": "res://assets/chars/face/ov_scar_cheek_m.png",
+   "kind": "scar",
+   "thumb": "res://assets/chars/face/thumb/ov_scar_cheek_m.png"
+  },
+  {
+   "id": "scar_cheek_f",
+   "name": "頰疤",
+   "sex": "f",
+   "tex": "res://assets/chars/face/ov_scar_cheek_f.png",
+   "kind": "scar",
+   "thumb": "res://assets/chars/face/thumb/ov_scar_cheek_f.png"
+  },
+  {
+   "id": "burn_m",
+   "name": "燼痕",
+   "sex": "m",
+   "tex": "res://assets/chars/face/ov_burn_m.png",
+   "kind": "scar",
+   "thumb": "res://assets/chars/face/thumb/ov_burn_m.png"
+  },
+  {
+   "id": "burn_f",
+   "name": "燼痕",
+   "sex": "f",
+   "tex": "res://assets/chars/face/ov_burn_f.png",
+   "kind": "scar",
+   "thumb": "res://assets/chars/face/thumb/ov_burn_f.png"
+  },
+  {
+   "id": "paint_band_m",
+   "name": "戰紋：橫帶",
+   "sex": "m",
+   "tex": "res://assets/chars/face/ov_paint_band_m.png",
+   "kind": "paint",
+   "thumb": "res://assets/chars/face/thumb/ov_paint_band_m.png"
+  },
+  {
+   "id": "paint_band_f",
+   "name": "戰紋：橫帶",
+   "sex": "f",
+   "tex": "res://assets/chars/face/ov_paint_band_f.png",
+   "kind": "paint",
+   "thumb": "res://assets/chars/face/thumb/ov_paint_band_f.png"
+  },
+  {
+   "id": "paint_claw_m",
+   "name": "戰紋：爪痕",
+   "sex": "m",
+   "tex": "res://assets/chars/face/ov_paint_claw_m.png",
+   "kind": "paint",
+   "thumb": "res://assets/chars/face/thumb/ov_paint_claw_m.png"
+  },
+  {
+   "id": "paint_claw_f",
+   "name": "戰紋：爪痕",
+   "sex": "f",
+   "tex": "res://assets/chars/face/ov_paint_claw_f.png",
+   "kind": "paint",
+   "thumb": "res://assets/chars/face/thumb/ov_paint_claw_f.png"
+  },
+  {
+   "id": "paint_ash_m",
+   "name": "戰紋：燼印",
+   "sex": "m",
+   "tex": "res://assets/chars/face/ov_paint_ash_m.png",
+   "kind": "paint",
+   "thumb": "res://assets/chars/face/thumb/ov_paint_ash_m.png"
+  },
+  {
+   "id": "paint_ash_f",
+   "name": "戰紋：燼印",
+   "sex": "f",
+   "tex": "res://assets/chars/face/ov_paint_ash_f.png",
+   "kind": "paint",
+   "thumb": "res://assets/chars/face/thumb/ov_paint_ash_f.png"
+  },
+  {
+   "id": "tattoo_runes_m",
+   "name": "契約符紋",
+   "sex": "m",
+   "tex": "res://assets/chars/face/ov_tattoo_runes_m.png",
+   "kind": "tattoo",
+   "thumb": "res://assets/chars/face/thumb/ov_tattoo_runes_m.png"
+  },
+  {
+   "id": "tattoo_runes_f",
+   "name": "契約符紋",
+   "sex": "f",
+   "tex": "res://assets/chars/face/ov_tattoo_runes_f.png",
+   "kind": "tattoo",
+   "thumb": "res://assets/chars/face/thumb/ov_tattoo_runes_f.png"
+  },
+  {
+   "id": "tattoo_star_m",
+   "name": "星痕",
+   "sex": "m",
+   "tex": "res://assets/chars/face/ov_tattoo_star_m.png",
+   "kind": "tattoo",
+   "thumb": "res://assets/chars/face/thumb/ov_tattoo_star_m.png"
+  },
+  {
+   "id": "tattoo_star_f",
+   "name": "星痕",
+   "sex": "f",
+   "tex": "res://assets/chars/face/ov_tattoo_star_f.png",
+   "kind": "tattoo",
+   "thumb": "res://assets/chars/face/thumb/ov_tattoo_star_f.png"
+  },
+  {
+   "id": "grime_m",
+   "name": "塵垢",
+   "sex": "m",
+   "tex": "res://assets/chars/face/ov_grime_m.png",
+   "kind": "skin",
+   "thumb": "res://assets/chars/face/thumb/ov_grime_m.png"
+  },
+  {
+   "id": "grime_f",
+   "name": "塵垢",
+   "sex": "f",
+   "tex": "res://assets/chars/face/ov_grime_f.png",
+   "kind": "skin",
+   "thumb": "res://assets/chars/face/thumb/ov_grime_f.png"
+  },
+  {
+   "id": "wrinkles_m",
+   "name": "風霜紋",
+   "sex": "m",
+   "tex": "res://assets/chars/face/ov_wrinkles_m.png",
+   "kind": "skin",
+   "thumb": "res://assets/chars/face/thumb/ov_wrinkles_m.png"
+  },
+  {
+   "id": "wrinkles_f",
+   "name": "風霜紋",
+   "sex": "f",
+   "tex": "res://assets/chars/face/ov_wrinkles_f.png",
+   "kind": "skin",
+   "thumb": "res://assets/chars/face/thumb/ov_wrinkles_f.png"
+  },
+  {
+   "id": "stubble_m",
+   "name": "鬍渣",
+   "sex": "m",
+   "tex": "res://assets/chars/face/ov_stubble_m.png",
+   "kind": "skin",
+   "thumb": "res://assets/chars/face/thumb/ov_stubble_m.png"
+  }
+ ],
+ "palettes": {
+  "hair": [
+   {
+    "id": "hc_ink",
+    "name": "墨黑",
+    "color": "#161312"
+   },
+   {
+    "id": "hc_soot",
+    "name": "炭褐",
+    "color": "#261c16"
+   },
+   {
+    "id": "hc_umber",
+    "name": "深棕",
+    "color": "#3b2618"
+   },
+   {
+    "id": "hc_chestnut",
+    "name": "栗棕",
+    "color": "#54301c"
+   },
+   {
+    "id": "hc_auburn",
+    "name": "赭紅",
+    "color": "#6e301b"
+   },
+   {
+    "id": "hc_copper",
+    "name": "赤銅",
+    "color": "#8f451f"
+   },
+   {
+    "id": "hc_ash_gold",
+    "name": "燼金",
+    "color": "#8a6b3d"
+   },
+   {
+    "id": "hc_flax",
+    "name": "亞麻",
+    "color": "#b89966"
+   },
+   {
+    "id": "hc_frost",
+    "name": "霜白",
+    "color": "#ccc7bd"
+   },
+   {
+    "id": "hc_iron",
+    "name": "鐵灰",
+    "color": "#666361"
+   },
+   {
+    "id": "hc_wine",
+    "name": "暗緋",
+    "color": "#611713"
+   },
+   {
+    "id": "hc_raven",
+    "name": "鴉青",
+    "color": "#1c2430"
+   }
+  ],
+  "eye": [
+   {
+    "id": "ec_umber",
+    "name": "深褐",
+    "color": "#39251a"
+   },
+   {
+    "id": "ec_amber",
+    "name": "琥珀",
+    "color": "#73512c"
+   },
+   {
+    "id": "ec_hazel",
+    "name": "榛綠",
+    "color": "#554e32"
+   },
+   {
+    "id": "ec_jade",
+    "name": "翠綠",
+    "color": "#3d5b42"
+   },
+   {
+    "id": "ec_moss",
+    "name": "灰綠",
+    "color": "#525b4e"
+   },
+   {
+    "id": "ec_sea",
+    "name": "湛藍",
+    "color": "#354d6e"
+   },
+   {
+    "id": "ec_storm",
+    "name": "灰藍",
+    "color": "#4d5b67"
+   },
+   {
+    "id": "ec_ice",
+    "name": "冰藍",
+    "color": "#74889a"
+   },
+   {
+    "id": "ec_ash",
+    "name": "燼灰",
+    "color": "#605f5e"
+   },
+   {
+    "id": "ec_violet",
+    "name": "紫羅蘭",
+    "color": "#584874"
+   },
+   {
+    "id": "ec_ember",
+    "name": "燼紅",
+    "color": "#6e3323"
+   },
+   {
+    "id": "ec_pale",
+    "name": "蒼白",
+    "color": "#909598"
+   }
+  ],
+  "skin": [
+   {
+    "id": "sk_porcelain",
+    "name": "瓷白",
+    "color": "#d0af9d"
+   },
+   {
+    "id": "sk_ivory",
+    "name": "象牙",
+    "color": "#c69e87"
+   },
+   {
+    "id": "sk_apricot",
+    "name": "暖杏",
+    "color": "#bd8f75"
+   },
+   {
+    "id": "sk_honey",
+    "name": "蜜色",
+    "color": "#b28566"
+   },
+   {
+    "id": "sk_olive",
+    "name": "橄欖",
+    "color": "#a17a5b"
+   },
+   {
+    "id": "sk_wheat",
+    "name": "小麥",
+    "color": "#91664b"
+   },
+   {
+    "id": "sk_bronze",
+    "name": "古銅",
+    "color": "#7d533b"
+   },
+   {
+    "id": "sk_umber",
+    "name": "深褐",
+    "color": "#63412e"
+   },
+   {
+    "id": "sk_sable",
+    "name": "棕黑",
+    "color": "#4b3024"
+   },
+   {
+    "id": "sk_ebony",
+    "name": "烏木",
+    "color": "#37241c"
+   },
+   {
+    "id": "sk_ashen",
+    "name": "死灰",
+    "color": "#a39891"
+   },
+   {
+    "id": "sk_ruddy",
+    "name": "赤紅",
+    "color": "#b87866"
+   }
+  ]
+ },
+ "bodies": [
+  {
+   "file": "hero_emberblade_m_base",
+   "skinMean": "#bd8f75",
+   "hairMean": "#9e9e9e",
+   "tintMask": "res://assets/chars/face/tint_mask_m.png"
+  },
+  {
+   "file": "hero_emberblade_f_base",
+   "skinMean": "#bd8f75",
+   "hairMean": "#9e9e9e",
+   "tintMask": "res://assets/chars/face/tint_mask_f.png"
+  },
+  {
+   "file": "hero_astromancer_m_base",
+   "skinMean": "#bd8f75",
+   "hairMean": "#9e9e9e",
+   "tintMask": "res://assets/chars/face/tint_mask_m.png"
+  },
+  {
+   "file": "hero_astromancer_f_base",
+   "skinMean": "#bd8f75",
+   "hairMean": "#9e9e9e",
+   "tintMask": "res://assets/chars/face/tint_mask_f.png"
+  },
+  {
+   "file": "hero_hunter_m_base",
+   "skinMean": "#bd8f75",
+   "hairMean": "#9e9e9e",
+   "tintMask": "res://assets/chars/face/tint_mask_m.png"
+  },
+  {
+   "file": "hero_hunter_f_base",
+   "skinMean": "#bd8f75",
+   "hairMean": "#9e9e9e",
+   "tintMask": "res://assets/chars/face/tint_mask_f.png"
+  },
+  {
+   "file": "hero_soulbinder_m_base",
+   "skinMean": "#bd8f75",
+   "hairMean": "#9e9e9e",
+   "tintMask": "res://assets/chars/face/tint_mask_m.png"
+  },
+  {
+   "file": "hero_soulbinder_f_base",
+   "skinMean": "#bd8f75",
+   "hairMean": "#9e9e9e",
+   "tintMask": "res://assets/chars/face/tint_mask_f.png"
+  },
+  {
+   "file": "hero_wildsoul_m_base",
+   "skinMean": "#bd8f75",
+   "hairMean": "#9e9e9e",
+   "tintMask": "res://assets/chars/face/tint_mask_m.png"
+  },
+  {
+   "file": "hero_wildsoul_f_base",
+   "skinMean": "#bd8f75",
+   "hairMean": "#9e9e9e",
+   "tintMask": "res://assets/chars/face/tint_mask_f.png"
+  },
+  {
+   "file": "hero_forgebody_m_base",
+   "skinMean": "#bd8f75",
+   "hairMean": "#9e9e9e",
+   "tintMask": "res://assets/chars/face/tint_mask_m.png"
+  },
+  {
+   "file": "hero_forgebody_f_base",
+   "skinMean": "#bd8f75",
+   "hairMean": "#9e9e9e",
+   "tintMask": "res://assets/chars/face/tint_mask_f.png"
+  },
+  {
+   "file": "hero_lampknight_m_base",
+   "skinMean": "#bd8f75",
+   "hairMean": "#9e9e9e",
+   "tintMask": "res://assets/chars/face/tint_mask_m.png"
+  },
+  {
+   "file": "hero_lampknight_f_base",
+   "skinMean": "#bd8f75",
+   "hairMean": "#9e9e9e",
+   "tintMask": "res://assets/chars/face/tint_mask_f.png"
+  },
+  {
+   "file": "hero_pactbinder_m_base",
+   "skinMean": "#bd8f75",
+   "hairMean": "#9e9e9e",
+   "tintMask": "res://assets/chars/face/tint_mask_m.png"
+  },
+  {
+   "file": "hero_pactbinder_f_base",
+   "skinMean": "#bd8f75",
+   "hairMean": "#9e9e9e",
+   "tintMask": "res://assets/chars/face/tint_mask_f.png"
+  }
+ ],
+ "presets": [
+  {
+   "id": "default_emberblade_m",
+   "name": "燼刃衛（預設）",
+   "sex": "m",
+   "morph": {
+    "jaw_width": 0.32,
+    "chin_width": 0.2,
+    "brow_ridge": 0.12,
+    "nose_bridge": 0.17,
+    "face_width": 0.1,
+    "eye_depth": 0.05,
+    "eye_size": -0.16,
+    "eye_lid": 0.09,
+    "brow_angle": -0.08,
+    "cheek_height": 0.18,
+    "chin_proj": 0.12
+   },
+   "hair": "m_crop",
+   "beard": "short",
+   "brows": "m_straight",
+   "hairColor": "hc_soot",
+   "eyeColor": "ec_amber",
+   "skin": "sk_wheat",
+   "overlays": {
+    "grime_m": 0.2,
+    "scar_brow_m": 0.55
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_default_emberblade_m.png"
+  },
+  {
+   "id": "default_emberblade_f",
+   "name": "燼刃衛（預設）",
+   "sex": "f",
+   "morph": {
+    "jaw_width": 0.12,
+    "cheek_height": 0.32,
+    "eye_tilt": 0.16,
+    "lip_upper": 0.14,
+    "chin_proj": 0.1,
+    "face_long": -0.05,
+    "eye_size": -0.2,
+    "eye_spacing": -0.09,
+    "eye_lid": 0.14,
+    "lip_lower": 0.12,
+    "mouth_width": 0.09
+   },
+   "hair": "f_braid",
+   "beard": "none",
+   "brows": "f_soft",
+   "hairColor": "hc_auburn",
+   "eyeColor": "ec_amber",
+   "skin": "sk_honey",
+   "overlays": {
+    "grime_f": 0.1,
+    "freckles_f": 0.25
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_default_emberblade_f.png"
+  },
+  {
+   "id": "default_astromancer_f",
+   "name": "星術師（預設）",
+   "sex": "f",
+   "morph": {
+    "face_width": -0.1,
+    "chin_point": 0.14,
+    "nose_width": -0.09,
+    "cheek_height": 0.31,
+    "lip_lower": 0.15,
+    "eye_size": -0.18,
+    "brow_height": 0.1,
+    "eye_spacing": -0.15,
+    "eye_lid": 0.16,
+    "eye_tilt": 0.1,
+    "lip_upper": 0.13,
+    "mouth_corner": 0.08,
+    "cheek_width": 0.08
+   },
+   "hair": "f_wavy",
+   "beard": "none",
+   "brows": "f_thin",
+   "hairColor": "hc_frost",
+   "eyeColor": "ec_ice",
+   "skin": "sk_porcelain",
+   "overlays": {
+    "kohl_f": 0.12,
+    "tattoo_star_f": 0.5,
+    "lips_rose_f": 0.0
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_default_astromancer_f.png"
+  },
+  {
+   "id": "default_astromancer_m",
+   "name": "星術師（預設）",
+   "sex": "m",
+   "morph": {
+    "face_long": 0.16,
+    "cheek_height": 0.28,
+    "jaw_width": 0.04,
+    "nose_bridge": 0.2,
+    "chin_point": 0.08,
+    "cheek": -0.1,
+    "eye_size": -0.13,
+    "eye_spacing": -0.1,
+    "eye_lid": 0.12,
+    "brow_angle": -0.11,
+    "chin_proj": 0.14
+   },
+   "hair": "m_shoulder",
+   "beard": "none",
+   "brows": "m_soft",
+   "hairColor": "hc_frost",
+   "eyeColor": "ec_storm",
+   "skin": "sk_ivory",
+   "overlays": {
+    "tattoo_star_m": 0.45
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_default_astromancer_m.png"
+  },
+  {
+   "id": "default_hunter_f",
+   "name": "影獵手（預設）",
+   "sex": "f",
+   "morph": {
+    "eye_tilt": 0.27,
+    "cheek_height": 0.37,
+    "jaw_width": -0.09,
+    "chin_point": 0.14,
+    "nose_tip": 0.09,
+    "cheek": -0.08,
+    "eye_lid": 0.2,
+    "eye_size": -0.21,
+    "eye_spacing": -0.12,
+    "lip_upper": 0.09,
+    "lip_lower": 0.12,
+    "cheek_width": 0.13
+   },
+   "hair": "f_ponytail",
+   "beard": "none",
+   "brows": "f_soft",
+   "hairColor": "hc_ink",
+   "eyeColor": "ec_jade",
+   "skin": "sk_olive",
+   "overlays": {
+    "paint_band_f": 0.45,
+    "freckles_f": 0.2
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_default_hunter_f.png"
+  },
+  {
+   "id": "default_hunter_m",
+   "name": "影獵手（預設）",
+   "sex": "m",
+   "morph": {
+    "cheek": -0.22,
+    "cheek_height": 0.32,
+    "eye_tilt": 0.18,
+    "face_long": 0.1,
+    "jaw_width": 0.12,
+    "nose_bridge": 0.16,
+    "eye_size": -0.19,
+    "eye_spacing": -0.08,
+    "eye_lid": 0.15,
+    "brow_angle": -0.1,
+    "chin_width": 0.09
+   },
+   "hair": "m_swept",
+   "beard": "none",
+   "brows": "m_sword",
+   "hairColor": "hc_ink",
+   "eyeColor": "ec_jade",
+   "skin": "sk_olive",
+   "overlays": {
+    "stubble_m": 0.55,
+    "paint_band_m": 0.35
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_default_hunter_m.png"
+  },
+  {
+   "id": "default_soulbinder_m",
+   "name": "喚魂師（預設）",
+   "sex": "m",
+   "morph": {
+    "cheek": -0.31,
+    "cheek_height": 0.36,
+    "face_long": 0.2,
+    "eye_depth": 0.17,
+    "chin_point": 0.12,
+    "jaw_width": 0.02,
+    "eye_size": -0.14,
+    "eye_lid": 0.16,
+    "eye_spacing": -0.12,
+    "nose_bridge": 0.12,
+    "chin_proj": 0.12
+   },
+   "hair": "m_slick",
+   "beard": "none",
+   "brows": "m_straight",
+   "hairColor": "hc_ink",
+   "eyeColor": "ec_pale",
+   "skin": "sk_ashen",
+   "overlays": {
+    "kohl_m": 0.4
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_default_soulbinder_m.png"
+  },
+  {
+   "id": "default_soulbinder_f",
+   "name": "喚魂師（預設）",
+   "sex": "f",
+   "morph": {
+    "cheek": -0.14,
+    "cheek_height": 0.35,
+    "chin_point": 0.18,
+    "eye_tilt": 0.12,
+    "nose_width": -0.09,
+    "lip_lower": 0.13,
+    "face_long": 0.08,
+    "eye_size": -0.17,
+    "eye_lid": 0.21,
+    "eye_spacing": -0.11,
+    "lip_upper": 0.12,
+    "nose_bridge": 0.09
+   },
+   "hair": "f_long",
+   "beard": "none",
+   "brows": "f_thin",
+   "hairColor": "hc_raven",
+   "eyeColor": "ec_violet",
+   "skin": "sk_ashen",
+   "overlays": {
+    "kohl_f": 0.32,
+    "lips_dark_f": 0.3
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_default_soulbinder_f.png"
+  },
+  {
+   "id": "default_wildsoul_m",
+   "name": "荒靈行者（預設）",
+   "sex": "m",
+   "morph": {
+    "jaw_width": 0.28,
+    "cheek_width": 0.25,
+    "brow_ridge": 0.2,
+    "nose_width": 0.14,
+    "chin_width": 0.2,
+    "face_width": 0.15,
+    "eye_size": -0.15,
+    "eye_lid": 0.12,
+    "cheek_height": 0.2,
+    "nose_bridge": 0.1,
+    "mouth_width": 0.13
+   },
+   "hair": "m_long",
+   "beard": "full",
+   "brows": "m_thick",
+   "hairColor": "hc_umber",
+   "eyeColor": "ec_hazel",
+   "skin": "sk_wheat",
+   "overlays": {
+    "paint_claw_m": 0.6,
+    "grime_m": 0.22
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_default_wildsoul_m.png"
+  },
+  {
+   "id": "default_wildsoul_f",
+   "name": "荒靈行者（預設）",
+   "sex": "f",
+   "morph": {
+    "cheek_width": 0.18,
+    "cheek": 0.1,
+    "lip_upper": 0.18,
+    "lip_lower": 0.19,
+    "nose_tip": 0.1,
+    "mouth_width": 0.15,
+    "eye_size": -0.15,
+    "eye_lid": 0.12,
+    "eye_spacing": -0.06,
+    "cheek_height": 0.26,
+    "mouth_corner": 0.09
+   },
+   "hair": "f_shoulder",
+   "beard": "none",
+   "brows": "f_soft",
+   "hairColor": "hc_copper",
+   "eyeColor": "ec_jade",
+   "skin": "sk_wheat",
+   "overlays": {
+    "paint_claw_f": 0.5,
+    "freckles_f": 0.55
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_default_wildsoul_f.png"
+  },
+  {
+   "id": "default_forgebody_m",
+   "name": "鍛身者（預設）",
+   "sex": "m",
+   "morph": {
+    "jaw_width": 0.36,
+    "chin_width": 0.24,
+    "cheek_height": 0.24,
+    "eye_tilt": 0.12,
+    "neck_width": 0.4,
+    "brow_ridge": 0.13,
+    "face_width": 0.12,
+    "eye_size": -0.2,
+    "eye_lid": 0.1,
+    "brow_angle": -0.12,
+    "nose_width": 0.09,
+    "nose_bridge": 0.12
+   },
+   "hair": "m_topknot",
+   "beard": "none",
+   "brows": "m_sword",
+   "hairColor": "hc_ink",
+   "eyeColor": "ec_ember",
+   "skin": "sk_honey",
+   "overlays": {
+    "burn_m": 0.5
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_default_forgebody_m.png"
+  },
+  {
+   "id": "default_forgebody_f",
+   "name": "鍛身者（預設）",
+   "sex": "f",
+   "morph": {
+    "cheek_height": 0.33,
+    "eye_tilt": 0.22,
+    "jaw_width": 0.14,
+    "lip_lower": 0.15,
+    "neck_width": 0.18,
+    "chin_proj": 0.1,
+    "eye_size": -0.22,
+    "eye_spacing": -0.08,
+    "eye_lid": 0.14,
+    "lip_upper": 0.12,
+    "mouth_width": 0.13,
+    "cheek_width": 0.12
+   },
+   "hair": "f_bun",
+   "beard": "none",
+   "brows": "f_soft",
+   "hairColor": "hc_ink",
+   "eyeColor": "ec_ember",
+   "skin": "sk_honey",
+   "overlays": {
+    "burn_f": 0.35
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_default_forgebody_f.png"
+  },
+  {
+   "id": "default_lampknight_f",
+   "name": "誓燈騎士（預設）",
+   "sex": "f",
+   "morph": {
+    "cheek": 0.13,
+    "eye_size": -0.12,
+    "lip_upper": 0.15,
+    "lip_lower": 0.16,
+    "nose_tip": 0.11,
+    "mouth_corner": 0.15,
+    "chin_point": 0.08,
+    "eye_spacing": -0.09,
+    "eye_lid": 0.1,
+    "cheek_height": 0.21,
+    "brow_height": 0.09
+   },
+   "hair": "f_halfup",
+   "beard": "none",
+   "brows": "f_soft",
+   "hairColor": "hc_chestnut",
+   "eyeColor": "ec_sea",
+   "skin": "sk_ivory",
+   "overlays": {
+    "freckles_f": 0.18,
+    "lips_rose_f": 0.055
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_default_lampknight_f.png"
+  },
+  {
+   "id": "default_lampknight_m",
+   "name": "誓燈騎士（預設）",
+   "sex": "m",
+   "morph": {
+    "jaw_width": 0.2,
+    "chin_proj": 0.15,
+    "nose_bridge": 0.21,
+    "cheek_height": 0.2,
+    "mouth_corner": 0.1,
+    "face_long": 0.08,
+    "eye_size": -0.12,
+    "eye_spacing": -0.08,
+    "eye_lid": 0.08,
+    "brow_angle": -0.12,
+    "chin_width": 0.12
+   },
+   "hair": "m_swept",
+   "beard": "none",
+   "brows": "m_soft",
+   "hairColor": "hc_chestnut",
+   "eyeColor": "ec_sea",
+   "skin": "sk_ivory",
+   "overlays": {
+    "stubble_m": 0.25
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_default_lampknight_m.png"
+  },
+  {
+   "id": "default_pactbinder_m",
+   "name": "縛淵術士（預設）",
+   "sex": "m",
+   "morph": {
+    "face_long": 0.18,
+    "cheek": -0.18,
+    "cheek_height": 0.32,
+    "eye_tilt": 0.17,
+    "chin_point": 0.14,
+    "nose_bridge": 0.18,
+    "brow_angle": 0.02,
+    "eye_size": -0.17,
+    "eye_lid": 0.18,
+    "eye_spacing": -0.1,
+    "jaw_width": 0.08,
+    "chin_proj": 0.1
+   },
+   "hair": "m_shoulder",
+   "beard": "goatee",
+   "brows": "m_sword",
+   "hairColor": "hc_raven",
+   "eyeColor": "ec_violet",
+   "skin": "sk_ivory",
+   "overlays": {
+    "tattoo_runes_m": 0.55,
+    "kohl_m": 0.25,
+    "stubble_m": 0.3
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_default_pactbinder_m.png"
+  },
+  {
+   "id": "default_pactbinder_f",
+   "name": "縛淵術士（預設）",
+   "sex": "f",
+   "morph": {
+    "eye_tilt": 0.25,
+    "chin_point": 0.16,
+    "cheek_height": 0.32,
+    "nose_width": -0.08,
+    "lip_lower": 0.15,
+    "jaw_width": -0.08,
+    "eye_size": -0.2,
+    "eye_spacing": -0.14,
+    "eye_lid": 0.18,
+    "lip_upper": 0.13,
+    "nose_bridge": 0.11
+   },
+   "hair": "f_bob",
+   "beard": "none",
+   "brows": "f_thin",
+   "hairColor": "hc_raven",
+   "eyeColor": "ec_violet",
+   "skin": "sk_porcelain",
+   "overlays": {
+    "tattoo_runes_f": 0.5,
+    "kohl_f": 0.28,
+    "lips_dark_f": 0.23
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_default_pactbinder_f.png"
+  },
+  {
+   "id": "m_noble",
+   "name": "貴胄",
+   "sex": "m",
+   "morph": {
+    "jaw_width": 0.2,
+    "chin_len": 0.12,
+    "nose_bridge": 0.28,
+    "cheek_height": 0.25,
+    "brow_angle": 0.12
+   },
+   "hair": "m_swept",
+   "beard": "none",
+   "brows": "m_soft",
+   "hairColor": "hc_umber",
+   "eyeColor": "ec_storm",
+   "skin": "sk_ivory",
+   "overlays": {},
+   "thumb": "res://assets/chars/face/thumb/preset_m_noble.png"
+  },
+  {
+   "id": "m_ranger",
+   "name": "遊俠",
+   "sex": "m",
+   "morph": {
+    "face_long": 0.15,
+    "eye_tilt": 0.18,
+    "nose_len": 0.12,
+    "cheek_width": -0.12,
+    "mouth_corner": 0.15
+   },
+   "hair": "m_halfup",
+   "beard": "short",
+   "brows": "m_straight",
+   "hairColor": "hc_chestnut",
+   "eyeColor": "ec_hazel",
+   "skin": "sk_honey",
+   "overlays": {
+    "stubble_m": 0.2
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_m_ranger.png"
+  },
+  {
+   "id": "m_veteran",
+   "name": "老兵",
+   "sex": "m",
+   "morph": {
+    "jaw_width": 0.35,
+    "brow_height": -0.18,
+    "eye_depth": 0.3,
+    "age": 0.5,
+    "nose_width": 0.18
+   },
+   "hair": "m_buzz",
+   "beard": "full",
+   "brows": "m_thick",
+   "hairColor": "hc_iron",
+   "eyeColor": "ec_ash",
+   "skin": "sk_wheat",
+   "overlays": {
+    "scar_cheek_m": 0.7,
+    "wrinkles_m": 0.5
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_m_veteran.png"
+  },
+  {
+   "id": "m_youth",
+   "name": "少年",
+   "sex": "m",
+   "morph": {
+    "face_long": -0.18,
+    "eye_size": 0.12,
+    "chin_len": -0.12,
+    "jaw_width": -0.22,
+    "lip_lower": 0.14,
+    "age": -0.4
+   },
+   "hair": "m_crop",
+   "beard": "none",
+   "brows": "m_soft",
+   "hairColor": "hc_flax",
+   "eyeColor": "ec_sea",
+   "skin": "sk_porcelain",
+   "overlays": {
+    "freckles_m": 0.35
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_m_youth.png"
+  },
+  {
+   "id": "m_nomad",
+   "name": "荒原人",
+   "sex": "m",
+   "morph": {
+    "cheek_width": 0.28,
+    "nose_bridge": 0.22,
+    "eye_spacing": 0.12,
+    "chin_width": 0.18
+   },
+   "hair": "m_ponytail",
+   "beard": "goatee",
+   "brows": "m_thick",
+   "hairColor": "hc_ink",
+   "eyeColor": "ec_umber",
+   "skin": "sk_bronze",
+   "overlays": {
+    "paint_ash_m": 0.5
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_m_nomad.png"
+  },
+  {
+   "id": "m_monk",
+   "name": "苦行者",
+   "sex": "m",
+   "morph": {
+    "face_long": 0.22,
+    "cheek_height": 0.32,
+    "eye_lid": 0.18,
+    "lip_upper": -0.1,
+    "cheek": -0.15
+   },
+   "hair": "none",
+   "beard": "none",
+   "brows": "m_straight",
+   "hairColor": "hc_ink",
+   "eyeColor": "ec_umber",
+   "skin": "sk_umber",
+   "overlays": {
+    "paint_ash_m": 0.4
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_m_monk.png"
+  },
+  {
+   "id": "m_ashen",
+   "name": "灰燼之子",
+   "sex": "m",
+   "morph": {
+    "eye_size": 0.12,
+    "eye_tilt": 0.28,
+    "chin_point": 0.22,
+    "ear_point": 0.55,
+    "brow_angle": 0.28
+   },
+   "hair": "m_long",
+   "beard": "none",
+   "brows": "m_sword",
+   "hairColor": "hc_frost",
+   "eyeColor": "ec_ember",
+   "skin": "sk_ebony",
+   "overlays": {
+    "tattoo_runes_m": 0.4
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_m_ashen.png"
+  },
+  {
+   "id": "m_corsair",
+   "name": "海寇",
+   "sex": "m",
+   "morph": {
+    "jaw_width": 0.15,
+    "eye_tilt": 0.2,
+    "mouth_corner": 0.18,
+    "nose_tip": -0.1
+   },
+   "hair": "m_undercut",
+   "beard": "moustache",
+   "brows": "m_sword",
+   "hairColor": "hc_wine",
+   "eyeColor": "ec_jade",
+   "skin": "sk_olive",
+   "overlays": {
+    "scar_brow_m": 0.6,
+    "kohl_m": 0.3
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_m_corsair.png"
+  },
+  {
+   "id": "f_noble",
+   "name": "貴女",
+   "sex": "f",
+   "morph": {
+    "eye_size": 0.14,
+    "chin_point": 0.22,
+    "jaw_width": -0.25,
+    "lip_upper": 0.18,
+    "lip_lower": 0.25,
+    "nose_width": -0.18
+   },
+   "hair": "f_bun",
+   "beard": "none",
+   "brows": "f_thin",
+   "hairColor": "hc_umber",
+   "eyeColor": "ec_storm",
+   "skin": "sk_porcelain",
+   "overlays": {
+    "lips_rose_f": 0.5,
+    "blush_f": 0.4
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_f_noble.png"
+  },
+  {
+   "id": "f_huntress",
+   "name": "女獵手",
+   "sex": "f",
+   "morph": {
+    "eye_tilt": 0.28,
+    "cheek_height": 0.28,
+    "face_long": 0.08,
+    "nose_tip": 0.18
+   },
+   "hair": "f_braid",
+   "beard": "none",
+   "brows": "f_soft",
+   "hairColor": "hc_copper",
+   "eyeColor": "ec_hazel",
+   "skin": "sk_honey",
+   "overlays": {
+    "freckles_f": 0.6,
+    "paint_claw_f": 0.35
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_f_huntress.png"
+  },
+  {
+   "id": "f_warden",
+   "name": "守望者",
+   "sex": "f",
+   "morph": {
+    "jaw_width": 0.12,
+    "brow_height": -0.1,
+    "eye_depth": 0.18,
+    "mouth_width": 0.1
+   },
+   "hair": "f_crop",
+   "beard": "none",
+   "brows": "f_straight",
+   "hairColor": "hc_ink",
+   "eyeColor": "ec_umber",
+   "skin": "sk_wheat",
+   "overlays": {
+    "scar_cheek_f": 0.45
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_f_warden.png"
+  },
+  {
+   "id": "f_seer",
+   "name": "先知",
+   "sex": "f",
+   "morph": {
+    "eye_size": 0.18,
+    "eye_spacing": 0.12,
+    "face_long": 0.18,
+    "ear_point": 0.45,
+    "lip_lower": 0.18
+   },
+   "hair": "f_long",
+   "beard": "none",
+   "brows": "f_faint",
+   "hairColor": "hc_frost",
+   "eyeColor": "ec_pale",
+   "skin": "sk_ivory",
+   "overlays": {
+    "tattoo_star_f": 0.7,
+    "kohl_f": 0.2
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_f_seer.png"
+  },
+  {
+   "id": "f_sunborn",
+   "name": "日裔",
+   "sex": "f",
+   "morph": {
+    "cheek_width": 0.18,
+    "lip_upper": 0.3,
+    "lip_lower": 0.3,
+    "nose_width": 0.1,
+    "eye_size": 0.1
+   },
+   "hair": "f_wavy",
+   "beard": "none",
+   "brows": "f_soft",
+   "hairColor": "hc_ink",
+   "eyeColor": "ec_amber",
+   "skin": "sk_umber",
+   "overlays": {
+    "lips_rose_f": 0.3
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_f_sunborn.png"
+  },
+  {
+   "id": "f_valkyr",
+   "name": "戰姬",
+   "sex": "f",
+   "morph": {
+    "cheek_height": 0.35,
+    "chin_len": 0.12,
+    "nose_bridge": 0.25,
+    "brow_angle": 0.22
+   },
+   "hair": "f_halfup",
+   "beard": "none",
+   "brows": "f_soft",
+   "hairColor": "hc_ash_gold",
+   "eyeColor": "ec_sea",
+   "skin": "sk_apricot",
+   "overlays": {
+    "paint_band_f": 0.45
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_f_valkyr.png"
+  },
+  {
+   "id": "f_shade",
+   "name": "影姝",
+   "sex": "f",
+   "morph": {
+    "eye_tilt": 0.35,
+    "eye_lid": 0.2,
+    "chin_point": 0.28,
+    "face_width": -0.18,
+    "mouth_corner": 0.18
+   },
+   "hair": "f_undercut",
+   "beard": "none",
+   "brows": "f_thin",
+   "hairColor": "hc_raven",
+   "eyeColor": "ec_violet",
+   "skin": "sk_ebony",
+   "overlays": {
+    "kohl_f": 0.5,
+    "lips_dark_f": 0.5
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_f_shade.png"
+  },
+  {
+   "id": "f_ember",
+   "name": "燼紅",
+   "sex": "f",
+   "morph": {
+    "eye_size": 0.15,
+    "lip_upper": 0.2,
+    "lip_lower": 0.2,
+    "cheek": 0.1,
+    "nose_tip": 0.15
+   },
+   "hair": "f_shoulder",
+   "beard": "none",
+   "brows": "f_soft",
+   "hairColor": "hc_wine",
+   "eyeColor": "ec_ember",
+   "skin": "sk_ruddy",
+   "overlays": {
+    "freckles_f": 0.4,
+    "burn_f": 0.3
+   },
+   "thumb": "res://assets/chars/face/thumb/preset_f_ember.png"
+  }
+ ]
+}

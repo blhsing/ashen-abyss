@@ -178,6 +178,7 @@ public sealed partial class TestSuite
             case "pilot": yield return PilotSuite(); break;      // AI-PILOT: --suite=pilot[:save json] (TestSuite.Pilot.cs): gear rules on the user's report
             case "named": yield return NamedSuite(); break;      // NAMED-HOOK: --suite=named[:filter[:class]] (TestSuite.Named.cs)
             case "golem": yield return GolemSuite(); break;      // GOLEM: --suite=golem[:part] (TestSuite.Golem.cs): book, golems, forging, persistence, migration, perf
+            case "chargen": yield return ChargenSuite(); break;  // CHARGEN: --suite=chargen[:part] (TestSuite.Chargen.cs): sex, face, designer, class select
             case "census": case "bestiary": case "ai": case "rosterperf": yield return RosterSuite(); break;      // TestSuite.Roster.cs
             case "anims":
                 if (_arg.StartsWith("shots")) yield return AnimShots(); else yield return AnimsSuite();
@@ -1281,6 +1282,13 @@ public sealed partial class TestSuite
     private IEnumerator SaveSuite()
     {
         _section = "save";
+        // this suite writes into the player's real slots 1..8 (it sets them aside and puts them back): never by default.
+        // The slot-safe save checks live in --suite=chargen (test slots 90..99).
+        if (System.Environment.GetEnvironmentVariable("ASHEN_ALLOW_SLOT_SAVE_SUITE") != "1")
+        {
+            Log.Warn("suite", "save: skipped, it would touch the player's own slots 1..8 (set ASHEN_ALLOW_SLOT_SAVE_SUITE=1 to run it on a throwaway profile)");
+            yield break;
+        }
         string dir = ProjectSettings.GlobalizePath("user://saves");
         string backup = System.IO.Path.Combine(ProjectSettings.GlobalizePath("user://"), "saves_qa_backup");
         // the user's own slots are set aside and put back at the end

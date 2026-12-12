@@ -55,6 +55,16 @@ PROFILES = {
     "hero_lampknight": dict(note="chapel", comp=SOFT, eq=[(HP, 100), (LO, 220, 1.0), (PK, 2800, 1.0)], reverb=_rv(1.1, -24, 25, 0.9, 5000, 150, 6000)),
     "hero_pactbinder": dict(note="smooth, a study", comp=SOFT, eq=[(HP, 80), (LO, 200, 1.0), (HI, 9000, 0.5)], reverb=_rv(1.0, -24, 20, 0.9, 5000, 150, 6500)),
 
+    # the other sex of each hero (2026-11-28): the same room as the counterpart, the low cut and body moved to the new register
+    "hero_emberblade_f": dict(note="plate warden (woman)", comp=SOFT, eq=[(HP, 100), (LO, 220, 1.0), (PK, 2600, 1.0)], reverb=_rv(0.6, -26, 10, 0.6, 4500)),
+    "hero_astromancer_m": dict(note="clear caster (man)", comp=SOFT, eq=[(HP, 70), (PK, 3000, 1.0), (HI, 9000, 1.0)], reverb=_rv(0.9, -25, 20, 0.8, 8000, 150, 8000)),
+    "hero_hunter_m": dict(note="dry, quiet (no room at all) (man)", comp=SOFT, eq=[(HP, 70), (PK, 350, -1.0)], loudness_offset=-1.0),
+    "hero_soulbinder_f": dict(note="hollow hall (woman)", comp=SOFT, eq=[(HP, 100), (PK, 600, 1.5, 1.2), (PK, 3400, 1.0)], reverb=_rv(1.5, -22, 25, 1.0, 3500, 150, 4500)),
+    "hero_wildsoul_f": dict(note="outdoors (woman)", comp=SOFT, eq=[(HP, 100), (LO, 220, 1.0), (PK, 2800, 1.0)], reverb=_rv(0.6, -26, 10, 0.7, 4500)),
+    "hero_forgebody_f": dict(note="tight and dry (woman)", comp=SOFT, eq=[(HP, 110), (PK, 260, 1.0), (PK, 2800, 1.5)], reverb=_rv(0.45, -27, 6, 0.5)),
+    "hero_lampknight_m": dict(note="chapel (man)", comp=SOFT, eq=[(HP, 65), (LO, 150, 1.0), (PK, 2600, 1.0)], reverb=_rv(1.1, -24, 25, 0.9, 5000, 150, 6000)),
+    "hero_pactbinder_f": dict(note="smooth, a study (woman)", comp=SOFT, eq=[(HP, 110), (LO, 240, 1.0), (HI, 9000, 0.5)], reverb=_rv(1.0, -24, 20, 0.9, 5000, 150, 6500)),
+
     # ------------------------------------------------------------ bosses: clear first, menacing second
     "boss_gravedigger": dict(note="very low and slow; a little grit on a parallel layer; damp earth", boss=True,
                              pitch=-2.5, comp=SOFT,
@@ -112,6 +122,9 @@ def resolve(voice: str | None) -> tuple[str, dict]:
     v = (voice or "").strip().lower().replace("-", "_").replace(" ", "_")
     if v in PROFILES:
         return v, PROFILES[v]
+    import voices                                                  # hero_<class>_<original sex> = hero_<class>
+    if v in voices.HERO_ALIAS:
+        return voices.HERO_ALIAS[v], PROFILES[voices.HERO_ALIAS[v]]
     if v.startswith("boss_"):
         return "boss_generic", PROFILES["boss_generic"]
     if v.startswith("hero_"):

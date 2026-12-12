@@ -91,10 +91,19 @@ void fragment() {
 }
 ";
 
+    // The minimap. map_tex (one texel per nav cell, plus a one-texel frame for the map edge): r = explored floor,
+    // g = road, b = explored pit (water, lava, chasm), a = explored. edge_tex: r = the fog fade (1 on explored open
+    // ground, falling over a few unseen cells), g = explored rock. A REAL boundary (explored floor against explored
+    // rock, pit or the map edge) gets a crisp stone line line_w design pixels wide; where explored ground meets the
+    // UNEXPLORED it melts into a cool, dithered mist with no line. The rule lives in MapEdges.cs.
     private const string MapCode = @"shader_type canvas_item;
 uniform sampler2D map_tex : filter_linear, repeat_disable;
+uniform sampler2D edge_tex : filter_linear, repeat_disable;
 uniform vec2 center = vec2(0.5, 0.5);
 uniform vec2 span = vec2(0.2, 0.2);
+uniform vec2 tex_size = vec2(64.0, 64.0);
+uniform float line_w = 1.7;
+uniform float diam = 236.0;
 uniform float has_map = 0.0;
 uniform float art = 0.0;
 const float R = 0.9;
@@ -105,16 +114,37 @@ void fragment() {
 	float px = fwidth(r) * 1.25;
 	vec2 muv = center + (p / R) * span;
 	float inb = step(0.0, muv.x) * step(muv.x, 1.0) * step(0.0, muv.y) * step(muv.y, 1.0) * has_map;
-	vec4 m = texture(map_tex, clamp(muv, vec2(0.0, 0.0), vec2(1.0, 1.0))) * inb;
-	float fl = smoothstep(0.42, 0.58, m.r);
-	float edge = smoothstep(0.12, 0.45, m.r) * (1.0 - smoothstep(0.5, 0.8, m.r)) * mix(0.4, 1.0, m.a);
-	float road = smoothstep(0.35, 0.65, m.g) * fl;
-	float pit = smoothstep(0.4, 0.6, m.b);
-	vec3 col = vec3(0.026, 0.025, 0.03);
-	col = mix(col, vec3(0.10, 0.05, 0.035), pit * 0.9);
-	col = mix(col, vec3(0.29, 0.265, 0.225), fl * 0.85);
+	vec2 cuv = clamp(muv, vec2(0.0, 0.0), vec2(1.0, 1.0));
+	vec4 m = texture(map_tex, cuv) * inb;
+	vec2 e = texture(edge_tex, cuv).rg * inb;
+	vec2 cell = muv * tex_size;
+	float grain = vnoise(cell * 2.1) * 0.6 + vnoise(cell * 5.3) * 0.4;
+	float kh = smoothstep(0.86, 0.99, m.a);                  // both sides explored: an edge here is a real one
+	float flHard = smoothstep(0.42, 0.58, m.r);
+	float fl = mix(smoothstep(0.0, 1.0, m.r), flHard, kh);   // toward the unexplored the floor melts away instead
+	float road = smoothstep(0.35, 0.65, m.g) * flHard;
+	float pit = smoothstep(0.4, 0.6, m.b) * kh;
+	float rock = smoothstep(0.25, 0.7, e.g);
+	// the unexplored: a cool mist the ground fades into, broken by grain and a fine dither so it never draws a line
+	float dith = hash(floor(FRAGCOORD.xy)) - 0.5;
+	float f = clamp(e.r * (0.72 + 0.5 * grain) + dith * 0.08, 0.0, 1.0);
+	vec3 col = mix(vec3(0.018, 0.021, 0.028), vec3(0.22, 0.235, 0.26), f * f * (3.0 - 2.0 * f) * 0.9);
+	// explored rock: solid and dark, with a little grain
+	vec3 rockc = vec3(0.145, 0.134, 0.12) * (0.78 + 0.44 * grain);
+	col = mix(col, rockc, rock * (1.0 - fl));
+	col = mix(col, vec3(0.10, 0.05, 0.035), pit * (1.0 - fl) * 0.9);
+	col = mix(col, vec3(0.29, 0.265, 0.225) * (0.92 + 0.16 * grain), fl);
 	col = mix(col, vec3(0.43, 0.39, 0.32), road * 0.7);
-	col = mix(col, vec3(0.76, 0.69, 0.56), edge * 0.9);
+	// the boundary line: the distance to the floor's outline, measured in design pixels
+	vec2 gr = vec2(dFdx(m.r), dFdy(m.r));
+	float dpx = abs(m.r - 0.5) / max(length(gr), 1e-5);
+	float s = max(length(vec2(dFdx(UV.x), dFdy(UV.x))) * diam, 1e-4);   // design pixels per screen pixel
+	float d = dpx * s;
+	float hw = line_w * 0.5;
+	float ln = (1.0 - smoothstep(hw - s * 0.6, hw + s * 0.6, d)) * kh;
+	float shadow = (1.0 - smoothstep(hw, hw + 2.2, d)) * kh * (1.0 - flHard);
+	col *= 1.0 - shadow * 0.45;
+	col = mix(col, vec3(0.88, 0.82, 0.68) * (0.95 + 0.1 * grain), ln);
 	col *= mix(1.0, 0.5, smoothstep(0.55, R, r));
 	float ring = smoothstep(R - px, R + px, r);
 	vec3 outc = mix(col, iron_ring(p, r, px), ring);

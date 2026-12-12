@@ -12,7 +12,7 @@ belt, tome, star.
       velvet robe with silver brocade hem and wide bell sleeves, silver-trimmed shoulder capelet, plum stole with small
       stars, grey girdle and a slung silver chain; long gloves with silver rings, fine leggings with brocade garters,
       strapped boots with silver buckles.
-  t4x helm = open star-metal diadem worn over the hair (crescent above, star drop on the brow); gloves = star-metal
+  t4x helm = open star-metal diadem at the hairline (crescent above, star drop on the brow); gloves = star-metal
       bracelets with a rune and a silver finger-loop chain (hands bare).
 """
 from gearkit import *
@@ -210,7 +210,7 @@ def _skirt(K, name, src, zs, gaps, cls="cloth", nu=30, nv=10, thick=0.005, folds
         mod = fold_mod(list(folds), cy=cy) if folds else None
     o = robe(K.c, src, st, nu=nu, nv=nv, name=name, cls=cls, thick=0.0, ragged=ragged, u0=u0, u1=u1, close=close, calf_to_thigh=calf, mod=mod,
              seed=K.rs(), **kw)
-    return solid(o, thick)
+    return K.finish_skirt(o, thick)
 
 
 def _band(K, name, src, z, width, gap, cls="leather", thick=0.008, buckle=None):
@@ -444,10 +444,13 @@ def t3(K):
 # ---------------------------------------------------------------------------------------------- t4x: NEW helm + gloves
 def t4x(K):
     c, B = K.c, K.B
+    K.opts["helm"] = dict(force_hide=("hair",))
     with K.slot("helm"):
-        hair = c.hairs[0]
+        # the diadem lies on the hair of the body it is built for; a body published without a hair mesh (hair is an
+        # exchangeable face-designer asset since 0.5) gets it a finger's width off the scalp instead
+        hair = c.hairs[0] if c.hairs else c.ref
         bp = [(0.150 * math.sin(a), -0.020 - 0.165 * math.cos(a), 1.752 + 0.022 * abs(math.sin(a))) for a in np.radians(np.linspace(-100, 100, 23))]
-        P = _wrap_on(hair, bp, 0.0045)
+        P = _wrap_on(hair, bp, 0.0045 if c.hairs else 0.013)
         for _ in range(2):
             P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
         add("diadem", g_tube(P, 0.0062, n=6, sx=1.3, sy=0.6, up=(0, 0, 1)), "metal", "starmetal", bone="Head", sharp=50)

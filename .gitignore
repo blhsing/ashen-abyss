@@ -103,3 +103,11 @@ tools/repo/
 tools/roster/orig/
 *.TMP
 tools/pilot/fixtures/
+
+# ---- character-creation work files (0.5.0): caches, look-dev scratch, logs of agent runs --------------------------
+tools/chargen/artchar/_work/
+tools/chargen/armor/
+tools/chargen/*.log
+tools/chargen/*.txt
+tools/chargen/*.tmp
+tools/chargen/*.sh

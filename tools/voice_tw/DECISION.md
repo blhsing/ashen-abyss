@@ -94,12 +94,16 @@ estimator), Vulkan GGUF runtimes (VoxCPM2: VoxCPM.cpp / llama.cpp-omni, communit
   a design whose anchor passes every gate gets two retakes of its first lines before it is thrown away;
   a short-line exception for the three one-line bosses above (lead's decision; it was not needed in the end).
 - All voices pass the audit except boss_osaros (user-approved by ear, exempt as before).
+- 2026-11-28 (VOICE agent, character creation 0.5): 8 other-sex hero voices `hero_<class>_<sex>` (emberblade_f,
+  astromancer_m, hunter_m, soulbinder_f, wildsoul_f, forgebody_f, lampknight_m, pactbinder_f), 5 lines each, 40 lines in
+  total, all passing the normal gates in their first design round. Now **247 of 247 ids** have audio (247 ok, drift
+  0 of 247, no exceptions). The original hero voices keep their ids (`voices.HERO_ALIAS`).
 <!-- pause-state-end -->
 
 <!-- voice-audit-start -->
 ## Voice audit - does every designed voice measure as its character?
 
-Written by `gen.py` (2026-11-22 17:27). Gates: (1) median pitch of the anchor inside the range wanted for the
+Written by `gen.py` (2026-11-28 23:00). Gates: (1) median pitch of the anchor inside the range wanted for the
 character, and of its first three lines within 10 % of it (men at most 150 Hz - the elder 140 Hz -, women at least
 165 Hz); (2) the male / female classifier of `gender.py` (CAM++ speaker embeddings, calibrated on the 100 labelled
 Kokoro speakers: 0.99 cross-validated accuracy there; on VoxCPM2 voices a man must score at least
@@ -132,6 +136,14 @@ Kokoro speakers: 0.99 cross-validated accuracy there; on VoxCPM2 voices a man mu
 | hero_forgebody | young man | 95-150 | 140 | 138 (3) | 0.63 / 0.63 | pass | kept (design round 3) |
 | hero_lampknight | woman, adult | 170-250 | 198 | 158 (3) | 0.25 / 0.3 | pass | kept |
 | hero_pactbinder | man, adult | 95-150 | 119 | 121 (3) | 0.69 / 0.65 | pass | kept |
+| hero_emberblade_f | young woman (plate warden) | 165-250 | 239 | 246 (3) | 0.22 / 0.22 | pass | kept |
+| hero_astromancer_m | young man (scholar) | 90-150 | 118 | 151 (3) | 0.77 / 0.75 | pass | kept |
+| hero_hunter_m | young man (hunter) | 90-150 | 112 | 106 (3) | 0.7 / 0.67 | pass | kept |
+| hero_soulbinder_f | young woman (soul-caller) | 165-260 | 193 | 213 (3) | 0.24 / 0.26 | pass | kept |
+| hero_wildsoul_f | woman in her prime (wild-spirit walker) | 165-260 | 193 | 201 (3) | 0.29 / 0.3 | pass | kept |
+| hero_forgebody_f | young woman (martial artist) | 165-260 | 258 | 239 (3) | 0.16 / 0.15 | pass | kept |
+| hero_lampknight_m | man, adult (knight) | 90-150 | 122 | 109 (3) | 0.66 / 0.65 | pass | kept |
+| hero_pactbinder_f | woman, adult (pact-binder) | 165-260 | 222 | 216 (3) | 0.38 / 0.4 | pass | kept |
 | boss_gravedigger | old man | 70-120 | 77 | 79 (3) | 0.67 / 0.62 | pass | kept |
 | boss_rimelord | man, middle-aged soldier | 75-125 | 103 | 101 (3) | 0.71 / 0.69 | pass | kept |
 | boss_bishop | woman, elderly cleric (she in the script) | 175-290 | 254 | 254 (3) | 0.39 / 0.35 | pass | kept |

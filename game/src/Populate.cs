@@ -681,6 +681,7 @@ public static class Populate
                     break;
                 }
                 case "stash": L.AddMarker("stash", "燼藏箱", p.Pos, WorldObjects.Stash(p.Pos, p.Facing)); break;
+                case "mirror": TownMirror.Make(p.Pos, p.Facing); break;          // CHARGEN: 外觀
                 case "brazier": L.AddMarker("brazier", "大燼火盆", p.Pos, WorldObjects.Brazier(p.Pos)); break;
                 case "tierstatue": L.AddMarker("tierstatue", "界階石像", p.Pos, WorldObjects.TierStatue(p.Pos, p.Facing)); break;
                 case "riftstone": L.AddMarker("riftstone", "裂隙石", p.Pos, WorldObjects.RiftStone(p.Pos)); break;

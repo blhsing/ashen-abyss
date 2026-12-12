@@ -165,6 +165,7 @@ public static class SaveSystem
         d.Bag.RemoveAll(i => i == null); d.Stash.RemoveAll(i => i == null);
         foreach (var it in d.Bag.Concat(d.Stash).Concat(d.Equip.Where(i => i != null))) { it.Affixes ??= new(); it.Gems ??= new(); it.Implicits ??= new(); }
         MigrateGear(d);
+        HeroLook.Migrate(d);              // CHARGEN: sex and face (absent before 0.5: the class's own sex, its default face)
     }
 
     /// <summary>Equipment slots in a save: 9 up to 0.3 (the old Weapon slot is index 0 = MainHand), 10 since (OffHand appended).</summary>

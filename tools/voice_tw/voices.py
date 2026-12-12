@@ -1,4 +1,4 @@
-"""The 23 designed voices of the game (VoxCPM2 voice design - no reference audio, nobody's voice).
+"""The designed voices of the game (32 until 0.4; 8 other-sex hero voices added 2026-11-28) (VoxCPM2 voice design - no reference audio, nobody's voice).
 
 Each voice is a written DESCRIPTION (identity, timbre, delivery; Simplified Chinese because it is a
 control text, never spoken) plus an ANCHOR sentence. The description is used exactly once, to speak the
@@ -75,6 +75,34 @@ VOICES = {
         desc=f"成年男性，{TW}，男中音，声音圆润流畅，语气从容，带一点戏谑",
         anchor="別緊張，我只是來談一筆小小的交易。條件很公道，你一定會喜歡的。"),
 
+    # ------------------------------------------------------------------ heroes, the other sex (chargen 0.5, VOICE agent 2026-11-28)
+    # Ids hero_<class>_<sex>. The voices above are the class's original sex and keep their ids (and files): see HERO_ALIAS.
+    # Same character as the counterpart (identity, manner, pace), same anchor sentence; the sex gates of the audit apply as usual.
+    "hero_emberblade_f": dict(sex="f", who="young woman (plate warden)", f0=(165, 250), designs=8,
+        desc=f"青年女性战士，{TW}，声音偏低而干净，坚定有力，语气冷静克制",
+        anchor="我的劍只為守護而揮。站到我身後去，這邊交給我，一步也不會退。"),
+    "hero_astromancer_m": dict(sex="m", who="young man (scholar)", f0=(90, 150), designs=8,
+        desc=f"青年男性学者，{TW}，男中音，音调偏低，声音清朗干净，咬字清楚，语气冷静理性",
+        anchor="星辰的軌道從來不會說謊。只要算得夠仔細，答案就寫在夜空之中。"),
+    "hero_hunter_m": dict(sex="m", who="young man (hunter)", f0=(90, 150), designs=8,
+        desc=f"青年男性猎人，{TW}，男低音，声音低沉干净，语气平淡冷静，说话简短，音量不大",
+        anchor="別出聲，跟著我的腳步走。獵物就在前面，風向對我們有利。"),
+    "hero_soulbinder_f": dict(sex="f", who="young woman (soul-caller)", f0=(165, 260), designs=8,
+        desc=f"青年女性，{TW}，声音空灵轻柔，气息平稳，语速低缓，语气幽远淡漠",
+        anchor="亡者並沒有走遠，他們只是換了一種方式，安靜地留在我們身邊。"),
+    "hero_wildsoul_f": dict(sex="f", who="woman in her prime (wild-spirit walker)", f0=(165, 260), designs=8,
+        desc=f"壮年女性，{TW}，声音饱满爽朗，中气十足，豪爽沉稳，语速平稳",
+        anchor="山林就是我的家。風往哪邊吹，我就往哪邊走，這片林子沒有人比我更熟。"),
+    "hero_forgebody_f": dict(sex="f", who="young woman (martial artist)", f0=(165, 260), designs=8,
+        desc=f"青年女性武者，{TW}，声音结实干脆，偏低而有力，语气沉稳利落",
+        anchor="出拳要快，站樁要穩。每天練一千遍，身體自然會記住該怎麼做。"),
+    "hero_lampknight_m": dict(sex="m", who="man, adult (knight)", f0=(90, 150), designs=8,
+        desc=f"成年男性骑士，{TW}，男中音，声音沉稳坚定，庄重而温和，语速从容",
+        anchor="只要這盞燈還亮著，我就會守在這邊，不讓任何人受到傷害。"),
+    "hero_pactbinder_f": dict(sex="f", who="woman, adult (pact-binder)", f0=(165, 260), designs=8,
+        desc=f"成年女性，{TW}，声音圆润柔滑，语气从容，带一点戏谑和狡黠",
+        anchor="別緊張，我只是來談一筆小小的交易。條件很公道，你一定會喜歡的。"),
+
     # ------------------------------------------------------------------ bosses: clear first
     "boss_gravedigger": dict(sex="m", who="old man", f0=(70, 120), hnr_min=5.5, designs=5,
         desc=f"老年男性，{TW}，男低音，声音非常低沉厚重，语速很慢，吐字清晰，语气疲惫阴沉",
@@ -142,6 +170,14 @@ OSAROS_DEFAULT = "low_soft"          # the user's choice on Y:\\voice_samples\\o
 VOICES["boss_osaros"]["desc"] = OSAROS_VARIANTS[OSAROS_DEFAULT]["desc"]
 
 
+# Hero voice ids by sex (chargen 0.5): hero_<class>_<sex>. The original voice of each class keeps its old id, anchor and
+# line files (hero_<class>_<what>.ogg); its sex-suffixed id is an alias of it. The other sex is its own voice above, with
+# lines hero_<class>_<sex>_<what>.ogg.
+HERO_ORIGINAL_SEX = dict(emberblade="m", soulbinder="m", wildsoul="m", forgebody="m", pactbinder="m",
+                         astromancer="f", hunter="f", lampknight="f")
+HERO_ALIAS = {f"hero_{c}_{s}": f"hero_{c}" for c, s in HERO_ORIGINAL_SEX.items()}
+
+
 def ensure(voice: str) -> str:
     """Key of the designed voice for a vo_lines.json "voice" value.
 
@@ -152,6 +188,8 @@ def ensure(voice: str) -> str:
     v = (voice or "").strip().lower().replace("-", "_").replace(" ", "_")
     if v in VOICES:
         return v
+    if v in HERO_ALIAS:
+        return HERO_ALIAS[v]
     if v.startswith("boss_"):
         import zlib
         VOICES[v] = dict(sex="m", who="boss (not in voices.py: neutral boss voice, designed automatically)", f0=(75, 135), hnr_min=5.5, designs=5,

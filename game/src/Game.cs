@@ -91,6 +91,7 @@ public partial class Game : Node
         "demo", "demo-idle", "demo-secs", "demo-log", "pilot-at", "pilot-test",                      // demo mode (DemoMode.cs) and the AI pilot (AiPilot.cs)
         "gear-off", "gear-baked", "gear-ph", "gear-dir", "icon3d-off", "gear-ik",                // modular gear and 3D item icons (GearVisual.cs, ItemIcon3D.cs)
         "mobile-cast", "mobile-speed", "mobile-dmg", "upper-off",                                             // moving while attacking (Player.Mobile.cs)
+        "sex", "sexstats", "faceshots", "chargen-legacy-body", "winsize", "designer-lights", "realshots",                                            // CHARGEN: new hero's sex, sex stats off (measurement), face close-ups (HeroLook.cs, TestSuite.Chargen.cs)
     };
     private bool _forceWindow, _windowPlaced, _quitting;
     private bool? _cfgFullscreen;
@@ -366,10 +367,14 @@ public partial class Game : Node
             var size = new Vector2I(1600, 900);
             if (area.Size.X > 200 && area.Size.Y > 200)
                 size = new Vector2I(Math.Min(1600, area.Size.X - 40), Math.Min(900, area.Size.Y - 80));
+            // CHARGEN (tests): --winsize=WxH for pictures at another window size (e.g. 1920x1080), never larger than the screen
+            var ws = (ArgValue("winsize") ?? "").Split('x');
+            if (ws.Length == 2 && int.TryParse(ws[0], out int ww) && int.TryParse(ws[1], out int wh) && ww > 200 && wh > 200)
+                size = area.Size.X > 200 ? new Vector2I(Math.Min(ww, area.Size.X), Math.Min(wh, area.Size.Y)) : new Vector2I(ww, wh);
             DisplayServer.WindowSetSize(size);
             if (area.Size.X > 200) DisplayServer.WindowSetPosition(area.Position + (area.Size - size) / 2);
             _windowPlaced = true;
-            Log.Info("cfg", $"window → {size.X}x{size.Y} centred on screen {screen}");
+            Log.Info("cfg", $"window → {size.X}x{size.Y} centred on screen {screen} (usable {area.Size.X}x{area.Size.Y})");
         }
     }
 
@@ -596,14 +601,14 @@ public partial class Game : Node
 
     // ═════════════════════════ session start ═════════════════════════
 
-    public void NewGame(int slot, string name, ClassId cls, bool hardcore)
+    public void NewGame(int slot, string name, ClassId cls, bool hardcore, Sex sex = Sex.Unset, FaceData face = null)
     {
         if (State == GameState.Loading) { Log.Warn("game", "NewGame ignored: a level is loading"); return; }
         if (string.IsNullOrWhiteSpace(name)) name = Names.Class(cls);
         name = name.Trim();
         Log.Info("game", $"new game: slot={slot} name={name} class={Names.ClassKey(cls)} hardcore={hardcore}");
         SaveData d;
-        try { d = AshenAbyss.Hero.NewCharacter(name, cls, hardcore); }
+        try { d = AshenAbyss.Hero.NewCharacter(name, cls, hardcore, sex, face); }
         catch (Exception e) { Log.Error("game", "creating the character failed", e); Notify("無法創建角色。詳情請見日誌。"); return; }
         BeginSession(slot, d, true);
     }

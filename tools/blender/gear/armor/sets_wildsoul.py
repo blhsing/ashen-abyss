@@ -3,7 +3,7 @@
 Identity: huge shape-changing wild man of the dusk woods, long grey hair and beard -- wolf pelt, dark and tan hides,
 bark, old bone, feathers, undyed wool, small moss-green spirit lights. Hero materials reused: pelt, pelt_dark, wrap,
 wool, feather, feather_dark, hide, darkhide, strap, tan, bark, wood, bone, oldbone, moss.
-  t1  outcast: rawhide headband with two feathers and a fang (hair and beard free), bare chest under a ragged, mangy
+  t1  outcast: rawhide headband with two feathers and a fang (beard free), bare chest under a ragged, mangy
       pelt half-cape slung over the left shoulder on a fang-studded strap, rope belt with torn hide flaps, hide wrist
       wraps, short ragged hide breeches, hide foot wraps tied with cord.
   t2  tribesman: tall round fur hat with ear flaps and a bone pin, sleeveless laced hide tunic with a brown fur collar,
@@ -52,6 +52,12 @@ def _head_ring(K, z=1.74, slope=0.0, n=28, pad=0.004, band=0.018, hair=True, cy=
     Height of the path: z + slope * (y - cy). Returns (n, 3) points, index 0 at the right ear going round the front."""
     B = K.B
     P = [B.co[B.w("Head") > 0.5]]
+    if hair and K.auth is not None:
+        # a published 0.5 body has no hair of its own (hair is an exchangeable face-designer asset): a ring sized for
+        # this class's old 'Hair_Long' stood 2 cm off the bare scalp like a halo. The band goes round the scalp instead,
+        # with the designer hair hidden by the helm slot.
+        hair = False
+        pad = pad + 0.0045
     if hair:
         P += [get_co(h) for h in K.c.hairs] + [_hair_points(K)]
     P = np.concatenate(P)
@@ -224,7 +230,7 @@ def t1(K):
     _mats()
     c, B = K.c, K.B
     with K.slot("helm"):
-        K.opts["helm"] = dict(never_hide=("hair", "beard", "brows", "head"))
+        K.opts["helm"] = dict(force_hide=("hair",), never_hide=("beard", "brows", "head"))
         path = _head_ring(K, z=1.738, slope=-0.16, pad=0.0035)
         add("headband", g_tube(path, 1.0, n=6, closed=True, sx=0.015, sy=0.0036, up=(0, 0, 1)), "leather", "ws_rawhide", bone="Head", sharp=60)
         kb = path[_ring_at(path, 100)] + np.array((0.0, 0.006, 0.0))

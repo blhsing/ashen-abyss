@@ -70,6 +70,7 @@ public partial class CharModel : Node3D
         var old = new List<string>();
         foreach (var kv in SceneEpoch) if (kv.Value < _epoch - 1) old.Add(kv.Key);
         foreach (var id in old) { Scenes.Remove(id); SceneEpoch.Remove(id); }
+        FaceRigData.TrimCache();          // CHARGEN: prepared face meshes hold their body's textures; live models keep their own
         var dead = new List<ulong>();
         foreach (var kv in Converted)
             if (kv.Value == null || !GodotObject.IsInstanceValid(kv.Value) || kv.Value.GetReferenceCount() <= 1) dead.Add(kv.Key);

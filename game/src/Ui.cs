@@ -173,6 +173,7 @@ public partial class Ui : Control
         Make("tier", () => new WorldTierUi());
         Make("rift", () => new RiftUi());
         Make("guide", () => new WeaponGuideUi());       // SYSTEMS: 武器指南
+        Make("face", () => new FaceDesignerPanel());     // CHARGEN: 外觀 (the mirror in town, the inventory button)
         Log.Info("ui", $"panels registered: {string.Join(", ", _panels.Keys)}");
     }
 

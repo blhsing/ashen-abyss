@@ -182,7 +182,7 @@ def _skirt(K, name, src, zs, gaps, cls="cloth", nu=30, nv=10, thick=0.005, folds
         mod = fold_mod(list(folds), cy=cy) if folds else None
     o = robe(K.c, src, st, nu=nu, nv=nv, name=name, cls=cls, thick=0.0, ragged=ragged, u0=u0, u1=u1, close=close, calf_to_thigh=calf, mod=mod,
              seed=K.rs(), **kw)
-    return solid(o, thick)
+    return K.finish_skirt(o, thick)
 
 
 def _band(K, name, src, z, width, gap, cls="leather", thick=0.008, buckle=None):
@@ -396,6 +396,7 @@ def t3(K):
     _mats()
     c, B = K.c, K.B
     lm = face_landmarks(c)
+    K.opts["helm"] = dict(force_hide=("hair",))
     with K.slot("helm"):
         # dark-steel brow mask (eye slits, short nasal), brass rim, two short swept-back horns
         ax = np.abs(B.x)

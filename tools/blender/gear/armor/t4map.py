@@ -82,4 +82,8 @@ T4OPT = {
     ("soulbinder", "helm"): dict(force_hide=("hair",)),
     ("wildsoul", "helm"): dict(force_hide=("hair",)),
     ("hunter", "helm"): dict(force_hide=("hair",)),
+    # Refit the original band, diadem and circlet against designer bodies.
+    ("forgebody", "helm"): dict(force_hide=("hair",)),
+    ("astromancer", "helm"): dict(force_hide=("hair",)),
+    ("pactbinder", "helm"): dict(force_hide=("hair",)),
 }

@@ -38,9 +38,9 @@ public static class CreditsData
             try
             {
                 string v = ProjectSettings.GetSetting("application/config/version").AsString();
-                return string.IsNullOrWhiteSpace(v) ? "0.4.1" : v;
+                return string.IsNullOrWhiteSpace(v) ? "0.5.0" : v;
             }
-            catch (Exception) { return "0.4.1"; }
+            catch (Exception) { return "0.5.0"; }
         }
     }
 
