@@ -455,11 +455,11 @@ public partial class Player : Actor
                 if (moved.Length() > MoveSpeed * dt * 0.3f)
                 {
                     _blockedT = 0f;
-                    ActiveModel.Locomote(MoveSpeed, 0.12f, "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop");
+                    ActiveModel.Locomote(MoveSpeed, 0.12f, "Walk_Loop", "Jog_Slow_Loop", Form == 0 ? ActiveModel.StanceJog : "Jog_Fwd_Loop", "Sprint_Loop");
                     AnimCheck.Moving(ActiveModel, _animProbe, dt, true, "hero");
                 }
                 else if ((_blockedT += dt) > 0.2f) ActiveModel.Play(IdleAnim, 1f, 0.2f);      // pushing against a wall: stand, do not run on the spot
-                else ActiveModel.Locomote(MoveSpeed, 0.12f, "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop");
+                else ActiveModel.Locomote(MoveSpeed, 0.12f, "Walk_Loop", "Jog_Slow_Loop", Form == 0 ? ActiveModel.StanceJog : "Jog_Fwd_Loop", "Sprint_Loop");
             }
             _stepT -= dt * MoveSpeed / BaseSpeed;
             if (_stepT <= 0) { _stepT = 0.32f; Snd.At(World.FootstepSfx, GlobalPosition, 0.35f); }

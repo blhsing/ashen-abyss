@@ -1,4 +1,4 @@
-"""Writes Y:\tools\icons\icons.json (id, category, what it depicts, size, method, where used) and prints done / missing counts."""
+r"""Writes Y:\tools\icons\icons.json (id, category, what it depicts, size, method, where used) and prints done / missing counts."""
 import json, os, sys
 sys.path.insert(0, os.path.join(os.environ.get("LOCALAPPDATA", ""), "AshenAbyssTools", "pylibs"))
 from PIL import Image
@@ -26,7 +26,7 @@ B = {"item": ["wpn_%s_%d" % (k, t) for k in ("greatsword", "staff", "crossbow", 
      "crest": "emberblade astromancer hunter soulbinder wildsoul forgebody lampknight pactbinder title".split()}
 for cat, ids in B.items():
     for iid in ids:
-        out.append(dict(id=iid, category=cat, depicts="see the builder docstring in Y:\tools\blender\icons\props_*.py", size=512 if cat == "crest" else 256, method="blender", used=USE.get(cat, "")))
+        out.append(dict(id=iid, category=cat, depicts=r"see the builder docstring in Y:\tools\blender\icons\props_*.py", size=512 if cat == "crest" else 256, method="blender", used=USE.get(cat, "")))
 done = {}; miss = {}; bad = []
 for e in out:
     p = os.path.join(R, e["category"], e["id"] + ".png")

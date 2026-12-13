@@ -1994,19 +1994,30 @@
    "name": "貴胄",
    "sex": "m",
    "morph": {
-    "jaw_width": 0.2,
-    "chin_len": 0.12,
-    "nose_bridge": 0.28,
-    "cheek_height": 0.25,
-    "brow_angle": 0.12
+    "face_long": 0.13,
+    "cheek_height": 0.26,
+    "cheek": -0.08,
+    "jaw_width": 0.16,
+    "chin_width": 0.1,
+    "chin_proj": 0.16,
+    "nose_bridge": 0.26,
+    "nose_width": -0.08,
+    "eye_size": -0.15,
+    "eye_spacing": -0.11,
+    "eye_lid": 0.14,
+    "brow_height": 0.08,
+    "brow_angle": -0.09,
+    "mouth_width": -0.06
    },
-   "hair": "m_swept",
+   "hair": "m_slick",
    "beard": "none",
    "brows": "m_soft",
    "hairColor": "hc_umber",
    "eyeColor": "ec_storm",
    "skin": "sk_ivory",
-   "overlays": {},
+   "overlays": {
+    "stubble_m": 0.14
+   },
    "thumb": "res://assets/chars/face/thumb/preset_m_noble.png"
   },
   {
@@ -2015,19 +2026,28 @@
    "sex": "m",
    "morph": {
     "face_long": 0.15,
-    "eye_tilt": 0.18,
+    "cheek": -0.18,
+    "cheek_height": 0.3,
+    "jaw_width": 0.1,
+    "chin_proj": 0.13,
     "nose_len": 0.12,
-    "cheek_width": -0.12,
-    "mouth_corner": 0.15
+    "nose_bridge": 0.16,
+    "eye_size": -0.2,
+    "eye_spacing": -0.09,
+    "eye_lid": 0.16,
+    "eye_tilt": 0.16,
+    "brow_angle": -0.1,
+    "mouth_corner": 0.1
    },
    "hair": "m_halfup",
    "beard": "short",
    "brows": "m_straight",
    "hairColor": "hc_chestnut",
-   "eyeColor": "ec_hazel",
-   "skin": "sk_honey",
+   "eyeColor": "ec_moss",
+   "skin": "sk_wheat",
    "overlays": {
-    "stubble_m": 0.2
+    "freckles_m": 0.22,
+    "grime_m": 0.12
    },
    "thumb": "res://assets/chars/face/thumb/preset_m_ranger.png"
   },
@@ -2036,21 +2056,30 @@
    "name": "老兵",
    "sex": "m",
    "morph": {
-    "jaw_width": 0.35,
-    "brow_height": -0.18,
-    "eye_depth": 0.3,
-    "age": 0.5,
-    "nose_width": 0.18
+    "age": 0.48,
+    "face_width": 0.14,
+    "jaw_width": 0.34,
+    "chin_width": 0.24,
+    "cheek_height": 0.18,
+    "neck_width": 0.24,
+    "nose_width": 0.18,
+    "nose_tip": -0.1,
+    "brow_ridge": 0.17,
+    "eye_size": -0.17,
+    "eye_spacing": -0.07,
+    "eye_lid": 0.13,
+    "eye_depth": 0.15,
+    "eye_tilt": -0.06
    },
    "hair": "m_buzz",
    "beard": "full",
    "brows": "m_thick",
    "hairColor": "hc_iron",
    "eyeColor": "ec_ash",
-   "skin": "sk_wheat",
+   "skin": "sk_ruddy",
    "overlays": {
-    "scar_cheek_m": 0.7,
-    "wrinkles_m": 0.5
+    "wrinkles_m": 0.32,
+    "scar_brow_m": 0.36
    },
    "thumb": "res://assets/chars/face/thumb/preset_m_veteran.png"
   },
@@ -2059,21 +2088,30 @@
    "name": "少年",
    "sex": "m",
    "morph": {
-    "face_long": -0.18,
-    "eye_size": 0.12,
-    "chin_len": -0.12,
-    "jaw_width": -0.22,
-    "lip_lower": 0.14,
-    "age": -0.4
+    "age": -0.3,
+    "face_long": -0.16,
+    "cheek": 0.17,
+    "cheek_height": 0.19,
+    "jaw_width": -0.1,
+    "chin_point": -0.12,
+    "nose_len": -0.1,
+    "nose_tip": 0.13,
+    "eye_size": -0.12,
+    "eye_spacing": -0.07,
+    "eye_lid": 0.08,
+    "brow_height": 0.09,
+    "mouth_width": 0.1,
+    "mouth_corner": 0.16,
+    "lip_lower": 0.12
    },
    "hair": "m_crop",
    "beard": "none",
-   "brows": "m_soft",
-   "hairColor": "hc_flax",
-   "eyeColor": "ec_sea",
-   "skin": "sk_porcelain",
+   "brows": "m_slit",
+   "hairColor": "hc_copper",
+   "eyeColor": "ec_jade",
+   "skin": "sk_apricot",
    "overlays": {
-    "freckles_m": 0.35
+    "freckles_m": 0.38
    },
    "thumb": "res://assets/chars/face/thumb/preset_m_youth.png"
   },
@@ -2082,19 +2120,29 @@
    "name": "荒原人",
    "sex": "m",
    "morph": {
-    "cheek_width": 0.28,
-    "nose_bridge": 0.22,
-    "eye_spacing": 0.12,
-    "chin_width": 0.18
+    "face_long": -0.08,
+    "cheek_width": 0.29,
+    "cheek_height": 0.27,
+    "jaw_width": 0.14,
+    "chin_width": 0.18,
+    "nose_bridge": 0.21,
+    "nose_width": 0.12,
+    "eye_size": -0.21,
+    "eye_spacing": -0.06,
+    "eye_lid": 0.14,
+    "eye_tilt": 0.12,
+    "brow_ridge": 0.12,
+    "mouth_width": 0.15,
+    "lip_lower": 0.1
    },
-   "hair": "m_ponytail",
+   "hair": "m_braid",
    "beard": "goatee",
    "brows": "m_thick",
    "hairColor": "hc_ink",
-   "eyeColor": "ec_umber",
+   "eyeColor": "ec_amber",
    "skin": "sk_bronze",
    "overlays": {
-    "paint_ash_m": 0.5
+    "paint_claw_m": 0.28
    },
    "thumb": "res://assets/chars/face/thumb/preset_m_nomad.png"
   },
@@ -2103,20 +2151,30 @@
    "name": "苦行者",
    "sex": "m",
    "morph": {
-    "face_long": 0.22,
+    "age": 0.24,
+    "face_long": 0.23,
     "cheek_height": 0.32,
-    "eye_lid": 0.18,
-    "lip_upper": -0.1,
-    "cheek": -0.15
+    "cheek": -0.24,
+    "jaw_width": -0.07,
+    "chin_proj": 0.14,
+    "nose_len": 0.15,
+    "nose_bridge": 0.14,
+    "eye_size": -0.18,
+    "eye_spacing": -0.12,
+    "eye_lid": 0.21,
+    "brow_angle": -0.14,
+    "brow_height": 0.07,
+    "mouth_corner": 0.06
    },
    "hair": "none",
    "beard": "none",
    "brows": "m_straight",
-   "hairColor": "hc_ink",
+   "hairColor": "hc_soot",
    "eyeColor": "ec_umber",
-   "skin": "sk_umber",
+   "skin": "sk_honey",
    "overlays": {
-    "paint_ash_m": 0.4
+    "paint_ash_m": 0.35,
+    "stubble_m": 0.22
    },
    "thumb": "res://assets/chars/face/thumb/preset_m_monk.png"
   },
@@ -2125,20 +2183,29 @@
    "name": "灰燼之子",
    "sex": "m",
    "morph": {
-    "eye_size": 0.12,
-    "eye_tilt": 0.28,
-    "chin_point": 0.22,
-    "ear_point": 0.55,
-    "brow_angle": 0.28
+    "face_width": -0.09,
+    "cheek_height": 0.34,
+    "cheek_width": 0.12,
+    "chin_point": 0.16,
+    "chin_proj": 0.1,
+    "nose_width": 0.14,
+    "eye_size": -0.16,
+    "eye_spacing": -0.1,
+    "eye_lid": 0.18,
+    "eye_tilt": 0.19,
+    "brow_angle": 0.08,
+    "lip_upper": 0.12,
+    "lip_lower": 0.14,
+    "ear_point": 0.18
    },
    "hair": "m_long",
    "beard": "none",
-   "brows": "m_sword",
-   "hairColor": "hc_frost",
+   "brows": "m_soft",
+   "hairColor": "hc_soot",
    "eyeColor": "ec_ember",
-   "skin": "sk_ebony",
+   "skin": "sk_sable",
    "overlays": {
-    "tattoo_runes_m": 0.4
+    "tattoo_runes_m": 0.34
    },
    "thumb": "res://assets/chars/face/thumb/preset_m_ashen.png"
   },
@@ -2147,20 +2214,29 @@
    "name": "海寇",
    "sex": "m",
    "morph": {
-    "jaw_width": 0.15,
-    "eye_tilt": 0.2,
-    "mouth_corner": 0.18,
-    "nose_tip": -0.1
+    "face_long": -0.09,
+    "jaw_width": 0.23,
+    "chin_proj": 0.14,
+    "cheek_height": 0.22,
+    "nose_bridge": 0.15,
+    "nose_tip": -0.13,
+    "nose_proj": 0.12,
+    "eye_size": -0.19,
+    "eye_spacing": -0.08,
+    "eye_lid": 0.15,
+    "eye_tilt": 0.13,
+    "mouth_width": 0.18,
+    "mouth_corner": 0.17
    },
    "hair": "m_undercut",
-   "beard": "moustache",
+   "beard": "circle",
    "brows": "m_sword",
-   "hairColor": "hc_wine",
-   "eyeColor": "ec_jade",
+   "hairColor": "hc_auburn",
+   "eyeColor": "ec_sea",
    "skin": "sk_olive",
    "overlays": {
-    "scar_brow_m": 0.6,
-    "kohl_m": 0.3
+    "scar_cheek_m": 0.34,
+    "stubble_m": 0.18
    },
    "thumb": "res://assets/chars/face/thumb/preset_m_corsair.png"
   },
@@ -2169,12 +2245,19 @@
    "name": "貴女",
    "sex": "f",
    "morph": {
-    "eye_size": 0.14,
-    "chin_point": 0.22,
-    "jaw_width": -0.25,
-    "lip_upper": 0.18,
-    "lip_lower": 0.25,
-    "nose_width": -0.18
+    "cheek": 0.1,
+    "cheek_height": 0.24,
+    "jaw_width": -0.09,
+    "chin_point": 0.1,
+    "nose_bridge": 0.12,
+    "nose_width": -0.08,
+    "eye_size": -0.16,
+    "eye_spacing": -0.11,
+    "eye_lid": 0.13,
+    "brow_height": 0.1,
+    "mouth_corner": 0.08,
+    "lip_upper": 0.12,
+    "lip_lower": 0.14
    },
    "hair": "f_bun",
    "beard": "none",
@@ -2183,8 +2266,7 @@
    "eyeColor": "ec_storm",
    "skin": "sk_porcelain",
    "overlays": {
-    "lips_rose_f": 0.5,
-    "blush_f": 0.4
+    "lips_rose_f": 0.04
    },
    "thumb": "res://assets/chars/face/thumb/preset_f_noble.png"
   },
@@ -2193,20 +2275,30 @@
    "name": "女獵手",
    "sex": "f",
    "morph": {
-    "eye_tilt": 0.28,
-    "cheek_height": 0.28,
     "face_long": 0.08,
-    "nose_tip": 0.18
+    "cheek_height": 0.33,
+    "cheek_width": 0.16,
+    "cheek": -0.1,
+    "jaw_width": -0.07,
+    "chin_proj": 0.09,
+    "nose_tip": 0.12,
+    "eye_size": -0.21,
+    "eye_spacing": -0.12,
+    "eye_lid": 0.17,
+    "eye_tilt": 0.22,
+    "mouth_width": 0.09,
+    "lip_upper": 0.1,
+    "lip_lower": 0.13
    },
    "hair": "f_braid",
    "beard": "none",
-   "brows": "f_soft",
-   "hairColor": "hc_copper",
-   "eyeColor": "ec_hazel",
+   "brows": "f_thick",
+   "hairColor": "hc_ash_gold",
+   "eyeColor": "ec_jade",
    "skin": "sk_honey",
    "overlays": {
-    "freckles_f": 0.6,
-    "paint_claw_f": 0.35
+    "freckles_f": 0.32,
+    "paint_claw_f": 0.22
    },
    "thumb": "res://assets/chars/face/thumb/preset_f_huntress.png"
   },
@@ -2215,19 +2307,30 @@
    "name": "守望者",
    "sex": "f",
    "morph": {
-    "jaw_width": 0.12,
-    "brow_height": -0.1,
-    "eye_depth": 0.18,
-    "mouth_width": 0.1
+    "age": 0.14,
+    "face_width": 0.1,
+    "jaw_width": 0.2,
+    "chin_width": 0.12,
+    "cheek_height": 0.23,
+    "neck_width": 0.15,
+    "nose_width": 0.09,
+    "eye_size": -0.18,
+    "eye_spacing": -0.08,
+    "eye_lid": 0.12,
+    "eye_depth": 0.11,
+    "brow_angle": -0.1,
+    "mouth_width": 0.14,
+    "lip_upper": 0.09,
+    "lip_lower": 0.12
    },
    "hair": "f_crop",
    "beard": "none",
    "brows": "f_straight",
-   "hairColor": "hc_ink",
+   "hairColor": "hc_soot",
    "eyeColor": "ec_umber",
    "skin": "sk_wheat",
    "overlays": {
-    "scar_cheek_f": 0.45
+    "scar_cheek_f": 0.32
    },
    "thumb": "res://assets/chars/face/thumb/preset_f_warden.png"
   },
@@ -2236,21 +2339,29 @@
    "name": "先知",
    "sex": "f",
    "morph": {
-    "eye_size": 0.18,
-    "eye_spacing": 0.12,
-    "face_long": 0.18,
-    "ear_point": 0.45,
-    "lip_lower": 0.18
+    "face_long": 0.19,
+    "cheek_height": 0.29,
+    "cheek": -0.12,
+    "chin_point": 0.11,
+    "nose_len": 0.1,
+    "nose_bridge": 0.16,
+    "eye_size": -0.17,
+    "eye_spacing": -0.14,
+    "eye_lid": 0.2,
+    "brow_height": 0.11,
+    "eye_tilt": -0.05,
+    "mouth_width": -0.07,
+    "lip_upper": 0.11,
+    "lip_lower": 0.15
    },
    "hair": "f_long",
    "beard": "none",
-   "brows": "f_faint",
+   "brows": "f_thin",
    "hairColor": "hc_frost",
-   "eyeColor": "ec_pale",
+   "eyeColor": "ec_ice",
    "skin": "sk_ivory",
    "overlays": {
-    "tattoo_star_f": 0.7,
-    "kohl_f": 0.2
+    "tattoo_star_f": 0.36
    },
    "thumb": "res://assets/chars/face/thumb/preset_f_seer.png"
   },
@@ -2259,20 +2370,29 @@
    "name": "日裔",
    "sex": "f",
    "morph": {
-    "cheek_width": 0.18,
-    "lip_upper": 0.3,
-    "lip_lower": 0.3,
-    "nose_width": 0.1,
-    "eye_size": 0.1
+    "face_long": -0.12,
+    "cheek_width": 0.21,
+    "cheek_height": 0.25,
+    "cheek": 0.14,
+    "chin_point": -0.11,
+    "nose_width": 0.16,
+    "eye_size": -0.14,
+    "eye_spacing": -0.06,
+    "eye_lid": 0.1,
+    "eye_tilt": 0.09,
+    "mouth_width": 0.16,
+    "mouth_corner": 0.14,
+    "lip_upper": 0.17,
+    "lip_lower": 0.19
    },
    "hair": "f_wavy",
    "beard": "none",
    "brows": "f_soft",
-   "hairColor": "hc_ink",
+   "hairColor": "hc_umber",
    "eyeColor": "ec_amber",
    "skin": "sk_umber",
    "overlays": {
-    "lips_rose_f": 0.3
+    "freckles_f": 0.19
    },
    "thumb": "res://assets/chars/face/thumb/preset_f_sunborn.png"
   },
@@ -2281,19 +2401,29 @@
    "name": "戰姬",
    "sex": "f",
    "morph": {
-    "cheek_height": 0.35,
-    "chin_len": 0.12,
-    "nose_bridge": 0.25,
-    "brow_angle": 0.22
+    "cheek_height": 0.34,
+    "jaw_width": 0.13,
+    "chin_len": 0.1,
+    "chin_proj": 0.13,
+    "nose_bridge": 0.23,
+    "neck_width": 0.12,
+    "eye_size": -0.2,
+    "eye_spacing": -0.09,
+    "eye_lid": 0.14,
+    "eye_tilt": 0.14,
+    "brow_angle": 0.06,
+    "mouth_width": 0.1,
+    "lip_upper": 0.11,
+    "lip_lower": 0.14
    },
    "hair": "f_halfup",
    "beard": "none",
-   "brows": "f_soft",
-   "hairColor": "hc_ash_gold",
+   "brows": "f_sword",
+   "hairColor": "hc_flax",
    "eyeColor": "ec_sea",
    "skin": "sk_apricot",
    "overlays": {
-    "paint_band_f": 0.45
+    "scar_brow_f": 0.3
    },
    "thumb": "res://assets/chars/face/thumb/preset_f_valkyr.png"
   },
@@ -2302,21 +2432,28 @@
    "name": "影姝",
    "sex": "f",
    "morph": {
-    "eye_tilt": 0.35,
-    "eye_lid": 0.2,
-    "chin_point": 0.28,
-    "face_width": -0.18,
-    "mouth_corner": 0.18
+    "face_width": -0.12,
+    "cheek_height": 0.31,
+    "cheek": -0.09,
+    "jaw_width": -0.08,
+    "chin_point": 0.16,
+    "nose_proj": 0.09,
+    "eye_size": -0.19,
+    "eye_spacing": -0.13,
+    "eye_lid": 0.18,
+    "eye_tilt": 0.24,
+    "mouth_corner": 0.09,
+    "lip_upper": 0.13,
+    "lip_lower": 0.16
    },
    "hair": "f_undercut",
    "beard": "none",
    "brows": "f_thin",
-   "hairColor": "hc_raven",
+   "hairColor": "hc_ink",
    "eyeColor": "ec_violet",
    "skin": "sk_ebony",
    "overlays": {
-    "kohl_f": 0.5,
-    "lips_dark_f": 0.5
+    "kohl_f": 0.09
    },
    "thumb": "res://assets/chars/face/thumb/preset_f_shade.png"
   },
@@ -2325,21 +2462,30 @@
    "name": "燼紅",
    "sex": "f",
    "morph": {
-    "eye_size": 0.15,
-    "lip_upper": 0.2,
-    "lip_lower": 0.2,
-    "cheek": 0.1,
-    "nose_tip": 0.15
+    "face_long": -0.07,
+    "cheek_height": 0.27,
+    "cheek": 0.09,
+    "chin_len": -0.08,
+    "chin_point": 0.12,
+    "nose_tip": 0.14,
+    "eye_size": -0.15,
+    "eye_spacing": -0.1,
+    "eye_lid": 0.12,
+    "eye_tilt": 0.16,
+    "brow_angle": 0.11,
+    "mouth_width": 0.08,
+    "lip_upper": 0.15,
+    "lip_lower": 0.17
    },
    "hair": "f_shoulder",
    "beard": "none",
    "brows": "f_soft",
    "hairColor": "hc_wine",
-   "eyeColor": "ec_ember",
-   "skin": "sk_ruddy",
+   "eyeColor": "ec_hazel",
+   "skin": "sk_apricot",
    "overlays": {
-    "freckles_f": 0.4,
-    "burn_f": 0.3
+    "burn_f": 0.22,
+    "freckles_f": 0.26
    },
    "thumb": "res://assets/chars/face/thumb/preset_f_ember.png"
   }

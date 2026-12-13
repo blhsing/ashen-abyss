@@ -647,6 +647,9 @@ public partial class Monster : Actor
                 _st = Mode.Recover; _t = 0.22f;
                 if (h.Dir != Vector2.Zero && Def.Poise < 2f) Knock = h.Dir * 3.5f;
             }
+            else if (!h.NoReact && _grabbed == null && !IsBoss && h.Amount > MaxLife * 0.02f)
+                // no flinch (mid-attack, a special mode, an elite, a turret / swarm / burrower): a jolt that leaves the clip alone
+                Model.Recoil(h.Dir, h.Crit ? 1f : Mathf.Clamp(h.Amount / (MaxLife * 0.15f), 0.35f, 0.8f) * (IsElite ? 0.6f : 1f));
         }
         Brain?.OnDamaged();
         return d;

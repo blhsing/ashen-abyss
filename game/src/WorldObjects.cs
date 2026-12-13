@@ -212,7 +212,7 @@ public static class WorldObjects
     /// every way in / way out is built as in 0.2.0 (the arch with the round swirl). EnvProbe's --gfx-gates switches
     /// them on for a test run; flip the default once all regions, dungeons and the rift stone have been looked at.
     /// </summary>
-    public static bool BuiltGateways = false;
+    public static bool BuiltGateways = true;      // verified 2026-12-13: all 7 regions, town, dungeons and the rift (shots/gfx/gates)
 
     /// <summary>A kit surface laid in world metres (for unit meshes stretched into slabs and monoliths; static things only).</summary>
     private static Material TexW(string set, Color fallback)

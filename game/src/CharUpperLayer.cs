@@ -173,17 +173,63 @@ public partial class CharModel
         {
             float moveYaw = Mathf.Atan2(moveDir.X, moveDir.Z);
             float diff = Mathf.Wrap(aimYaw - moveYaw, -Mathf.Pi, Mathf.Pi);
-            back = Mathf.Abs(diff) > Mathf.DegToRad(100f);
-            hip = back ? moveYaw + Mathf.Pi : moveYaw;
-            Locomote(speed, 0.12f, "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop");
-            if (back) Anim.SpeedScale = -Mathf.Abs(Anim.SpeedScale);
+            if (HasDirectionalGaits)
+                hip = moveYaw + LocomoteDirectional(-diff, speed, 0.15f);     // walking backwards and sidestepping: real clips
+            else
+            {
+                // an older build without anim_ext: the forward stride played in reverse, the chest twisted toward the aim
+                back = Mathf.Abs(diff) > Mathf.DegToRad(100f);
+                hip = back ? moveYaw + Mathf.Pi : moveYaw;
+                Locomote(speed, 0.12f, "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop");
+                if (back) Anim.SpeedScale = -Mathf.Abs(Anim.SpeedScale);
+            }
         }
-        else Play(StanceIdle, 1f, 0.15f);
+        else _dirSector = 0;
+        if (speed <= 0.2f || moveDir.LengthSquared() <= 1e-4f) Play(StanceIdle, 1f, 0.15f);
         // the hips turn smoothly; the chest makes up the rest toward the aim, at most 90°
         _hipYaw = Mathf.LerpAngle(_hipYaw, hip, 0.35f);
         float parentYaw = GetParent() is Node3D p3 ? p3.GlobalRotation.Y : 0f;
         Rotation = new Vector3(Rotation.X, Mathf.Wrap(_hipYaw - parentYaw, -Mathf.Pi, Mathf.Pi), Rotation.Z);
         if (_upper != null) _upper.Twist = Mathf.Clamp(Mathf.Wrap(aimYaw - _hipYaw, -Mathf.Pi, Mathf.Pi), -Mathf.Pi / 2f, Mathf.Pi / 2f);
+    }
+
+    private int _dirSector;     // 0 forward, 1 left, 2 back, 3 right: kept across a margin so the gait does not flicker
+
+    /// <summary>True when the build has the directional gaits of anim_ext.glb (walking backwards, sidestepping).</summary>
+    public bool HasDirectionalGaits => Has("Walk_Bwd_Loop") && Has("Strafe_L_Walk_Loop") && Has("Strafe_R_Walk_Loop")
+        && Stride.ContainsKey("Walk_Bwd_Loop") && Stride.ContainsKey("Strafe_L_Walk_Loop") && Stride.ContainsKey("Strafe_R_Walk_Loop");
+
+    /// <summary>
+    /// Plays the gait for travelling at <paramref name="rel"/> radians from the facing (positive = toward the model's
+    /// left): forward, a sidestep left or right, or a walk backwards, each picked by stride so the feet stay planted.
+    /// Returns the yaw to add to the travel direction so the clip's own direction of travel lines up with it exactly
+    /// (0 forward, −90° stepping left, +90° stepping right, 180° backwards); the chest makes up the rest toward the aim.
+    /// </summary>
+    public float LocomoteDirectional(float rel, float speed, float blend)
+    {
+        rel = Mathf.Wrap(rel, -Mathf.Pi, Mathf.Pi);
+        float a = Mathf.RadToDeg(Mathf.Abs(rel));
+        int sector = a <= 45f ? 0 : a >= 135f ? 2 : rel > 0f ? 1 : 3;
+        // hysteresis: stay in the current sector until the heading is 12° past its edge
+        if (sector != _dirSector)
+        {
+            bool keep = _dirSector switch
+            {
+                0 => a <= 57f,
+                2 => a >= 123f,
+                1 => rel > 0f && a > 33f && a < 147f,
+                3 => rel < 0f && a > 33f && a < 147f,
+                _ => false,
+            };
+            if (!keep) _dirSector = sector;
+        }
+        switch (_dirSector)
+        {
+            case 1: Locomote(speed, blend, "Strafe_L_Walk_Loop", "Strafe_L_Jog_Loop"); return -Mathf.Pi / 2f;
+            case 3: Locomote(speed, blend, "Strafe_R_Walk_Loop", "Strafe_R_Jog_Loop"); return Mathf.Pi / 2f;
+            case 2: Locomote(speed, blend, "Walk_Bwd_Loop", "Jog_Bwd_Loop"); return Mathf.Pi;
+            default: Locomote(speed, blend, "Walk_Loop", "Jog_Slow_Loop", StanceJog, "Sprint_Loop"); return 0f;
+        }
     }
 
     /// <summary>Ends the layered mode: the upper clip fades out, the model faces its actor again, full-body clips resume.</summary>

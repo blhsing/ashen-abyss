@@ -220,13 +220,28 @@ public static class Stances
     }
 
     /// <summary>The idle a stance stands in (the classes' old idles are the stances of their old weapons).</summary>
-    public static string Idle(Stance s) => s switch
+    public static string Idle(Stance s, GearSet g = null) => s switch
     {
-        Stance.TwoHandMelee or Stance.DualWield or Stance.OneHand => "Sword_Idle",
+        // anim_ext.glb: a two-handed guard, a bow held low and a staff planted; older builds keep the stand-ins
+        Stance.TwoHandMelee => Ext("TwoHand_Idle_Loop", "Sword_Idle"),
+        Stance.DualWield or Stance.OneHand => "Sword_Idle",
         Stance.OneHandShield => "Idle_Shield_Loop",
-        Stance.Ranged => "Pistol_Idle_Loop",
+        Stance.Ranged => g?.Main?.Base == "bow" ? Ext("Bow_Idle_Loop", "Pistol_Idle_Loop") : "Pistol_Idle_Loop",
+        Stance.TwoHandStaff => Ext("Staff2H_Idle_Loop", "Idle_Loop"),
         _ => "Idle_Loop",
     };
+
+    /// <summary>The forward jog a stance runs with (the weapon carried in both hands), or the plain jog.</summary>
+    public static string Jog(Stance s) => s switch
+    {
+        Stance.TwoHandMelee => Ext("TwoHand_Jog_Loop", "Jog_Fwd_Loop"),
+        Stance.TwoHandStaff => Ext("Staff2H_Jog_Loop", "Jog_Fwd_Loop"),
+        _ => "Jog_Fwd_Loop",
+    };
+
+    /// <summary>The anim_ext clip when this build has it (and, for a gait, its measured stride), else the stand-in.</summary>
+    private static string Ext(string clip, string standIn) =>
+        CharModel.HasClip(clip) && (!clip.Contains("Jog") || CharModel.Stride.ContainsKey(clip)) ? clip : standIn;
 
     /// <summary>True when the left hand is placed on the weapon's second grip (two-hand melee weapons).</summary>
     public static bool UsesSecondHand(Stance s, string mainBase) => s == Stance.TwoHandMelee;
@@ -236,6 +251,20 @@ public static class Stances
     /// sword cuts when unarmed, a thrown or cast shot instead of the crossbow shot without a ranged weapon.
     /// </summary>
     public static string Remap(Stance s, string clip, GearSet g)
+    {
+        clip = RemapBase(s, clip, g);
+        // anim_ext.glb: a real bow loose and a two-handed staff cast instead of the pistol and one-hand stand-ins
+        if (s == Stance.Ranged && g?.Main?.Base == "bow" && clip == "Pistol_Shoot") return Ext("Bow_Attack", clip);
+        if (s == Stance.TwoHandStaff && clip == "Spell_Simple_Shoot") return Ext("Staff2H_Cast", clip);
+        // two-handed weapons swing with both hands; a dual wielder's second blow comes from the left hand
+        if (s == Stance.TwoHandMelee && clip is "Sword_Attack" or "Sword_Regular_A" or "Sword_Regular_C" or "Sword_Regular_Combo")
+            return Ext("TwoHand_Swing_A", clip);
+        if (s == Stance.TwoHandMelee && clip is "Sword_Heavy_Combo" or "Sword_Regular_B") return Ext("TwoHand_Swing_B", clip);
+        if (s == Stance.DualWield && clip == "Sword_Regular_B") return Ext("LeftHand_Swing", clip);
+        return clip;
+    }
+
+    private static string RemapBase(Stance s, string clip, GearSet g)
     {
         if (string.IsNullOrEmpty(clip)) return clip;
         bool caster = g?.Main?.Base is "staff" or "wand" or "sceptre" || (g?.Off?.Base != null && Casters.Contains(g.Off.Base));
@@ -952,7 +981,8 @@ public partial class CharModel
     public GearSet Gear { get; private set; }
     public Stance Stance { get; private set; } = Stance.Unarmed;
     /// <summary>The idle the current loadout stands in.</summary>
-    public string StanceIdle => Stances.Idle(Stance);
+    public string StanceIdle => Stances.Idle(Stance, Gear);
+    public string StanceJog => Stances.Jog(Stance);
     public string GearSignature => _gearSig ?? "";
     /// <summary>Raised after the equipment shown changed (meshes added or removed).</summary>
     public event Action GearChanged;

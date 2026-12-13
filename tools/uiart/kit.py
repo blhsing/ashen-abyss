@@ -726,3 +726,51 @@ def mat_field(name, color=(0.02, 0.019, 0.02), rough=0.8, scan_set='slate_floor'
     g.principled(col, rough, 0.0, g.bump(sd, None, 1.0, bump), **{'Specular IOR Level': spec})
     MATS[name] = g.m
     return g.m
+
+
+# Relief details. Both builders emit upward-facing skins in image coordinates.
+def _relief(verts, faces, mat, name, smooth=False):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.update()
+    if smooth:
+        me.polygons.foreach_set("use_smooth", [True] * len(faces))
+    return _link(bpy.data.objects.new(name, me), mat)
+
+
+def multi_dome(centres, r, h, mat, z, seg=12, rings=4):
+    """A string of spherical caps, batched to avoid hundreds of scene objects."""
+    verts, faces = [], []
+    for x, y in centres:
+        start = len(verts)
+        for row in range(rings):
+            a = row * math.pi / (2 * rings)
+            verts.extend(P(u, v, z + h * math.sin(a))
+                         for u, v in ngon(x, y, r * math.cos(a), seg))
+            for j in range(seg):
+                i = start + row * seg + j
+                q = start + row * seg + (j + 1) % seg
+                if row + 1 == rings:
+                    faces.append((q, i, start + rings * seg))
+                else:
+                    faces.append((q, i, i + seg, q + seg))
+        verts.append(P(x, y, z + h))
+    if verts:
+        return _relief(verts, faces, mat, "seed pearls", True)
+
+
+def ribbon(spine, widths, mat, z, lift):
+    """Chased leaf with a folded midrib, two hollow flanks and rolled margins."""
+    verts, faces = [], []
+    for i, ((x, y), w) in enumerate(zip(spine, widths)):
+        a, b = spine[max(0, i - 1)], spine[min(len(spine) - 1, i + 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        scale = w / max(1e-6, math.hypot(dx, dy))
+        height = lift * min(1, w / max(lift, 0.1))
+        for t, h in ((-1, 0), (-.68, .32), (0, 1), (.68, .32), (1, 0)):
+            verts.append(P(x - t * dy * scale, y + t * dx * scale, z + h * height))
+        if i:
+            for j in range(4):
+                v = (i - 1) * 5 + j
+                faces.append((v, v + 1, v + 6, v + 5))
+    return _relief(verts, faces, mat, "folded leaf")

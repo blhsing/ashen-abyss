@@ -186,6 +186,13 @@ public partial class Player
     {
         var m = ActiveModel;
         if (vel.LengthSquared() < 1e-4f) return;
+        if (m.HasDirectionalGaits)
+        {
+            // the body keeps facing the aim: step sideways or backwards with the clip that travels that way
+            var f = Forward; var v = vel.Normalized();
+            m.LocomoteDirectional(Mathf.Atan2(v.X, v.Y) - Mathf.Atan2(f.X, f.Y), Mathf.Max(speed, 0.5f), 0.12f);     // yaw = atan2(x, z), as W() maps it
+            return;
+        }
         float back = vel.Normalized().Dot(Forward);
         if (back > -0.35f) { m.Locomote(Mathf.Max(speed, 0.5f), 0.12f, "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop"); return; }
         float scale = Mathf.Max(0.05f, m.Scale.X);

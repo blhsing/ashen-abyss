@@ -217,8 +217,10 @@ public partial class CharModel : Node3D
     {
         if (_baseLib != null) return;
         _baseLib = new AnimationLibrary();
-        foreach (var file in new[] { "anim_lib", "placeholder", "placeholder2" })
+        foreach (var file in new[] { "anim_lib", "anim_ext", "placeholder", "placeholder2" })
         {
+            // the full library is present: the placeholder rigs are only for builds without it (anim_ext adds directional gaits and stances)
+            if (file.StartsWith("placeholder") && _baseLib.GetAnimationList().Count > 60) break;
             string path = $"res://assets/chars/{file}.glb";
             if (!ResourceLoader.Exists(path)) continue;
             var inst = GD.Load<PackedScene>(path).Instantiate();
@@ -253,7 +255,6 @@ public partial class CharModel : Node3D
                 Log.Info("model", $"animation source {file}.glb: {n} animations, skeleton path '{thisPath}'");
             }
             inst.Free();
-            if (file == "anim_lib" && _baseLib.GetAnimationList().Count > 60) break;   // the full library is present
         }
         if (_baseLib.GetAnimationList().Count == 0) Log.Error("model", "no animations found (anim_lib.glb / placeholder.glb missing)");
         else
@@ -365,6 +366,9 @@ public partial class CharModel : Node3D
     {
         ["Walk_Loop"] = 0.95f, ["Walk_Formal_Loop"] = 0.95f, ["Walk_Carry_Loop"] = 0.64f, ["Jog_Fwd_Loop"] = 5.3f, ["Sprint_Loop"] = 8.0f,
         ["Zombie_Walk_Fwd_Loop"] = 0.95f, ["Crouch_Fwd_Loop"] = 0.8f,
+        // anim_ext.glb (directional gaits and weapon-carrying jogs)
+        ["Walk_Bwd_Loop"] = 1.12f, ["Jog_Bwd_Loop"] = 2.65f, ["Strafe_L_Walk_Loop"] = 0.9f, ["Strafe_R_Walk_Loop"] = 0.9f,
+        ["Strafe_L_Jog_Loop"] = 1.85f, ["Strafe_R_Jog_Loop"] = 1.85f, ["Jog_Slow_Loop"] = 3.0f, ["Staff2H_Jog_Loop"] = 3.0f, ["TwoHand_Jog_Loop"] = 3.0f,
     };
 
     public static bool IsLocomotion(string clip) => clip != null && Stride.ContainsKey(clip);
@@ -380,6 +384,7 @@ public partial class CharModel : Node3D
         foreach (var c in clips)
         {
             if (c == null || !Stride.TryGetValue(c, out float stride)) continue;
+            if (Anim != null && !Anim.HasAnimation(c)) continue;      // an optional clip (anim_ext) this build lacks
             float rate = Mathf.Clamp(speed / (stride * scale), MinMoveRate, MaxMoveRate);
             // first the feet must match the ground (what is left after clamping is sliding), then prefer the natural tempo
             float slide = Mathf.Abs(Mathf.Log(Mathf.Max(speed, 0.01f) / (stride * scale * rate)));
@@ -410,6 +415,8 @@ public partial class CharModel : Node3D
         ["Sword_Regular_A"] = 0.25f, ["Sword_Regular_B"] = 0.27f, ["Sword_Regular_C"] = 0.65f, ["Sword_Regular_Combo"] = 0.25f,
         ["Sword_Attack"] = 0.38f, ["Sword_Heavy_Combo"] = 0.38f, ["Melee_Hook"] = 0.25f, ["Punch_Cross"] = 0.18f, ["Punch_Jab"] = 0.15f,
         ["OverhandThrow"] = 0.28f, ["Zombie_Scratch"] = 0.57f, ["Shield_OneShot"] = 0.05f,
+        // anim_ext.glb
+        ["Bow_Attack"] = 0.47f, ["Staff2H_Cast"] = 0.47f, ["TwoHand_Swing_A"] = 0.57f, ["TwoHand_Swing_B"] = 0.5f, ["LeftHand_Swing"] = 0.33f,
     };
 
     public static float StrikeOr(string clip, float fallback) => clip != null && Strike.TryGetValue(clip, out float t) ? t : fallback;
@@ -699,6 +706,36 @@ public partial class CharModel : Node3D
         SetProcess(true);
         SetInst(PFlashColor, new Vector3(c.R, c.G, c.B));
         SetInst(PFlash, _flash);
+    }
+
+    private float _recoil;
+    private Vector3 _recoilDir;
+    private Transform3D? _instRest;
+    public bool Recoiling => _recoil > 0f;
+
+    /// <summary>A hit jolt that leaves the playing clip alone, for creatures that can't flinch (turrets, swarms, burrowers,
+    /// raised shells): the visual root is shoved along the blow and leans away from it, then eases back in about 0.28 s.</summary>
+    public void Recoil(Vector2 dir, float strength = 1f)
+    {
+        if (_inst == null || !IsInstanceValid(_inst) || _dissolving) return;
+        _instRest ??= _inst.Transform;
+        if (dir == Vector2.Zero) dir = new Vector2(-GlobalBasis.Z.X, -GlobalBasis.Z.Z);
+        var local = GlobalBasis.Orthonormalized().Inverse() * new Vector3(dir.X, 0f, dir.Y);
+        local.Y = 0f;
+        if (local.LengthSquared() < 1e-6f) return;
+        _recoilDir = local.Normalized();
+        _recoil = Mathf.Max(_recoil, Mathf.Clamp(strength, 0.25f, 1f));
+        SetProcess(true);
+    }
+
+    private void TickRecoil(float dt)
+    {
+        _recoil = Mathf.Max(0f, _recoil - dt * 3.6f);
+        var rest = _instRest.Value;
+        if (_recoil <= 0f || _inst == null || !IsInstanceValid(_inst)) { if (_inst != null && IsInstanceValid(_inst)) _inst.Transform = rest; return; }
+        float d = _recoil * _recoil;                           // snaps out at once, eases back
+        var axis = Vector3.Up.Cross(_recoilDir).Normalized();  // the top leans along the blow
+        _inst.Transform = new Transform3D(rest.Basis.Rotated(axis, 0.16f * d), rest.Origin + _recoilDir * 0.10f * d);
     }
 
     /// <summary>Starts the ash-dissolve; the caller frees the actor when <see cref="Dissolved"/> turns true.</summary>
@@ -1232,6 +1269,7 @@ public partial class CharModel : Node3D
             _flash = Mathf.Max(0f, _flash - dt * 13f);        // about 75 ms from full
             SetInst(PFlash, _flash);
         }
+        if (_recoil > 0f) TickRecoil(dt);
         if (_dissolving && _dissolve < 1f)
         {
             _dissolve = Mathf.Min(1f, _dissolve + dt * DissolveSpeed);
@@ -1242,6 +1280,6 @@ public partial class CharModel : Node3D
             _restoreIn -= dt;
             if (_restoreIn <= 0f && Anim != null && IsInstanceValid(Anim)) Anim.SpeedScale = _restoreRate;
         }
-        if (_flash <= 0f && !(_dissolving && _dissolve < 1f) && _restoreIn <= 0f && !GearBusy) SetProcess(false);
+        if (_flash <= 0f && _recoil <= 0f && !(_dissolving && _dissolve < 1f) && _restoreIn <= 0f && !GearBusy) SetProcess(false);
     }
 }

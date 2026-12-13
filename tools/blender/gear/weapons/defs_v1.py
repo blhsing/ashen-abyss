@@ -2,7 +2,7 @@
 from gearparts import *
 from defs import variant
 from defs_1h import nick
-from defs_2h import limb, prod_path
+from defs_2h import bow_layers, prod_path
 from defs_off import (S_BACK, S_OUT, shield_parts, face_rivets, book_body, BOOK_X0, lantern_body, HANG)
 
 
@@ -93,12 +93,10 @@ def flail_v1(w):
     w(haft(-0.120, 0.300, 0.0148, 0.0132, n=8, seg=7, wob=0.008, seed=2, bulge=[(0, 1.16), (0.1, 1.0), (1, 1.0)]), "wood", sharp=60)
     w(rag_wrap(-0.064, 0.068, 0.0142), "wrap", sharp=70)
     w(rings((0.270,), 0.0140, h=0.014, n=10, bulge=1.06), "rustiron", sharp=50)
-    w(gxf(torus(0.0105, 0.0030, 10, 5), T(0, 0, 0.3075) @ R('X', 90)), "rustiron", sharp=60)
-    cp = [(0.0, 0, 0.314), (0.018, 0, 0.336), (0.046, 0, 0.338)]
-    w(g_chain(cp, link=0.026, wire=0.0034, width=0.66, seg=6, n=4, up=(0, 1, 0)), "rustiron", sharp=60)
     A, B = np.array((0.058, 0.0, 0.333)), np.array((0.150, 0.0, 0.098))
     d = (B - A) / np.linalg.norm(B - A)
-    w(gxf(torus(0.0100, 0.0030, 10, 5), T(*(A - d * 0.004)) @ R('X', 90)), "rustiron", sharp=60)
+    eye = A - d*.005
+    hanging_links(w, (eye[0], .33716), .34923, 3, .52, "rustiron", "rustiron", .296, -.003, .00255)
     w(tube_w([tuple(A + d * 0.006), tuple(A + d * 0.12), tuple(B)], [0.0170, 0.0205, 0.0235], 8), "wood", sharp=60)
     Mx = frame(tuple(A), tuple(d), (0, 1, 0))
     w(gxf(gjoin(g_lathe([(0.0178, 0.012), (0.0200, 0.020), (0.0182, 0.028)], n=10), g_lathe([(0.0232, 0.170), (0.0255, 0.180), (0.0238, 0.190)], n=10)), Mx),
@@ -253,17 +251,11 @@ def scythe2_v1(w):
 
 @variant("bow", 1)
 def bow_v1(w):
-    # self bow: a single stave of pale wood with knots left in, rope string, rag grip
-    up = [(0.010, 0.060), (0.004, 0.220), (-0.030, 0.430), (-0.086, 0.600), (-0.128, 0.678)]
-    for s in (1, -1):
-        pts = [(x, s * z) for x, z in up]
-        w(limb(pts, 0.0205, 0.0112, n=8, width=1.0, thick=0.72, seg=18), "palewood", sharp=60)
-        w(gxf(rope_lash(-0.010, 0.010, 0.0082, d=0.0030), T(pts[-1][0] + 0.006, 0, pts[-1][1] - s * 0.018) @ R('Y', -32 * s)), "rope", sharp=80)
-        w(gxf(g_sphere(1.0, 6, 5), T(-0.012, 0.002, s * 0.335) @ S(0.0180, 0.0200, 0.0260)), "palewood", sharp=60)
+    # Rough hunting stave with a shallow continuous arc and short horn tips.
+    up = [(.010, .060), (.004, .220), (-.031, .430), (-.091, .587), (-.154, .675)]
+    bow_layers(w, up, 1, .665)
     w(tube_w([(0.010, 0, -0.064), (0.012, 0, 0.0), (0.010, 0, 0.064)], [0.0176, 0.0186, 0.0176], 8, up=(0, 1, 0), sx=1.0, sy=0.84), "palewood", sharp=60)
-    w(gxf(rag_wrap(-0.056, 0.056, 0.0180, oval=0.84), T(0.011, 0, 0) @ R('Z', 90)), "wrap", sharp=70)
-    t0, t1 = (up[-1][0] + 0.004, 0.0, up[-1][1] - 0.014), (up[-1][0] + 0.004, 0.0, -up[-1][1] + 0.014)
-    w(tube([t1, (t1[0], 0, -0.03), (t0[0], 0, 0.03), t0], 0.0022, n=5), "rope", sharp=80)
+    w(grip_wrap(-.056, .056, .018, turns=8, width=.0136, oval=.84), "tan", T(.011, 0, 0) @ R('Z', 90), sharp=70)
 
 
 @variant("crossbow", 1)

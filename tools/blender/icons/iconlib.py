@@ -25,6 +25,11 @@ R = math.radians
 
 
 # ------------------------------------------------------------------------------------------------ live masks
+# Set for each builder by render_icons. Do not share kit materials across mask scales.
+WEAR = False
+_METAL_MASK = False
+
+
 def _live_masks(self):
     """The kit reads baked AO / cavity / edge masks; icons are rendered live, so feed it Cycles AO nodes instead
     (same remapping as looks.bake_and_assign stage 1, distances shortened for hand-sized props)."""
@@ -34,8 +39,8 @@ def _live_masks(self):
             a.inputs['Distance'].default_value = dist
             return a.outputs['AO']
         wide = ao(0.12, False, False)
-        cav = self.math('SUBTRACT', self.math('MULTIPLY', self.math('SUBTRACT', 1.0, ao(0.014, False, False)), 1.7), 0.06, clamp=True)
-        edge = self.math('SUBTRACT', self.math('MULTIPLY', self.math('SUBTRACT', 1.0, ao(0.006, True, True)), 1.15), 0.03, clamp=True)
+        cav = self.math('SUBTRACT', self.math('MULTIPLY', self.math('SUBTRACT', 1.0, ao(0.006 if _METAL_MASK else 0.014, False, False)), 1.7), 0.06, clamp=True)
+        edge = self.math('SUBTRACT', self.math('MULTIPLY', self.math('SUBTRACT', 1.0, ao(0.0013 if _METAL_MASK else 0.006, True, True)), 1.15), 0.03, clamp=True)
         self._mk = (wide, cav, edge)
     return self._mk
 
@@ -157,12 +162,124 @@ def shoot(cat, name, res=512, fill=0.80, samples=None, margin_glow=0.0):
 _MATS = {}
 
 
+def _patina(m):
+    """Layer broken directional scoring over the kit, retaining its original maps."""
+    nt = m.node_tree
+    if nt is None:
+        return
+    bs = [n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED']
+    if not bs:
+        print("ICON-WARN metal without Principled surface", m.name)
+        return
+    new, link = nt.nodes.new, nt.links.new
+    co = new("ShaderNodeTexCoord").outputs["Object"]
+
+    def grain(scale, low, high):
+        stretch = new("ShaderNodeVectorMath")
+        stretch.operation = 'MULTIPLY'
+        link(co, stretch.inputs[0])
+        stretch.inputs[1].default_value = scale
+        no = new("ShaderNodeTexNoise")
+        no.inputs["Scale"].default_value = 1
+        no.inputs["Detail"].default_value = 2.5
+        link(stretch.outputs[0], no.inputs["Vector"])
+        mask = new('ShaderNodeMapRange')
+        mask.inputs[1].default_value = low
+        mask.inputs[2].default_value = high
+        link(no.outputs[0], mask.inputs[0])
+        return mask.outputs[0]
+
+    def math_node(op, a, b):
+        node = new("ShaderNodeMath")
+        node.operation = op
+        link(a, node.inputs[0])
+        if isinstance(b, float):
+            node.inputs[1].default_value = b
+        else:
+            link(b, node.inputs[1])
+        return node.outputs[0]
+
+    stain = grain((24,26,33), .42, .71)
+    pits = grain((232,215,230), .61, .74)
+    score = grain((22,71,460), .57, .68)
+    damage = math_node('MAXIMUM', pits, math_node('MULTIPLY',score,stain))
+    dirt = math_node('ADD',math_node('MULTIPLY',stain,.32),math_node('MULTIPLY',pits,.54))
+    for b in bs:
+        color = b.inputs['Base Color']
+        mul = new('ShaderNodeMix')
+        mul.data_type = 'RGBA'
+        mul.blend_type = 'MULTIPLY'
+        if color.is_linked:
+            link(color.links[0].from_socket, mul.inputs[6])
+        else:
+            mul.inputs[6].default_value = color.default_value
+        mul.inputs[7].default_value = (.27,.18,.118,1)
+        link(dirt, mul.inputs[0])
+        link(mul.outputs[2], color)
+        rough = b.inputs['Roughness']
+        extra = math_node('MULTIPLY',dirt,.39)
+        base = rough.links[0].from_socket if rough.is_linked else float(rough.default_value)
+        res = math_node('ADD',extra,base)
+        res.node.use_clamp = True
+        link(res,rough)
+        normal = b.inputs['Normal']
+        bump = new('ShaderNodeBump')
+        bump.invert = True
+        bump.inputs['Strength'].default_value = .46
+        bump.inputs['Distance'].default_value = .00072
+        link(damage,bump.inputs['Height'])
+        if normal.is_linked:
+            link(normal.links[0].from_socket,bump.inputs['Normal'])
+        link(bump.outputs[0],normal)
+
+
+def enlarge_jewel(factor):
+    """Scale the assembled prop, then bake only metals, preserving local ember textures."""
+    meshes = [o for o in subjects() if not o.get("nofit")]
+    roots = set()
+    for o in meshes:
+        while o.parent is not None:
+            o = o.parent
+        roots.add(o)
+    for o in roots:
+        o.scale *= factor
+        o.location *= factor
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    # Snapshot before unparenting. Children keep their world placement.
+    baked = []
+    for o in meshes:
+        if any(m and m.get("worn_icon") for m in o.data.materials):
+            me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+            me.transform(o.matrix_world)
+            baked.append((o,me,[(c,c.matrix_world.copy()) for c in o.children]))
+    for o,me,children in baked:
+        o.parent = None
+        o.modifiers.clear()
+        o.data = me
+        o.matrix_world = Matrix.Identity(4)
+        for child,world in children:
+            child.parent = None
+            child.matrix_world = world
+
+
 def look(kind, key=None, **params):
     """kit look (bone / metal / cloth / leather / rock / wood / ice / wax / glass / emis ...), cached by key"""
     key = key or (kind + repr(sorted(params.items())))
+    worn = WEAR and kind == 'metal'
+    if worn:
+        key = "worn_" + key
     m = _MATS.get(key)
     if m is None:
-        m = L.make_look_material("ic_%d" % len(_MATS), kind, params)
+        global _METAL_MASK
+        _METAL_MASK = worn
+        try:
+            m = L.make_look_material("ic_%d" % len(_MATS), kind, params)
+        finally:
+            _METAL_MASK = False
+        if worn:
+            m["worn_icon"] = True
+            _patina(m)
         _MATS[key] = m
     return m
 
@@ -727,7 +844,10 @@ def _load_glb(name):
     if name in _GLB:
         return _GLB[name]
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=os.path.join(CHARS, name + ".glb"))
+    source = os.path.join(CHARS, name + ".glb")
+    if not os.path.isfile(source):
+        raise FileNotFoundError("icon requires character mesh: " + source)
+    bpy.ops.import_scene.gltf(filepath=source)
     new = [o for o in bpy.data.objects if o not in before]
     for o in new:
         o["glbsrc"] = 1; o["nofit"] = 1; o.hide_render = True

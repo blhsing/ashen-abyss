@@ -12,7 +12,7 @@ All numbers in the manifest are x2 texture px.
 import sys, os, json, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(os.environ["LOCALAPPDATA"], "AshenAbyssTools", "pylibs"))
+sys.path.insert(0, os.path.join(os.environ.get("LOCALAPPDATA", HERE), "AshenAbyssTools", "pylibs"))
 import numpy as np
 from PIL import Image, ImageFilter
 import pieces as PC
@@ -151,10 +151,16 @@ def wrap_blur(ch, r):
 def field_tile(alias, dark, light, size=512, contrast=0.55, relief=0.35, stain=0.25, seed=3, rot=False):
     """Quiet, seamless panel field: scan luminance mapped between two dark tones, a little top-left relief light
     from the height map, low-frequency stains. dark/light: sRGB 0-255."""
-    col = np.asarray(Image.open(scan_path(alias, 'color')).convert('L').resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
+    try:
+        with Image.open(scan_path(alias, 'color')) as image:
+            col = np.asarray(image.convert('L').resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
+    except OSError:
+        print("slice: no readable", alias, "colour map, using seamless grain")
+        grain = np.random.default_rng(seed).standard_normal((size, size)).astype(np.float32)
+        col = .5 + .06 * wrap_blur(grain, 1) + .32 * wrap_blur(grain, 7)
     try:
         hgt = np.asarray(Image.open(scan_path(alias, 'disp')).convert('L').resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
-    except FileNotFoundError:
+    except OSError:
         hgt = col
     if rot:
         col = np.rot90(col).copy(); hgt = np.rot90(hgt).copy()
@@ -203,7 +209,7 @@ def bloom(a, radius=7.0, strength=0.6):
     return out
 
 
-def process(m, src_dir):
+def process(m, src_dir, style=None):
     a = load(os.path.join(src_dir, m['name'] + ".png"))
     assert a.shape[0] == m['h'] and a.shape[1] == m['w'], (m['name'], a.shape, m['w'], m['h'])
     info = dict(kind=m['kind'], pad=m['pad'])
@@ -225,8 +231,20 @@ def process(m, src_dir):
         a = seam_axis(a, m['mt'], m['py'], m['blend'], 0)
         info.update(kind='nine', m=[0, m['mt'], 0, m['mb']], center=True)
     if m.get('glow'): a = glow(a, m['glow'])
-    if m.get('bloom', True): a = bloom(a)
-    if m.get('shadow'): a = shadow(a, m['shadow'])
+    if m.get('bloom', True):
+        a = bloom(a, strength=.38 if style == 'R' else .6)
+    if m.get('shadow'):
+        # The wide moulding occupies part of the pad. Keep its shadow
+        # inside the remaining 18 pixels and feather to zero at the crop.
+        if style == 'R' and m['name'] == 'window':
+            a = shadow(a, (7, 2, 3, .58))
+            for axis in (0, 1):
+                side = np.moveaxis(a, axis, 0)
+                ramp = np.linspace(0, 1, 10, dtype=np.float32)[:, None, None]
+                side[:10] *= ramp
+                side[-10:] *= ramp[::-1]
+        else:
+            a = shadow(a, m['shadow'])
     for key in ('anchor', 'band', 'mip'):
         if key in m: info[key] = m[key]
     info['w'] = a.shape[1]; info['h'] = a.shape[0]
@@ -243,19 +261,50 @@ def main():
     man = dict(style=style, scale=2, pieces={}, tiles={})
     if os.path.exists(man_path) and which not in ('all', 'explore'):
         man = json.load(open(man_path, encoding='utf-8'))
+    if style == 'R':
+        if man.get('style') != style:
+            raise SystemExit("slice: partial R update would mix styles. Use a separate --out or --pieces all.")
+        # Never publish an incomplete R manifest or slice reduced-scale previews.
+        errors = []
+        for name in names:
+            meta = PC.PIECES.get(name)
+            if meta is None:
+                errors.append("unknown piece " + name)
+                continue
+            try:
+                with Image.open(os.path.join(src, name + ".png")) as image:
+                    expected = (meta['w'], meta['h'])
+                    if image.size != expected:
+                        errors.append(f"{name} {image.size} expected {expected}")
+                    image.verify()
+            except (OSError, SyntaxError, ValueError) as e:
+                errors.append(str(e))
+        if errors:
+            raise SystemExit("slice: R preflight failed before writing files\n" + "\n".join(errors))
     n = 0
     for name in names:
         m = PC.PIECES[name]
         p = os.path.join(src, name + ".png")
         if not os.path.exists(p):
             print("slice: missing render", p); continue
-        a, info = process(m, src)
+        a, info = process(m, src, style)
         save(a, os.path.join(out, "x2", name + ".png"))
         save(half(a), os.path.join(out, "x1", name + ".png"))
         man['pieces'][name] = info
         n += 1
     if not opt('--no-fields'):
         for fname, (alias, dark, light, kw) in FIELDS.items():
+            if style == 'R':
+                # Neutral blackened hide behind the primary text, charcoal
+                # stone below it. Restrict the range even for bright scans.
+                alias, dark, light = {
+                    'slate': ('Leather014', (15,13,13), (28,24,22)),
+                    'soot': ('dark_rock', (9,9,10), (19,17,17)),
+                    'well': ('dark_rock', (6,6,7), (14,13,13)),
+                    'parchment': (alias, (26,22,19), (42,36,29)),
+                    'leather': (alias, (16,12,10), (32,24,20)),
+                }.get(fname, (alias, dark, light))
+                kw = dict(kw, contrast=.39, relief=.18, stain=.37)
             t = field_tile(alias, dark, light, **kw)
             save(t, os.path.join(out, "x2", "field_" + fname + ".png"))
             save(half(t), os.path.join(out, "x1", "field_" + fname + ".png"))

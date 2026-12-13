@@ -4958,7 +4958,7 @@
       "hp": 0.5,
       "dmg": 0.8,
       "speed": 6,
-      "scale": 1.2,
+      "scale": 1.0,
       "anims": "Attack1 glide-pass, Attack2 hover-pulse",
       "regions": [
         "sanctum",

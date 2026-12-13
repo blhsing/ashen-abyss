@@ -19,7 +19,7 @@ style = str(opt('--style', 'A'))
 kit = str(opt('--kit', r"Y:\assets_src\ui_gen\explore" + "\\" + style))
 out = str(opt('--out', r"Y:\shots\uiart\style_%s.png" % style))
 back = str(opt('--back', r"Y:\shots\ui\final\10_hud_town.png"))
-FIELD = {'A': ('slate', 'soot', 'well'), 'B': ('parchment', 'parchment_dark', 'well'), 'C': ('leather', 'leather_dark', 'well')}[style]
+FIELD = {'A': ('slate', 'soot', 'well'), 'R': ('slate', 'soot', 'well'), 'B': ('parchment', 'parchment_dark', 'well'), 'C': ('leather', 'leather_dark', 'well')}[style]
 D = 2
 MAN = json.load(open(os.path.join(kit, "manifest.json"), encoding='utf-8'))
 TEX = {}
@@ -33,7 +33,15 @@ def font(kind, size):
     key = (kind, size)
     if key not in FONTS:
         f = {'title': "NotoSerifTC-Bold.otf", 'body': "NotoSerifTC-Medium.otf", 'ui': "NotoSansTC-Medium.otf", 'uib': "NotoSansTC-Bold.otf"}[kind]
-        FONTS[key] = ImageFont.truetype(os.path.join(FD, f), size * D)
+        try:
+            FONTS[key] = ImageFont.truetype(os.path.join(FD, f), size * D)
+        except OSError:
+            # Prefer a system zh-TW font if the game fonts are unavailable.
+            try:
+                FONTS[key] = ImageFont.truetype('msjh.ttc', size * D)
+            except OSError:
+                print("UIART mock: missing font", f, "and Microsoft JhengHei, omitting label")
+                FONTS[key] = None
     return FONTS[key]
 
 GOLD = (237, 186, 97); TEXT = (219, 209, 189); DIM = (148, 140, 128); GOOD = (115, 230, 102); BAD = (242, 77, 64)
@@ -44,6 +52,7 @@ draw = None
 
 def text(x, y, s, kind='body', size=24, color=TEXT, anchor='la', shadow=True):
     f = font(kind, size)
+    if f is None: return len(s) * size
     if shadow: draw.text((x * D + D, y * D + D), s, font=f, fill=(0, 0, 0, 150), anchor=anchor)
     draw.text((x * D, y * D), s, font=f, fill=color + (255,), anchor=anchor)
     return draw.textlength(s, font=f) / D
@@ -157,7 +166,11 @@ def rule(x0, x1, y, a=110):
 
 def main():
     global canvas, draw
-    bg = Image.open(back).convert("RGB").resize((1920 * D, 1080 * D), Image.LANCZOS)
+    try:
+        bg = Image.open(back).convert("RGB").resize((1920 * D, 1080 * D), Image.LANCZOS)
+    except OSError:
+        print("UIART mock: background unavailable, using charcoal")
+        bg = Image.new("RGB", (1920 * D, 1080 * D), (28, 24, 23))
     bg = ImageEnhance.Brightness(bg).enhance(0.62)
     canvas = bg.convert("RGBA")
     draw = ImageDraw.Draw(canvas)
@@ -241,13 +254,13 @@ def main():
     w_ = text(x, y, "需要等級 18", 'body', 22, DIM); text(x + w_ + 24, y, "售價 1260", 'body', 22, (255, 212, 89)); y += 36
     text(x, y, "左鍵：裝備　Shift+左鍵：標記廢品", 'body', 22, DIM)
 
+    os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
     crop = opt('--crop')
     if crop:
         for i, c in enumerate(str(crop).split(';')):
             x, y, w, h = [int(v) * D for v in c.split(',')]
             canvas.convert("RGB").crop((x, y, x + w, y + h)).save(out.replace(".png", "_crop%d.png" % i))
     final = canvas.convert("RGB").resize((1600, 900), Image.LANCZOS)
-    os.makedirs(os.path.dirname(out), exist_ok=True)
     final.save(out)
     print("mock ->", out)
 

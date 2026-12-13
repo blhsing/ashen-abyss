@@ -1,7 +1,7 @@
 r"""Blender entry point: models and renders UI pieces.
    & Y:\tools\blender\run_blender.ps1 -A @('-b','--factory-startup','--python','Y:\tools\uiart\render.py','--','--style','A','--pieces','explore')
    (or Y:\tools\uiart\render.ps1 -Style A -Pieces explore)
-Options: --style A[,B,C]   --pieces explore|all|name,name   --skip-existing   --samples N   --scale 0.5 (quick preview)
+Options: --style A[,B,C,R]   --pieces explore|all|name,name   --skip-existing   --samples N   --scale 0.5 (quick preview)
 Output:  Y:\assets_src\ui_gen\render\<style>\<piece>.png (16-bit RGBA; the field is a shadow catcher → alpha shadows)
 """
 import sys, os, time, traceback
@@ -26,6 +26,9 @@ out_root = str(opt('--out', r"Y:\assets_src\ui_gen\render"))
 
 names = pieces.EXPLORE if which == 'explore' else (pieces.ORDER if which == 'all' else which.split(','))
 STYLES = {'A': styles.StyleA, 'B': styles.StyleB, 'C': styles.StyleC}
+if 'R' in style_keys:
+    from rich import StyleR
+    STYLES['R'] = StyleR
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 kit.setup()
@@ -51,7 +54,10 @@ for sk in style_keys:
         t0 = time.time()
         try:
             kit.begin(m['w'], m['h'])
-            m['fn'](kit, S, m)
+            if sk == 'R':
+                S.build(kit, m)
+            else:
+                m['fn'](kit, S, m)
             sc = bpy.context.scene
             sc.render.resolution_percentage = int(round(100 * scale))
             kit.render(path, samples or m.get('samples', 96))
@@ -63,3 +69,5 @@ for sk in style_keys:
             failed += 1
         sys.stdout.flush()
 print("UIART done=%d failed=%d seconds=%.0f" % (done, failed, time.time() - t_all))
+if failed:
+    raise RuntimeError("UIART: %d failure(s), check the log above" % failed)

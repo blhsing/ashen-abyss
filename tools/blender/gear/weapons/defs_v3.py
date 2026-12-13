@@ -3,7 +3,7 @@
 lamp gear = flame / holy, hunter = teal, wild = moss, pact = pact."""
 from gearparts import *
 from defs import variant
-from defs_2h import limb, prod_path
+from defs_2h import bow_layers, prod_path
 from defs_off import (S_BACK, S_OUT, shield_parts, face_rivets, book_body, book_bail, book_corners, BOOK_X0, lantern_body,
                       lantern_yoke, HANG, totem_face)
 
@@ -146,10 +146,9 @@ def flail_v3(w):
     w(rings((-0.072, 0.076), 0.0142, h=0.007, n=10, bulge=1.10), "gilt", sharp=50)
     gem_pommel(w, -0.118, glow="flame", r=0.0100, h=0.042, cup_r=0.0180)
     w(g_lathe([(0.0130, 0.234), (0.0180, 0.242), (0.0190, 0.270), (0.0240, 0.280), (0.0170, 0.294), (0.0060, 0.300), (0.0, 0.301)], n=12), "gilt", sharp=40)
-    for sgn, pts, bc, br in ((1, [(0.008, 0, 0.300), (0.030, 0, 0.342), (0.072, 0, 0.366), (0.120, 0, 0.352), (0.150, 0, 0.312), (0.160, 0, 0.268)], (0.162, 0.0, 0.212), 0.030),
-                             (-1, [(-0.008, 0, 0.300), (-0.030, 0, 0.330), (-0.066, 0, 0.330), (-0.090, 0, 0.296), (-0.096, 0, 0.262)], (-0.098, 0.0, 0.214), 0.025)):
-        w(gxf(torus(0.0080, 0.0026, 10, 5), T(sgn * 0.008, 0, 0.3035) @ R('X', 90)), "gilt", sharp=60)
-        w(g_chain(smooth_path(pts, 14), link=0.022, wire=0.0030, width=0.66, seg=6, n=4, up=(0, 1, 0)), "darksteel", sharp=60)
+    for sign, bc, br, count, top in ((1, (.162, 0., .212), .030, 7, .3753),
+                                     (-1, (-.098, 0., .214), .025, 5, .351)):
+        hanging_links(w, (bc[0], bc[2]+br*1.25), top, count, .64, "gilt", "darksteel", .291, sign*.021, .0027)
         w(gxf(g_sphere(br * 0.80, 12, 8), T(*bc)), "flame", sharp=60)
         hoop = torus(br, br * 0.17, 16, 5)
         w(gxf(gjoin(hoop, gxf(hoop, R('X', 90)), gxf(hoop, R('Y', 90))), T(*bc)), "gilt", sharp=50)
@@ -157,7 +156,6 @@ def flail_v3(w):
               ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, -1), (0.7, 0.7, 0), (-0.7, 0.7, 0), (0.7, -0.7, 0), (-0.7, -0.7, 0),
                (0.7, 0, -0.7), (-0.7, 0, -0.7), (0, 0.7, -0.7), (0, -0.7, -0.7))]
         w(gjoin(*sp), "darksteel", sharp=30, hem=60)
-        w(gxf(torus(br * 0.26, 0.0026, 8, 5), T(bc[0], 0, bc[2] + br * 1.18) @ R('X', 90)), "gilt", sharp=60)
 
 
 @variant("fist", 3)
@@ -365,10 +363,10 @@ def scythe2_v3(w):
 @variant("bow", 3)
 def bow_v3(w):
     # nightwing bow: black recurve with gilt-edged talon blades on the limbs, crystal sights and a string of teal light
-    up = [(0.014, 0.066), (0.012, 0.200), (-0.018, 0.390), (-0.080, 0.580), (-0.150, 0.716), (-0.186, 0.776), (-0.168, 0.832)]
+    up = [(0.014, 0.066), (0.012, 0.200), (-0.018, 0.390), (-0.080, 0.580), (-0.135, 0.716), (-0.146, 0.776), (-0.131, 0.832)]
+    bow_layers(w, up, 3, .779)
     for s in (1, -1):
         pts = [(x, s * z) for x, z in up]
-        w(limb(pts, 0.0228, 0.0122), "ebony", sharp=60)
         w(gxf(g_tooth(0.070, 0.0105, 0.030, 6), T(pts[-1][0] + 0.002, 0, pts[-1][1] - s * 0.006) @ (R('Y', 20) if s > 0 else R('X', 180) @ R('Y', -20))),
           "gilt", sharp=50)
         bl = [(0.020, s * 0.140), (0.062, s * 0.200), (0.070, s * 0.300), (0.046, s * 0.420), (0.012, s * 0.520), (-0.014, s * 0.470), (0.006, s * 0.380),
@@ -376,15 +374,12 @@ def bow_v3(w):
         w(g_prism(bl if s > 0 else bl[::-1], 0.0056), "blade_dark", bevel=0.0012, sharp=30, hem=60)
         ed = smooth_path([(0.024, s * 0.150), (0.064, s * 0.205), (0.071, s * 0.300), (0.047, s * 0.418), (0.014, s * 0.514)], 12)
         w(g_tube([(x, 0.0, z) for x, z in ed], 0.0034, n=5, sy=1.5, up=(0, 0, 1)), "gilt", sharp=50)
-        for zz, rr in ((0.098, 0.0200), (0.560, 0.0142)):
-            xx = float(np.interp(zz, [p[1] for p in up], [p[0] for p in up]))
-            w(gxf(g_lathe([(rr, -0.010), (rr * 1.12, 0.0), (rr, 0.010)], n=10, sy=0.56), T(xx, 0, s * zz) @ R('Z', 90)), "gilt", sharp=50)
-        w(gxf(g_gem(0.0070, 0.026, 6, 0.5), T(0.040, 0, s * 0.092)), "teal", sharp=20)
+        w(g_lathe([(.006, -.012), (.009, -.006), (.009, .002), (.006, .005)], n=8),
+          "gilt", T(.038, 0, s*.092) @ R('Y', 90), sharp=45)
+        w(g_gem(.007, .026, 6, .5), "teal", T(.043, 0, s*.092), sharp=20)
     w(tube_w([(0.014, 0, -0.074), (0.018, 0, -0.030), (0.018, 0, 0.030), (0.014, 0, 0.074)], [0.0185, 0.0200, 0.0200, 0.0185], 10,
              up=(0, 1, 0), sx=0.92, sy=0.86), "ebony", sharp=60)
-    w(gxf(grip_wrap(-0.058, 0.058, 0.0192, turns=9.0, width=0.0068, thick=0.0022, oval=0.92), T(0.017, 0, 0) @ R('Z', 90)), "grip_black", sharp=70)
-    t0, t1 = (up[-2][0] + 0.006, 0.0, up[-2][1] + 0.022), (up[-2][0] + 0.006, 0.0, -up[-2][1] - 0.022)
-    w(tube([t1, (t1[0], 0, -0.03), (t0[0], 0, 0.03), t0], 0.0026, n=5), "teal", sharp=80)
+    w(gxf(grip_wrap(-0.058, 0.058, 0.0192, turns=9.0, width=0.0122, thick=0.0022, oval=0.92), T(0.017, 0, 0) @ R('Z', 90)), "grip_black", sharp=70)
 
 
 @variant("crossbow", 3)
@@ -540,15 +535,11 @@ def grimoire_v3(w):
 
 @variant("lantern", 3)
 def lantern_v3(w):
-    # reliquary lantern: a tall eight-sided gilt lantern with a spired roof and pinnacles, a shard of living flame in place of a candle
+    # reliquary lantern: a tall eight-sided gilt lantern with a spired roof and pinnacles, a suspended flame in place of a candle
     H = np.array((0.104, 0.0, -0.038))
     lantern_yoke(w, "gilt", H, grip_src="grip_red")
     M = T(*H) @ HANG
-    zb = lantern_body(w, "gilt", r=0.050, h=0.178, n=8, roof=1.55, flame=0.0, M=M, wax=None, ring=0.013)
-    cz = zb + 0.178 * 0.52
-    w(gxf(g_gem(0.0200, 0.110, 6, 0.55), M @ T(0, 0, cz)), "flame", sharp=20)
-    w(gxf(g_gem(0.0090, 0.040, 4, 0.5), M @ T(0.020, 0.008, cz + 0.046)), "flame", sharp=20)
-    w(gxf(g_gem(0.0075, 0.032, 4, 0.5), M @ T(-0.018, -0.010, cz - 0.040)), "flame", sharp=20)
+    zb = lantern_body(w, "gilt", r=0.050, h=0.178, n=8, roof=1.55, flame=1.14, M=M, wax=None, ring=0.013)
     zt = zb + 0.178
     pin = [gxf(spike(0.0052, 0.026, 4, z0=0.0), M @ T(0.058 * math.cos(TAU * (i + 0.5) / 8), 0.058 * math.sin(TAU * (i + 0.5) / 8), zt + 0.004)) for i in range(8)]
     w(gjoin(*pin), "gilt", sharp=30)

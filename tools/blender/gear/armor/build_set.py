@@ -197,7 +197,9 @@ def main():
         elif np.abs(co).max() > 2.6 or co[:, 2].min() < -0.2:
             log("WARNING part with far-off vertices:", o.name, np.round(co.min(0), 2), np.round(co.max(0), 2))
     # everything that hangs round the legs gets the same weight field (thighs must not come through, layers keep order)
-    dr = [(o.name, drapefix.fix_part(o, c.ref, roll_fold=K.roll_fold)) for o in mk.PARTS]
+    # Lapped seams already sampled the field on their own side before Solidify.
+    dr = [(o.name, drapefix.fix_part(o, c.ref, roll_fold=K.roll_fold))
+          for o in mk.PARTS if not o.get("robe_slits")]
     dr = ["%s %.2f" % (n, ch) for n, ch in dr if ch > 0]
     if dr:
         log("drapes follow the legs: " + ", ".join(dr))
@@ -237,9 +239,12 @@ def main():
             if nt * (dec or 1.0) > TRI_BUDGET[slot] * 1.12:
                 dec = TRI_BUDGET[slot] / float(nt)
                 log("   %s: %d triangles, budget %d -> decimated to %.0f %%" % (pid, nt, TRI_BUDGET[slot], dec * 100))
+            has_slits = any(o.get("robe_slits") for o in baked)
             J, at, fm = bake_parts(pid, baked, "gear", size_cap=SIZE_CAP[slot], isolate=others, decimate=dec,
                                    fur_budget=2500 if fur else 0)
             J.name = pid
+            if has_slits:
+                J["robe_slits"] = True
             objs.append(J)
         if emis:
             E = emis_parts(pid, emis)

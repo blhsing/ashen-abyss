@@ -247,6 +247,32 @@ sheet("misc_a", "the colour natural to each subject",
       ("stat/xp", "an open old book with a small bright flame of light rising from its pages, no readable letters"),
       ("hud/townportal", "a free-standing ring of ember-orange fire, a doorway of flame with a warm village light inside"))
 
+# Single paintings use independent cache keys so the existing sheets stay intact.
+J.extend([
+    {
+        "id": "soulbinder_command",
+        "grid": 1,
+        "cells": [
+            "skill/sb_golem_cmd"
+        ],
+        "subjects": [
+            "a spectral hand suspending a command sigil over a hulking golem"
+        ],
+        "prompt": "Use case: stylized-concept. A single original Ashen Abyss Soulbinder game icon. Square source painting on perfectly solid pure black RGB 0,0,0 for later extraction. Centered, isolated subject fills 80 percent, generous unbroken black margin all around including the glow. AAA dark gothic fantasy, painterly realistic 3D render, sculptural chiaroscuro, crisp boldly massed shapes readable at 48px. Warm upper-left key, icy blue rim from behind right, near-black shadows, aged ivory bone, pitted dark iron. Saturation reserved for magic. No scene, floor, text, letters, numbers, UI, border, frame, watermark or surrounding circle. Active skill Command Golem. One compact triangular composition. In the upper half a large ghostly skeletal hand in three-quarter view, palm downward, entering diagonally from upper left, wrist dissolves into wisps; fingers curved in an imperious puppeteer gesture. A brilliant pale mint-green downward chevron sigil floats directly below its palm, short soul-light filaments binding a hulking golem below. Lower half a massive hunched brute bust, craggy asymmetric rock and bone shoulders, tiny deep-set glowing green eyes, head bowed beneath the sign. Thin violet shadow wisps at silhouette. The light of the hand rakes across the rock. Clear separation of hand and servant even at thumbnail size."
+    },
+    {
+        "id": "soulbinder_heart",
+        "grid": 1,
+        "cells": [
+            "keypassive/kp_sb_golemheart"
+        ],
+        "subjects": [
+            "a bloodstone golem heart bound in iron and bone, split by green soul-fire"
+        ],
+        "prompt": "Use case: stylized-concept. A single original Ashen Abyss Soulbinder game icon. Square source painting on perfectly solid pure black RGB 0,0,0 for later extraction. Centered, isolated subject fills 80 percent, generous unbroken black margin all around including the glow. AAA dark gothic fantasy, painterly realistic 3D render, sculptural chiaroscuro, crisp boldly massed shapes readable at 48px. Warm upper-left key, icy blue rim from behind right, near-black shadows, aged ivory bone, pitted dark iron. Saturation reserved for magic. No scene, floor, text, letters, numbers, UI, border, frame, watermark or surrounding circle. Keystone passive Golem Heart. One big chunky heart-shaped mineral with two uneven rounded lobes, a cleft at the top and tapered point, forged from dark garnet bloodstone with glowing deep carmine fractures inside. Captive in a partial ribcage of three curving yellowed bone claws, riveted to battered black iron braces with tiny tarnished brass rivets hugging its sides. A single brilliant pale soul-green fissure burns through its center and releases a small curl of green ghost flame from the cleft. Front three-quarter view slightly tilted. Precious and ominous. Emphasize simple iconic heart silhouette, wet translucent fractured ruby planes, porous bone and scratched iron. No anatomical gore, no chains, no wings."
+    }
+])
+
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gen_jobs.json")
 json.dump(J, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("wrote %s: %d sheets, %d cells" % (out, len(J), sum(len(j["cells"]) for j in J)))

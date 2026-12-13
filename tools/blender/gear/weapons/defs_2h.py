@@ -147,34 +147,60 @@ def scythe2(w, v):
 
 
 # =============================================================================================== bow 長弓
-def limb(pts, r0, r1, n=8, width=1.0, thick=0.52, seg=22):
-    """bow limb through (x, z) points in the XZ plane; flat section (wide along Y)"""
-    P = smooth_path([(x, 0.0, z) for x, z in pts], seg)
-    rad = np.linspace(r0, r1, len(P))
-    return tube_w(P, list(rad), n, up=(0, 1, 0), sx=width, sy=thick)
+def bow_layers(w, up, variant, string_z):
+    """Continuous grain, horn and sinew silhouettes with seam bands following the local curve."""
+    from prop_shapes import lamina
+    wood = ("palewood", "wood", "ebony")[variant-1]
+    binding = ("strap", "cord_dark", "gilt")[variant-1]
+    serving = ("cord_dark", "cord_red", "grip_black")[variant-1]
+    for s in (1, -1):
+        path = smooth_path([(x, 0., s*z) for x, z in up], 25)
+        envelope = []
+        for layer, key in enumerate((wood, "horn", "sinew")):
+            v, f, grain = lamina(path, variant, layer)
+            envelope.append(v.reshape(len(path), -1, 3))
+            mesh = geo(v, f)
+            mesh["luv"] = grain
+            w(mesh, key, sharp=48, recalc=False)
+        # Conform the collars to the actual outer envelope, including the crooked v1 stave.
+        for i in (2, 17, 23):
+            rim = np.vstack([a[i] for a in envelope])
+            x, _, z = path[i]
+            dx = (path[i+1, 0] - path[i-1, 0]) / (path[i+1, 2] - path[i-1, 2])
+            rx, ry = np.max(np.abs(np.asarray(rim)-path[i]), axis=0)[:2]
+            h = (.014 if i == 2 else .009)
+            cuff = g_lathe([(1., -h), (1.12, -h*.78), (1.08, h*.68), (1.02, h)], n=12)
+            cv = cuff["v"]
+            cv[:, 0] = cv[:, 0]*rx*1.15 + dx*cv[:, 2]
+            cv[:, 1] *= ry*1.11
+            w(cuff, binding, T(x, 0, z), sharp=48)
+        # Nock shoulders with a dark waist at the string seat.
+        nx = -.146
+        socket = g_lathe([(.012, -.016), (.0165, -.009), (.0135, -.004),
+                          (.0135, .004), (.0165, .009), (.011, .017)], n=10, sy=1.12)
+        w(socket, "horn", T(nx, 0, s*string_z), sharp=45)
+        w(torus(.014, .0028, 12, 5, sy=1.1), serving, T(nx, 0, s*string_z), sharp=72)
+        w(cyl(.0044, -.020, .020, 8), serving, T(-.160, 0, s*(string_z-.019)), sharp=55)
+    w(tube([(-.160, 0, -string_z), (-.160, 0, string_z)], .00295, n=7),
+      ("rope", "rope", "teal")[variant-1], sharp=80)
+    w(g_lathe([(.003, -.053), (.0047, -.049), (.0047, .049), (.003, .053)], n=8),
+      serving, T(-.160, 0, 0), sharp=65)
+    w(rings((-.042, .042), .005, h=.006, n=8), binding, T(-.160, 0, 0), sharp=50)
 
 
 @base("bow", info=dict(mount="hand_l", grip="both", hands=2, grip2=(-0.160, 0.0, 0.0)), texel=0.0011)
 def bow(w, v):
     if v == 2:
         # hunter's recurve: laminated limbs with horn nocks, sinew bindings, leather-wrapped riser with an arrow shelf, waxed string
-        up = [(0.012, 0.062), (0.008, 0.190), (-0.022, 0.370), (-0.078, 0.555), (-0.136, 0.690), (-0.165, 0.748), (-0.158, 0.790)]
+        up = [(0.012, 0.062), (0.008, 0.190), (-0.022, 0.370), (-0.078, 0.555), (-0.136, 0.690), (-0.146, 0.748), (-0.141, 0.790)]
+        bow_layers(w, up, v, .752)
         for s in (1, -1):
-            pts = [(x, s * z) for x, z in up]
-            w(limb(pts, 0.0230, 0.0125), "palewood", sharp=60)
-            w(gxf(g_tooth(0.048, 0.0100, 0.014, 6), T(pts[-1][0] + 0.001, 0, pts[-1][1] - s * 0.004) @ (R('Y', 0) if s > 0 else R('X', 180))),
-              "horn", sharp=50)
-            for k, (zz, rr) in enumerate(((0.095, 0.0236), (0.300, 0.0206), (0.640, 0.0150))):
-                xx = float(np.interp(zz, [p[1] for p in up], [p[0] for p in up]))
-                w(gxf(g_lathe([(rr, -0.012), (rr * 1.10, 0.0), (rr, 0.012)], n=10, sy=0.56), T(xx, 0, s * zz) @ R('Y', -8 * s * k) @ R('Z', 90)),
-                  "cord_dark", sharp=60)
+            w(g_tooth(.048, .010, .014, 6), "horn",
+              T(up[-1][0]+.001, 0, s*.786) @ R('X', 0 if s > 0 else 180), sharp=50)
         w(tube_w([(0.012, 0, -0.070), (0.016, 0, -0.030), (0.016, 0, 0.030), (0.012, 0, 0.070)], [0.0185, 0.0200, 0.0200, 0.0185], 10,
                  up=(0, 1, 0), sx=0.92, sy=0.86), "palewood", sharp=60)
-        w(gxf(grip_wrap(-0.058, 0.058, 0.0192, turns=9.0, width=0.0068, thick=0.0022, oval=0.92), T(0.015, 0, 0) @ R('Z', 90)), "grip", sharp=70)
+        w(gxf(grip_wrap(-0.058, 0.058, 0.0192, turns=9.0, width=0.0122, thick=0.0022, oval=0.92), T(0.015, 0, 0) @ R('Z', 90)), "grip", sharp=70)
         w(g_box(0.014, 0.012, 0.010, (0.024, 0.0, 0.064)), "horn", bevel=0.002, sharp=40)
-        t0, t1 = (up[-2][0] + 0.004, 0.0, up[-2][1] + 0.016), (up[-2][0] + 0.004, 0.0, -up[-2][1] - 0.016)
-        w(tube([t1, (t1[0], 0, -0.03), (t0[0], 0, 0.03), t0], 0.0021, n=5), "cord_dark", sharp=80)
-        w(tube([(t0[0], 0, -0.035), (t0[0], 0, 0.035)], 0.0030, n=6), "cord_red", sharp=80)
 
 
 # =============================================================================================== crossbow 弩

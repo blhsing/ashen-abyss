@@ -5,6 +5,7 @@ import iconlib as I
 from iconlib import R
 from registry import icon
 import props_items as PI
+from props_gems import jewel
 from props_armor import sm, seam, hot, dark5, iron2, pose, void, EMBER
 
 AMULET_POSE = (0, -9, 15)
@@ -67,7 +68,7 @@ def amulet_2():
 @icon("amulet_3")
 def amulet_3():
     """刻紋護符: a gold disc engraved with the rayed wheel of the dead Sun-Forge, a small blue stone at its hub"""
-    gd = I.gold(); st = I.gem((0.10, 0.32, 1.0), 1.75, glow=0.55)
+    gd = I.gold(); st = jewel((.055,.24,1.),1.77,.02,.018,.075)
     P = loop_pts(0.060, 0.094)
     parts = I.chain(P + [P[0]], 0.0105, 0.0023, gd)
     Rd = 0.0345
@@ -90,7 +91,7 @@ def amulet_3():
 @icon("amulet_4")
 def amulet_4():
     """燼晶墜飾: a gold claw gripping a long ember crystal"""
-    gd = I.gold(); st = I.gem((1.0, 0.20, 0.025), 1.8, glow=1.0)
+    gd = I.gold(); st = jewel((1.,.15,.012),1.78,.018,.021,.126)
     P = loop_pts(0.060, 0.092)
     parts = I.chain(P + [P[0]], 0.0105, 0.0023, gd)
     cry = I.crystal(0.0172, 0.078, 6, 0.44, st, "crystal", jitter=0.12, seed=4, base_tip=0.16)
@@ -158,6 +159,8 @@ def ring_1():
     """銅戒: a plain, wide, hammered copper band"""
     cu = I.copper()
     parts = [wide_band(cu, 0.0105, 0.0040, 0.0021, 0.0007)]
+    for z in (-.00335,.00335):
+        parts.append(I.place(I.torus(.01196,.00036,cu,"rolled edge",72,8),(0,0,z)))
     pose(parts, (-68, 6, 18))
     return dict(fill=0.72, samples=56)
 
@@ -205,7 +208,7 @@ def ring_3():
 @icon("ring_5")
 def ring_5():
     """灰冠王印戒: heavy black-iron signet; the bezel is a little tarnished crown standing round a flat ember seal"""
-    ir = I.ashplate(); gd = I.gold(); emb = hot(3.4, 560.0, 0.34, 1.9)
+    ir = I.ashplate(); gd = I.gold(); emb = hot(1.5, 560.0, .34, .85, col=(1,.15,.015))
     parts = [PI.band(ir, 0.0105, 0.0024)]
     for s in (-1, 1):
         for (x, y, r) in ((0.0036, -0.0112, 0.0030), (0.0062, -0.0094, 0.0026)):

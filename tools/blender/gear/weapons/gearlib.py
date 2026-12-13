@@ -110,7 +110,7 @@ def reg(cls, key):
 
 
 def gadd(owner, g, src, name=None, sharp=40, bevel=0.0, bevel_seg=1, subsurf=0, solidify=0.0, solid_offset=1.0,
-         recalc=True, smooth=True, weld=0.0, hem=None, heat=None):
+         recalc=True, smooth=True, weld=0.0, hem=None, heat=None, layer=None, layer_uv=None):
     """Create a part of variant `owner` from generator output g (weapon-local space). src = palette key.
     sharp = shading split angle; hem = the angle above which an edge counts as a 'sharp edge' for the materials' hem
     effects (honed cutting edges, rolled rims, stitches); default = sharp. Blades use hem=60: bevel shoulders stay
@@ -137,6 +137,13 @@ def gadd(owner, g, src, name=None, sharp=40, bevel=0.0, bevel_seg=1, subsurf=0, 
     obj = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(obj)
     obj["cls"] = MATCLS[src]
+    if layer:
+        obj["layer"] = layer
+    if layer_uv is not None:
+        uv = me.uv_layers.new(name="UVMap")
+        indices = np.empty(len(me.loops), dtype=np.int32)
+        me.loops.foreach_get("vertex_index", indices)
+        uv.data.foreach_set("uv", np.asarray(layer_uv, dtype=np.float32)[indices].ravel())
     obj["src"] = src
     obj["owner"] = owner
     obj["sharp"] = float(sharp)
@@ -242,11 +249,14 @@ def _emis_uv(o, key):
         w, v = np.linalg.eigh(np.cov((p - cen).T))
         t = (p - cen) @ v[:, -1]
         ext = t.max() - t.min()
-        if ext < 0.05:
+        if ext < 0.05 and o.get('layer') != 'mantle':
             continue
         tn = np.abs(t - (t.max() + t.min()) / 2) / (ext / 2)
         heat[idx] = 0.88 - 0.62 * tn ** 1.6
     heat = np.clip(heat + 0.06 * np.sin(co[:, 0] * 173.0 + co[:, 1] * 131.0 + co[:, 2] * 211.0), 0.04, 0.96)
+    if o.get("layer") == "mantle":
+        # Cool amber edges and a deeper orange crown, including the short v1 flame.
+        heat = .02 + .46 * heat
     if "heat" in o.keys():
         heat[:] = float(o["heat"])
     vi = np.empty(len(me.loops), dtype=np.int32)
@@ -272,6 +282,34 @@ def _plain_material(name, color=(0.5, 0.5, 0.5), rough=0.6, metal=0.0, emis=None
         bs.inputs['Emission Strength'].default_value = strength
     m.use_backface_culling = True
     return m
+
+
+def _preview_alpha(mat, value):
+    bs = next(n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    bs.inputs['Alpha'].default_value = value
+    if hasattr(mat, 'surface_render_method'):
+        mat.surface_render_method = 'BLENDED'
+    elif hasattr(mat, 'blend_method'):
+        mat.blend_method = 'BLEND'
+
+
+def _write_rgba(name, pixels):
+    """Small straight-alpha PNG, bypassing color management and the RGB-only atlas writer."""
+    import zlib
+    h, w = pixels.shape[:2]
+
+    def chunk(tag, payload):
+        return struct.pack('>I', len(payload)) + tag + payload + struct.pack('>I', zlib.crc32(tag+payload))
+
+    path = os.path.join(GEAR_OUT, name)
+    rows = b''.join(b'\x00'+row.tobytes() for row in pixels)
+    with open(path, 'wb') as f:
+        f.write(b'\x89PNG\r\n\x1a\n')
+        f.write(chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)))
+        f.write(chunk(b'IDAT', zlib.compress(rows)))
+        f.write(chunk(b'IEND', b''))
+    write_import(path, 'c')
+    log("lantern RGBA: %s" % path)
 
 
 def _split_by_own(J, n_own):
@@ -360,7 +398,10 @@ def patch_glb(path, mat_tex, extras):
             m["emissiveFactor"] = [1.0, 1.0, 1.0]
             m.setdefault("extensions", {})["KHR_materials_emissive_strength"] = {"emissiveStrength": float(t.get("strength", 1.0))}
             used_ext.add("KHR_materials_emissive_strength")
-        m["doubleSided"] = False
+        m["doubleSided"] = t.get("two_sided", False)
+        if "alpha" in t:
+            m["alphaMode"] = "BLEND"
+            pbr.setdefault("baseColorFactor", [1., 1., 1., 1.])[3] = t["alpha"]
     if images:
         js["samplers"] = [{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497}]
         js["images"] = [{"uri": u} for u in images]
@@ -444,7 +485,8 @@ def finish(base, builders, prefix="wpn", texel=0.0011, cap=1024, min_size=256, k
     for o in PARTS:
         _prep(o)
         fin._set_int_attr(o, "own", vidx[o["owner"]])
-    baked = [o for o in PARTS if o["cls"] != "emis"]
+    glass = [o for o in PARTS if o.get("layer") == "glass"]
+    baked = [o for o in PARTS if o["cls"] != "emis" and o.get("layer") != "glass"]
     emis = [o for o in PARTS if o["cls"] == "emis"]
     tex_base = tex_name or "%s_%s" % (prefix, base)
     paths = {k: os.path.join(GEAR_OUT, "%s_%s.jpg" % (tex_base, s)) for k, s in (('color', 'c'), ('normal', 'n'), ('orm', 'orm'))}
@@ -493,24 +535,51 @@ def finish(base, builders, prefix="wpn", texel=0.0011, cap=1024, min_size=256, k
     split = _split_by_own(J, len(builders))
     mat_tex = {tex_base: dict(c=os.path.basename(paths['color']), n=os.path.basename(paths['normal']),
                               orm=os.path.basename(paths['orm']))}
+    if glass:
+        soot = tex_base + "_soot.png"
+        from prop_shapes import soot_rgba
+        _write_rgba(soot, soot_rgba())
+        gm = _plain_material(tex_base + "_glass", color=(1., 1., 1.), rough=.21)
+        mat_tex[gm.name] = dict(c=soot, alpha=1., two_sided=True)
+        for o in glass:
+            fin._triangulate(o)
+            o.data.materials.clear()
+            o.data.materials.append(gm)
+    if any(o.get("layer") == "mantle" for o in emis):
+        # Sample opacity on the same U as gear_emis. Let the cooler ends dissolve.
+        veil = tex_base + "_veil.png"
+        rgba = np.empty((4, 64, 4), dtype=np.uint8)
+        rgba[..., :3] = (102, 47, 14)
+        t = np.clip((np.linspace(0., 1., 64)-.09)/.35, 0, 1)
+        rgba[..., 3] = np.rint(255*t*t*(3-2*t))
+        _write_rgba(veil, rgba)
     for o in emis:
         key = o["src"]
         fin._triangulate(o)
         _emis_uv(o, key)
         col, strength = next((c, s) for k, c, s in EMIS if k == key)
         nm = "emis_%s_%s" % (base, key)
+        mantle = o.get("layer") == "mantle"
+        if mantle:
+            nm += "_mantle"
+            strength = 2.15
         em = _plain_material(nm, color=tuple(v * 0.25 for v in col), rough=0.4, emis=col, strength=strength)
         o.data.materials.clear()
         o.data.materials.append(em)
-        mat_tex[nm] = dict(e=EMIS_FILE, strength=strength)
+        mat_tex[em.name] = dict(e=EMIS_FILE, strength=strength)
+        if mantle:
+            mat_tex[em.name].update(c=veil, alpha=.47)
     entries = []
     emis_of = {}                       # owner -> its emissive objects (looked up before any join removes objects)
     for o in emis:
         emis_of.setdefault(o["owner"], []).append(o)
+    glass_of = {}
+    for o in glass:
+        glass_of.setdefault(o["owner"], []).append(o)
     for b in builders:
         k = vidx[b.owner]
         mid = (ids or {}).get(b.v, "%s_%s_v%d" % (prefix, base, b.v))
-        objs = ([split[k]] if k in split else []) + emis_of.get(b.owner, [])
+        objs = ([split[k]] if k in split else []) + emis_of.get(b.owner, []) + glass_of.get(b.owner, [])
         has_emis = bool(emis_of.get(b.owner))
         obj = fin.join(objs, mid)
         obj.name = "model"          # Godot names the scene root after the file; a child of the same name would get a suffix
@@ -555,7 +624,13 @@ def fast_materials():
         _prep(o)
         k = o["src"]
         info = mats.SRCINFO.get(k, dict(color=(0.5, 0.5, 0.5), rough=0.6, metal=0.0))
-        if o["cls"] == "emis":
+        if o.get("layer") == "glass":
+            fm = _plain_material("fast_glass", color=(.19, .11, .06), rough=.21)
+            _preview_alpha(fm, .25)
+        elif o.get("layer") == "mantle":
+            fm = _plain_material("fast_mantle", color=(.16, .052, .01), emis=(1., .30, .04), strength=1.9)
+            _preview_alpha(fm, .41)
+        elif o["cls"] == "emis":
             col, strength = next((c, s) for kk, c, s in EMIS if kk == k)
             fm = _plain_material("fast_" + k, color=tuple(v * 0.25 for v in col), rough=0.4, emis=col, strength=strength)
         else:

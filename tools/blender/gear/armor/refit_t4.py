@@ -23,6 +23,7 @@ from t4map import T4OPT
 import sexlib
 import bodyfit
 import drapefix
+import robeslit
 import binder
 
 KEEP = os.path.join(WORK, "t4_authoring")
@@ -50,7 +51,7 @@ def rotate_like(v, a, b):
     return np.where(s > 1e-9, out, v)
 
 
-def refit_object(o, field, refA, refB, label=""):
+def refit_object(o, field, refA, refB, label="", slit_robe=False):
     """carry one imported t4 mesh over to body B, in place. Returns a stats dict."""
     me = o.data
     co = get_co(o).astype(np.float64)
@@ -133,6 +134,16 @@ def refit_object(o, field, refA, refB, label=""):
         p.use_smooth = True
     me.normals_split_custom_set([tuple(map(float, v)) for v in cn])
     me.update()
+    # Use welded islands only for classification. Cut the ORIGINAL loops
+    # after fitting, so UV splits, material assignments and trim survive.
+    if slit_robe:
+        selected = np.zeros(nu, dtype=bool)
+        for idx in np.split(order, bounds):
+            if not shell_v[idx[0]] and robeslit.robe_island(new[idx]):
+                selected[idx] = True
+        if selected.any():
+            lips = robeslit.cut_robe(o, refB, selected[wm[fv]].all(axis=1))
+            st["slit_lips"] = sum(lips)
     return st
 
 
@@ -158,8 +169,12 @@ def main():
     bpath = sexlib.base_path(cls, sex)
     assert os.path.isfile(bpath), "no body " + bpath
     if cur and os.path.basename(bpath) == "hero_%s_base.glb" % cls:
-        log("refit_t4 %s %s: the original sex still has the body the pieces were made on: nothing to do" % (cls, sex))
-        return
+        # Even an unchanged authoring body needs the new robe topology.
+        robe_slots = ("chest", "pants") if cls == "astromancer" else ()
+        only = [s for s in robe_slots if only is None or s in only]
+        if not only:
+            log("refit_t4 %s %s: the original sex still has the body the pieces were made on: nothing to do" % (cls, sex))
+            return
     t0 = time.time()
     cap = capture_hero(cls)
     c = cap["c"]
@@ -195,10 +210,13 @@ def main():
             gear.append(o)
         bpy.data.objects.remove(arm_p, do_unlink=True)
         tot = {}
+        slit_robe = cls == "astromancer" and slot in ("chest", "pants")
         for o in gear:
-            st = refit_object(o, field, c.ref, refB)
+            st = refit_object(o, field, c.ref, refB, slit_robe=slit_robe)
             for k, v in st.items():
                 tot[k] = max(tot.get(k, v), v) if k in ("eased", "moved_mm") else (min(tot.get(k, v), v) if k.startswith("clear") else tot.get(k, 0) + v)
+        if slit_robe and not tot.get("slit_lips"):
+            log("WARNING %s: no closed ankle robe crossing the centre, inspect the source islands" % legacy)
         opt = dict(T4OPT.get((cls, slot), {}))
         opt.pop("cinch", None)
         for i, o in enumerate(gear):

@@ -19,9 +19,9 @@ SPECS = {
         notes="Wick-cutter: small quick raider in a short patched leather coat, face smeared white with ash, leather skullcap, a string "
               "of thumb-sized dead lanterns across the chest, one long shear blade in each hand (wpn_shear_r, wpn_shear_l)."),
     'mon_effigy_knight': dict(
-        family='effigy', scale=1.1, poses='heavy', emis=(0.45, 1.0, 0.5),
+        family='effigy', scale=1.1, poses='heavy', emis=(1.0, 0.66, 0.22),
         body=dict(type='flesh', decimate=0.45, look='limestone', eyes=None),
-        looks={'glow': {'strength': 1.3, 'mottle': 0.5}},
+        looks={'glow': {'strength': 2.4}},
         parts=[dict(p='stone_armour'), dict(p='tomb_slab')],
         weapons=[dict(w='sword', length=1.0, width=1.35, notched=False, look='limestone', hilt='limestone', grip='limestone')],
         notes="Tomb-knight: a carved limestone knight (great helm, harness) who stood up with half his tomb lid still fused to his back "

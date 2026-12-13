@@ -409,7 +409,8 @@ public sealed partial class TestSuite
         p.Teleport(arena);
         p.FaceDir(Vector2.Down);
         yield return 0.7f;
-        string idle = HeroIdle(cls);
+        // the idle follows what the hero holds (the stance), as in play; the class's own idle only without gear
+        string idle = p.Model?.Gear != null ? p.Model.StanceIdle : HeroIdle(cls);
         var m = p.ActiveModel;
         Check(m.Current == idle && m.Playing && m.PoseOffRest() > 0.02f, $"anim {tag}: standing plays '{idle}'", $"clip={m.Current} playing={m.Playing} offRest={m.PoseOffRest():0.00}{(m.IsStandIn ? " (stand-in model)" : "")}");
 
@@ -469,6 +470,8 @@ public sealed partial class TestSuite
             var target = World.Nearest(Faction.Player, p.Pos2, 30f);
             var expected = new HashSet<string> { d.Anim };
             if (d.AnimAlt != null) foreach (var a in d.AnimAlt) expected.Add(a);
+            // the clip the weapon in hand turns each one into (a two-handed swing, a staff cast, a fist instead of a cut)
+            if (p.Model?.Gear != null) foreach (var a in expected.ToList()) expected.Add(Stances.Remap(p.Model.Stance, a, p.Model.Gear));
             if (cls == ClassId.Wildsoul) { expected.Add("Melee_Hook"); expected.Add("Zombie_Scratch"); }
             var seen = new HashSet<string>();
             if (d.Kind == SkillKind.Channel) p.ForceHold = 2;
@@ -513,7 +516,7 @@ public sealed partial class TestSuite
         bool stays = p.ActiveModel.Current == "Death01";
         G.Respawn();
         yield return 0.6f;
-        Check(p.Dead == false && dead == "Death01" && stays && p.ActiveModel.Current is "Idle_Loop" or "Sword_Idle" or "Idle_Shield_Loop" or "Pistol_Idle_Loop",
+        Check(p.Dead == false && dead == "Death01" && stays && (p.ActiveModel.Current == p.Model?.StanceIdle || p.ActiveModel.Current is "Idle_Loop" or "Sword_Idle" or "Idle_Shield_Loop" or "Pistol_Idle_Loop"),
             $"anim {tag}: death plays 'Death01' and stays down; respawning stands up again", $"at death={dead} stays={stays} offRest={lying:0.0} after respawn={p.ActiveModel.Current}");
         Log.Guard("ui", () => G.Ui?.CloseAll());
     }

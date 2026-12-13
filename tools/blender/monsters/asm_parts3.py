@@ -133,7 +133,8 @@ def quilt_arm(A, side='l', look='patch', r=1.22):
 def tomb_slab(A, look='limestone', w=0.74, h=2.06, th=0.085, y=0.215, z0=0.03, bone='spine_02', glow='glow', pillow=True, seed=3):
     """half a tomb lid still fused to the back from the heels to above the head, a carved pillow behind the helm and a
     glowing inscription along its edges"""
-    s = box(w, th, h, bevel=0.012)
+    border = min(.124, w * .21) if glow else 0.
+    s = box(w - 2 * border, th, h, bevel=0.012)
     s.rough(0.004, 9.0, seed=float(seed))
     c = V(0, y + th / 2, z0 + h / 2)
     A.add(s.move(c), bone=bone, look=look, smooth=30)
@@ -146,10 +147,17 @@ def tomb_slab(A, look='limestone', w=0.74, h=2.06, th=0.085, y=0.215, z0=0.03, b
         for sx in (-1, 1):
             A.add(ellipsoid(0.028, 0.028, 0.028, n=7, m=5).move(sx * 0.17, y - 0.035, 1.60), bone=bone, look=look)
     if glow:
-        for sx in (-1, 1):
-            for k in range(7):
-                zz = z0 + 0.14 + k * (h - 0.3) / 7
-                A.add(box(0.006, 0.05, (h - 0.3) / 7 * 0.72).move(sx * (w / 2 + 0.001), y + th / 2, zz + 0.08), bone=bone, look=glow)
+        from effigy_script import wing
+        rock = A.C.looks[look]['params']
+        fire = A.C.looks[A.lk(glow)]['params']
+        for side in (0, 1):
+            panel = M.Part(*wing(border, th, h, side))
+            panel.move((2 * side - 1) * (w / 2 - border), y, z0)
+            params = dict(rock, panel=panel, side=side, seed=seed,
+                          emit=fire.get('emit', A.emit), strength=fire.get('strength', 2.4))
+            key = A.C.look('tomb_verse_%d' % side, 'rock', asm.SLOT['emis'], **params)
+            A.add(panel, bone=bone, look=key, smooth=22)
+        M.log('tomb_slab: recessed verses, seed', seed, 'strength', params['strength'])
 
 
 @part

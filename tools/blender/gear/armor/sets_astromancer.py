@@ -16,6 +16,7 @@ belt, tome, star.
       bracelets with a rune and a silver finger-loop chain (hands bare).
 """
 from gearkit import *
+import robeslit
 
 SILV = (0.27, 0.28, 0.31)       # old silver thread (brocade bands)
 PLUM = (0.085, 0.030, 0.065)
@@ -152,9 +153,9 @@ def _edge_trim(K, name, o, src, r=0.005, pick=None, lift=0.004, cls="metal", n=5
     return out
 
 
-def _hang_on(name, host, src, x0, x1, z_top, z_bot, lift=0.008, thick=0.004, nu=6, nv=12, point=0.0, taper=0.0, front=True, cls="cloth"):
-    """cloth strip lying on a lofted garment (skirt): its surface is found with rays, its weights are the host's, so
-    it follows every fold and moves exactly like the garment"""
+def _hang_on(K, name, host, src, x0, x1, z_top, z_bot, lift=0.008, thick=0.004, nu=6, nv=12, point=0.0, taper=0.0, front=True, cls="cloth"):
+    """cloth strip lying on a lofted garment (skirt): its surface is found with rays, it samples the host's
+    drape field without smoothing the weight transition across the centre"""
     if any(m.type != 'ARMATURE' for m in host.modifiers):
         apply_mods(host)
     bpy.context.view_layer.update()
@@ -175,7 +176,10 @@ def _hang_on(name, host, src, x0, x1, z_top, z_bot, lift=0.008, thick=0.004, nu=
                 y[idx] = last.get(idx[1], s * 0.2)
         return np.stack([x, y, z], axis=-1)
     o = add(name, g_grid(fn, nu, nv, close_u=False), cls, src, sharp=180)
-    w_transfer(o, host, smooth=1)
+    if K.roll_fold > 0:
+        drapefix.drape_follow(o, K.c.ref, roll_fold=K.roll_fold)
+    else:
+        w_transfer(o, host, smooth=1)
     return solid(o, thick)
 
 
@@ -199,7 +203,7 @@ def _sring(K, z, gap, a, p=2.2):
 
 
 def _skirt(K, name, src, zs, gaps, cls="cloth", nu=30, nv=10, thick=0.005, folds=((7, 0.028, 0.15), (13, 0.010, 0.6)), tails=0, tail_depth=0.16,
-           ragged=0.0, u0=0.0, u1=1.0, close=True, calf=0.5, **kw):
+           ragged=0.0, u0=0.0, u1=1.0, close=True, calf=0.5, slits=False, **kw):
     """K.skirt with its stations and gaps given one by one: the linear gap of K.skirt is too tight round the hips of
     this body (the fronts of the thighs and the seat come through at z 0.85-0.95 as soon as pants are worn)"""
     st = K.stations(zs, gaps, plumb=True)
@@ -210,6 +214,11 @@ def _skirt(K, name, src, zs, gaps, cls="cloth", nu=30, nv=10, thick=0.005, folds
         mod = fold_mod(list(folds), cy=cy) if folds else None
     o = robe(K.c, src, st, nu=nu, nv=nv, name=name, cls=cls, thick=0.0, ragged=ragged, u0=u0, u1=u1, close=close, calf_to_thigh=calf, mod=mod,
              seed=K.rs(), **kw)
+    if slits:
+        # Keep the sides intact. Each front half runs around its own leg
+        # into a separate trailing tail. Solidify turns both new edges.
+        robeslit.cut_robe(o, K.c.ref, strength=K.roll_fold)
+        return solid(o, thick)
     return K.finish_skirt(o, thick)
 
 
@@ -290,7 +299,7 @@ def t1(K):
                 chew=1, chew_p=0.25)
         sk = _skirt(K, "dress_skirt", "as_dress1s", (1.045, 1.0, 0.95, 0.88, 0.78, 0.62, 0.43), (0.020, 0.030, 0.040, 0.044, 0.048, 0.052, 0.054),
                     nu=30, nv=10, tails=7, tail_depth=0.13, ragged=0.03, folds=((6, 0.032, 0.1), (11, 0.012, 0.5)), calf=0.3)
-        _hang_on("apron", sk, "as_sack", -0.128, 0.030, 1.038, 0.615, lift=0.008, thick=0.004, nu=7, nv=10, point=0.035, taper=0.10)
+        _hang_on(K, "apron", sk, "as_sack", -0.128, 0.030, 1.038, 0.615, lift=0.008, thick=0.004, nu=7, nv=10, point=0.035, taper=0.10)
         K.rope("rope_belt", "as_rope", z=1.058, gap=0.027, r=0.008, cls="cloth", turns=2)
         # a rolled star chart tied to the rope (the one thing she kept)
         ca = TAU * 0.565
@@ -337,7 +346,7 @@ def t2(K):
         top = K.shell("robe_top", K.torso_mask(0.995, 1.505, 0.715), "as_robe2_top", "cloth", _var_off(1.0, 0.012, 0.0062), smooth=3)
         _wrinkle2(K, top)
         sk = _skirt(K, "robe_skirt", "as_robe2", (1.066, 1.01, 0.95, 0.88, 0.78, 0.62, 0.45, 0.29, 0.135),
-                    (0.020, 0.030, 0.040, 0.042, 0.044, 0.050, 0.056, 0.062, 0.066), nu=30, nv=12, folds=((7, 0.030, 0.15), (13, 0.011, 0.6)), calf=0.5)
+                    (0.020, 0.030, 0.040, 0.042, 0.044, 0.050, 0.056, 0.062, 0.066), nu=30, nv=12, folds=((7, 0.030, 0.15), (13, 0.011, 0.6)), calf=0.5, slits=True)
         _band(K, "belt", "belt", 1.072, 0.042, 0.027, buckle="iron")
         # a small book hanging from the belt on the left hip, a satchel on the right
         ba = -0.10
@@ -396,13 +405,13 @@ def t3(K):
                                        (0.50, 0.016, 0.0, 0.080, 0.068, 0.068), (0.648, 0.044, 0.0, 0.120, 0.092, 0.092)],
                n=12, nv=8, name="sleeve_l", cls="cloth", thick=0.006)
         sk = _skirt(K, "robe_skirt", "as_velvet", (1.066, 1.01, 0.95, 0.88, 0.78, 0.62, 0.45, 0.29, 0.125),
-                    (0.019, 0.031, 0.045, 0.053, 0.061, 0.073, 0.085, 0.094, 0.100), nu=28, nv=11, folds=((8, 0.036, 0.1), (15, 0.012, 0.5)), calf=0.5)
+                    (0.019, 0.031, 0.045, 0.053, 0.061, 0.073, 0.085, 0.094, 0.100), nu=28, nv=11, folds=((8, 0.036, 0.1), (15, 0.012, 0.5)), calf=0.5, slits=True)
         # plum stole: round the neck, down both sides of the front, the ends lie on the skirt
         half = [(0.088, -0.13, 1.078), (0.090, -0.15, 1.20), (0.092, -0.16, 1.31), (0.096, -0.12, 1.42), (0.100, -0.02, 1.52), (0.070, 0.09, 1.50)]
         guide = half + [(0.0, 0.12, 1.485)] + [(-x, y, z) for (x, y, z) in half[::-1]]
         K.strap("stole_top", "as_stole3", guide, width=0.060, thick=0.005, off=0.0195, cls="cloth", closed=False, only=BODY_BONES)
         for s in (1, -1):
-            tl = _hang_on("stole_%s" % ("l" if s > 0 else "r"), sk, "as_stole3_tail", s * 0.058, s * 0.118, 1.060, 0.615, lift=0.008, thick=0.005,
+            tl = _hang_on(K, "stole_%s" % ("l" if s > 0 else "r"), sk, "as_stole3_tail", s * 0.058, s * 0.118, 1.060, 0.615, lift=0.008, thick=0.005,
                           nu=5, nv=11, point=0.045)
             for i, (zz, shp) in enumerate(((0.93, star4(0.015)), (0.80, rhomb(0.007, 0.014)))):
                 decal("stole_star_%d_%d" % (s, i), shp, tl, (s * 0.088, -0.6, zz), "emis", "star", depth=0.003, lift=0.0025, ray=(0, 1, 0))

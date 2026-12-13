@@ -111,3 +111,6 @@ tools/chargen/*.log
 tools/chargen/*.txt
 tools/chargen/*.tmp
 tools/chargen/*.sh
+tools/uiart/_work/
+tools/icons/_work/
+tools/art_*.txt

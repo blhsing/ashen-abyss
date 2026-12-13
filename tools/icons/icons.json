@@ -1990,9 +1990,29 @@
   "done": true
  },
  {
+  "id": "sb_golem_cmd",
+  "category": "skill",
+  "depicts": "a spectral hand suspending a command sigil over a hulking golem",
+  "size": 256,
+  "method": "imagegen",
+  "sheet": "soulbinder_command",
+  "used": "action bar, skill tree, buff row, class screen (Icons.ForSkill)",
+  "done": true
+ },
+ {
+  "id": "kp_sb_golemheart",
+  "category": "keypassive",
+  "depicts": "a bloodstone golem heart bound in iron and bone, split by green soul-fire",
+  "size": 256,
+  "method": "imagegen",
+  "sheet": "soulbinder_heart",
+  "used": "skill tree key passives (Icons.ForPassive)",
+  "done": true
+ },
+ {
   "id": "wpn_greatsword_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2001,7 +2021,7 @@
  {
   "id": "wpn_greatsword_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2010,7 +2030,7 @@
  {
   "id": "wpn_greatsword_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2019,7 +2039,7 @@
  {
   "id": "wpn_greatsword_4",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2028,7 +2048,7 @@
  {
   "id": "wpn_greatsword_5",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2037,7 +2057,7 @@
  {
   "id": "wpn_staff_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2046,7 +2066,7 @@
  {
   "id": "wpn_staff_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2055,7 +2075,7 @@
  {
   "id": "wpn_staff_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2064,7 +2084,7 @@
  {
   "id": "wpn_staff_4",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2073,7 +2093,7 @@
  {
   "id": "wpn_staff_5",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2082,7 +2102,7 @@
  {
   "id": "wpn_crossbow_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2091,7 +2111,7 @@
  {
   "id": "wpn_crossbow_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2100,7 +2120,7 @@
  {
   "id": "wpn_crossbow_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2109,7 +2129,7 @@
  {
   "id": "wpn_crossbow_4",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2118,7 +2138,7 @@
  {
   "id": "wpn_crossbow_5",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2127,7 +2147,7 @@
  {
   "id": "wpn_scythe_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2136,7 +2156,7 @@
  {
   "id": "wpn_scythe_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2145,7 +2165,7 @@
  {
   "id": "wpn_scythe_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2154,7 +2174,7 @@
  {
   "id": "wpn_scythe_4",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2163,7 +2183,7 @@
  {
   "id": "wpn_scythe_5",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2172,7 +2192,7 @@
  {
   "id": "wpn_club_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2181,7 +2201,7 @@
  {
   "id": "wpn_club_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2190,7 +2210,7 @@
  {
   "id": "wpn_club_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2199,7 +2219,7 @@
  {
   "id": "wpn_club_4",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2208,7 +2228,7 @@
  {
   "id": "wpn_club_5",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2217,7 +2237,7 @@
  {
   "id": "wpn_gauntlet_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2226,7 +2246,7 @@
  {
   "id": "wpn_gauntlet_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2235,7 +2255,7 @@
  {
   "id": "wpn_gauntlet_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2244,7 +2264,7 @@
  {
   "id": "wpn_gauntlet_4",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2253,7 +2273,7 @@
  {
   "id": "wpn_gauntlet_5",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2262,7 +2282,7 @@
  {
   "id": "wpn_swordshield_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2271,7 +2291,7 @@
  {
   "id": "wpn_swordshield_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2280,7 +2300,7 @@
  {
   "id": "wpn_swordshield_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2289,7 +2309,7 @@
  {
   "id": "wpn_swordshield_4",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2298,7 +2318,7 @@
  {
   "id": "wpn_swordshield_5",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2307,7 +2327,7 @@
  {
   "id": "wpn_grimoire_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2316,7 +2336,7 @@
  {
   "id": "wpn_grimoire_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2325,7 +2345,7 @@
  {
   "id": "wpn_grimoire_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2334,7 +2354,7 @@
  {
   "id": "wpn_grimoire_4",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2343,7 +2363,7 @@
  {
   "id": "wpn_grimoire_5",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2352,7 +2372,7 @@
  {
   "id": "helm_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2361,7 +2381,7 @@
  {
   "id": "helm_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2370,7 +2390,7 @@
  {
   "id": "helm_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2379,7 +2399,7 @@
  {
   "id": "helm_4",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2388,7 +2408,7 @@
  {
   "id": "helm_5",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2397,7 +2417,7 @@
  {
   "id": "chest_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2406,7 +2426,7 @@
  {
   "id": "chest_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2415,7 +2435,7 @@
  {
   "id": "chest_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2424,7 +2444,7 @@
  {
   "id": "chest_4",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2433,7 +2453,7 @@
  {
   "id": "chest_5",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2442,7 +2462,7 @@
  {
   "id": "gloves_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2451,7 +2471,7 @@
  {
   "id": "gloves_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2460,7 +2480,7 @@
  {
   "id": "gloves_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2469,7 +2489,7 @@
  {
   "id": "gloves_4",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2478,7 +2498,7 @@
  {
   "id": "gloves_5",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2487,7 +2507,7 @@
  {
   "id": "pants_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2496,7 +2516,7 @@
  {
   "id": "pants_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2505,7 +2525,7 @@
  {
   "id": "pants_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2514,7 +2534,7 @@
  {
   "id": "pants_4",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2523,7 +2543,7 @@
  {
   "id": "pants_5",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2532,7 +2552,7 @@
  {
   "id": "boots_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2541,7 +2561,7 @@
  {
   "id": "boots_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2550,7 +2570,7 @@
  {
   "id": "boots_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2559,7 +2579,7 @@
  {
   "id": "boots_4",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2568,7 +2588,7 @@
  {
   "id": "boots_5",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2577,7 +2597,7 @@
  {
   "id": "amulet_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2586,7 +2606,7 @@
  {
   "id": "amulet_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2595,7 +2615,7 @@
  {
   "id": "amulet_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2604,7 +2624,7 @@
  {
   "id": "amulet_4",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2613,7 +2633,7 @@
  {
   "id": "amulet_5",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2622,7 +2642,7 @@
  {
   "id": "ring_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2631,7 +2651,7 @@
  {
   "id": "ring_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2640,7 +2660,7 @@
  {
   "id": "ring_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2649,7 +2669,7 @@
  {
   "id": "ring_4",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2658,7 +2678,7 @@
  {
   "id": "ring_5",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2667,7 +2687,7 @@
  {
   "id": "gem_ruby_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2676,7 +2696,7 @@
  {
   "id": "gem_ruby_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2685,7 +2705,7 @@
  {
   "id": "gem_ruby_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2694,7 +2714,7 @@
  {
   "id": "gem_sapphire_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2703,7 +2723,7 @@
  {
   "id": "gem_sapphire_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2712,7 +2732,7 @@
  {
   "id": "gem_sapphire_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2721,7 +2741,7 @@
  {
   "id": "gem_topaz_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2730,7 +2750,7 @@
  {
   "id": "gem_topaz_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2739,7 +2759,7 @@
  {
   "id": "gem_topaz_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2748,7 +2768,7 @@
  {
   "id": "gem_emerald_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2757,7 +2777,7 @@
  {
   "id": "gem_emerald_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2766,7 +2786,7 @@
  {
   "id": "gem_emerald_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2775,7 +2795,7 @@
  {
   "id": "gem_amethyst_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2784,7 +2804,7 @@
  {
   "id": "gem_amethyst_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2793,7 +2813,7 @@
  {
   "id": "gem_amethyst_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2802,7 +2822,7 @@
  {
   "id": "gem_skull_1",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2811,7 +2831,7 @@
  {
   "id": "gem_skull_2",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2820,7 +2840,7 @@
  {
   "id": "gem_skull_3",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2829,7 +2849,7 @@
  {
   "id": "u_regret",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2838,7 +2858,7 @@
  {
   "id": "u_stargazer",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2847,7 +2867,7 @@
  {
   "id": "u_owlbeak",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2856,7 +2876,7 @@
  {
   "id": "u_reaper",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2865,7 +2885,7 @@
  {
   "id": "u_snuffer",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2874,7 +2894,7 @@
  {
   "id": "u_shovel",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2883,7 +2903,7 @@
  {
   "id": "u_candle",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2892,7 +2912,7 @@
  {
   "id": "u_emberheart",
   "category": "item",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "inventory, stash, vendors, loot tooltips, paper doll (Icons.ForItem / ForKind)",
@@ -2901,7 +2921,7 @@
  {
   "id": "potion",
   "category": "misc",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "currency row, HUD potion, menus (Icons.Get)",
@@ -2910,7 +2930,7 @@
  {
   "id": "gold",
   "category": "misc",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "currency row, HUD potion, menus (Icons.Get)",
@@ -2919,7 +2939,7 @@
  {
   "id": "scrap",
   "category": "misc",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "currency row, HUD potion, menus (Icons.Get)",
@@ -2928,7 +2948,7 @@
  {
   "id": "dust",
   "category": "misc",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "currency row, HUD potion, menus (Icons.Get)",
@@ -2937,7 +2957,7 @@
  {
   "id": "core",
   "category": "misc",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "currency row, HUD potion, menus (Icons.Get)",
@@ -2946,7 +2966,7 @@
  {
   "id": "stash",
   "category": "misc",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "currency row, HUD potion, menus (Icons.Get)",
@@ -2955,7 +2975,7 @@
  {
   "id": "chest",
   "category": "misc",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "currency row, HUD potion, menus (Icons.Get)",
@@ -2964,7 +2984,7 @@
  {
   "id": "key",
   "category": "misc",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "currency row, HUD potion, menus (Icons.Get)",
@@ -2973,7 +2993,7 @@
  {
   "id": "quest",
   "category": "misc",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "currency row, HUD potion, menus (Icons.Get)",
@@ -2982,7 +3002,7 @@
  {
   "id": "map",
   "category": "misc",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "currency row, HUD potion, menus (Icons.Get)",
@@ -2991,7 +3011,7 @@
  {
   "id": "inventory",
   "category": "misc",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "currency row, HUD potion, menus (Icons.Get)",
@@ -3000,7 +3020,7 @@
  {
   "id": "settings",
   "category": "misc",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "currency row, HUD potion, menus (Icons.Get)",
@@ -3009,7 +3029,7 @@
  {
   "id": "lock",
   "category": "misc",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "currency row, HUD potion, menus (Icons.Get)",
@@ -3018,7 +3038,7 @@
  {
   "id": "paragon",
   "category": "misc",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "currency row, HUD potion, menus (Icons.Get)",
@@ -3027,7 +3047,7 @@
  {
   "id": "quest",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3036,7 +3056,7 @@
  {
   "id": "objective",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3045,7 +3065,7 @@
  {
   "id": "boss",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3054,7 +3074,7 @@
  {
   "id": "elite",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3063,7 +3083,7 @@
  {
   "id": "bossdoor",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3072,7 +3092,7 @@
  {
   "id": "entrance",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3081,7 +3101,7 @@
  {
   "id": "exit",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3090,7 +3110,7 @@
  {
   "id": "stronghold",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3099,7 +3119,7 @@
  {
   "id": "waypoint",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3108,7 +3128,7 @@
  {
   "id": "beacon",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3117,7 +3137,7 @@
  {
   "id": "brazier",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3126,7 +3146,7 @@
  {
   "id": "portal",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3135,7 +3155,7 @@
  {
   "id": "riftstone",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3144,7 +3164,7 @@
  {
   "id": "event",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3153,7 +3173,7 @@
  {
   "id": "altar",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3162,7 +3182,7 @@
  {
   "id": "shrine",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3171,7 +3191,7 @@
  {
   "id": "chest",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3180,7 +3200,7 @@
  {
   "id": "stash",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3189,7 +3209,7 @@
  {
   "id": "idol",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3198,7 +3218,7 @@
  {
   "id": "tierstatue",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3207,7 +3227,7 @@
  {
   "id": "prisoner",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3216,7 +3236,7 @@
  {
   "id": "elder",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3225,7 +3245,7 @@
  {
   "id": "smith",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3234,7 +3254,7 @@
  {
   "id": "merchant",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3243,7 +3263,7 @@
  {
   "id": "occultist",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3252,7 +3272,7 @@
  {
   "id": "jeweler",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3261,7 +3281,7 @@
  {
   "id": "villager",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3270,7 +3290,7 @@
  {
   "id": "npc",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3279,7 +3299,7 @@
  {
   "id": "start",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3288,7 +3308,7 @@
  {
   "id": "hero",
   "category": "marker",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "minimap (HudMinimap), area / world map and legend (MapUi), NPC services",
@@ -3297,7 +3317,7 @@
  {
   "id": "node_start",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3306,7 +3326,7 @@
  {
   "id": "node_normal",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3315,7 +3335,7 @@
  {
   "id": "node_magic",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3324,7 +3344,7 @@
  {
   "id": "node_rare",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3333,7 +3353,7 @@
  {
   "id": "node_legendary",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3342,7 +3362,7 @@
  {
   "id": "node_socket",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3351,7 +3371,7 @@
  {
   "id": "node_gate",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3360,7 +3380,7 @@
  {
   "id": "g_steel",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3369,7 +3389,7 @@
  {
   "id": "g_kiln",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3378,7 +3398,7 @@
  {
   "id": "g_bastion",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3387,7 +3407,7 @@
  {
   "id": "g_orbit",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3396,7 +3416,7 @@
  {
   "id": "g_tide",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3405,7 +3425,7 @@
  {
   "id": "g_thrall",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3414,7 +3434,7 @@
  {
   "id": "g_eye",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3423,7 +3443,7 @@
  {
   "id": "g_gale",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3432,7 +3452,7 @@
  {
   "id": "g_venom",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3441,7 +3461,7 @@
  {
   "id": "g_vigil",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3450,7 +3470,7 @@
  {
   "id": "g_surge",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3459,7 +3479,7 @@
  {
   "id": "g_reaper",
   "category": "paragon",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 256,
   "method": "blender",
   "used": "paragon boards and glyph list (ParagonUi)",
@@ -3468,7 +3488,7 @@
  {
   "id": "emberblade",
   "category": "crest",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 512,
   "method": "blender",
   "used": "class selection screen, title screen (MainMenu)",
@@ -3477,7 +3497,7 @@
  {
   "id": "astromancer",
   "category": "crest",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 512,
   "method": "blender",
   "used": "class selection screen, title screen (MainMenu)",
@@ -3486,7 +3506,7 @@
  {
   "id": "hunter",
   "category": "crest",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 512,
   "method": "blender",
   "used": "class selection screen, title screen (MainMenu)",
@@ -3495,7 +3515,7 @@
  {
   "id": "soulbinder",
   "category": "crest",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 512,
   "method": "blender",
   "used": "class selection screen, title screen (MainMenu)",
@@ -3504,7 +3524,7 @@
  {
   "id": "wildsoul",
   "category": "crest",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 512,
   "method": "blender",
   "used": "class selection screen, title screen (MainMenu)",
@@ -3513,7 +3533,7 @@
  {
   "id": "forgebody",
   "category": "crest",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 512,
   "method": "blender",
   "used": "class selection screen, title screen (MainMenu)",
@@ -3522,7 +3542,7 @@
  {
   "id": "lampknight",
   "category": "crest",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 512,
   "method": "blender",
   "used": "class selection screen, title screen (MainMenu)",
@@ -3531,7 +3551,7 @@
  {
   "id": "pactbinder",
   "category": "crest",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 512,
   "method": "blender",
   "used": "class selection screen, title screen (MainMenu)",
@@ -3540,7 +3560,7 @@
  {
   "id": "title",
   "category": "crest",
-  "depicts": "see the builder docstring in Y:\tools\blender\\icons\\props_*.py",
+  "depicts": "see the builder docstring in Y:\\tools\\blender\\icons\\props_*.py",
   "size": 512,
   "method": "blender",
   "used": "class selection screen, title screen (MainMenu)",

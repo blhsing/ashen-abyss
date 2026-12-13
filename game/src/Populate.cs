@@ -614,6 +614,7 @@ public static class Populate
         }
         foreach (var p in data.All("exit").ToList())
         {
+            if (L.IsRift) continue;                     // a rift's one way out is its own portal (Rift): no second gate on the same spot
             string to = !string.IsNullOrEmpty(p.Tag) ? p.Tag : L.Dungeon != null && L.Region != null ? L.Region.Id : ZoneDb.Town;
             var e = WorldObjects.Exit(p.Pos, to, p.Facing);
             L.AddMarker("exit", e.Label, p.Pos, e);

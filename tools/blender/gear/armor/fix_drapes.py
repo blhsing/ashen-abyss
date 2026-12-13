@@ -16,6 +16,7 @@ from gearpiece import load_base, is_test_out
 import sexlib
 import bodyfit
 import drapefix
+import robeslit
 
 CT = {5120: ('b', 1), 5121: ('B', 1), 5122: ('h', 2), 5123: ('H', 2), 5125: ('I', 4), 5126: ('f', 4)}
 NC = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
@@ -64,6 +65,9 @@ def patch_file(path, fld, dry=False):
     binc = bytearray(binc)
     if not js.get("skins"):
         return 0, 0, []
+    soul_chest = any(meta.get("class") == "soulbinder" and meta.get("slot") == "chest"
+                     and meta.get("look") in ("t2", "t3")
+                     for meta in (scene.get("extras", {}) for scene in js.get("scenes", [])))
     jn = [js["nodes"][j]["name"] for j in js["skins"][0]["joints"]]
     jcol = {n: i for i, n in enumerate(jn)}
     fixed = changed = 0
@@ -110,6 +114,14 @@ def patch_file(path, fld, dry=False):
         Wn = Wu.copy()
         touched = np.zeros(nu, dtype=bool)
         for idx in np.split(order, bounds):
+            # Crossing the centreline is intentional on a lapped slit. A
+            # position-only resample would pin its lip to the opposite leg.
+            if node.get("extras", {}).get("robe_slits"):
+                # The Soulbinder vest, apron and stoles end above the ankle
+                # classifier. Preserve their shared weights on marked builds.
+                z = cu[idx, 2]
+                if robeslit.robe_island(cu[idx]) or (soul_chest and z.min() < 0.63 and z.max() > 0.90):
+                    continue
             new, deficit = drapefix.reweigh(cu[idx], Wu[idx], jn, fld)
             if new is None:
                 continue
@@ -126,7 +138,6 @@ def patch_file(path, fld, dry=False):
         tv = touched[wm]
         top = np.argsort(-Wv, axis=1)[:, :4]
         tw = np.take_along_axis(Wv, top, axis=1)
-        tw[tw < 0.01] = 0.0
         tw = tw / np.maximum(tw.sum(1, keepdims=True), 1e-9)
         top = np.where(tw > 0, top, 0)
         changed += int(tv.sum())
@@ -140,7 +151,18 @@ def patch_file(path, fld, dry=False):
             w_old = acc_read(js, binc, pr["attributes"]["WEIGHTS_0"]).astype(np.float64)
             m = tv[sl]
             j_old[m] = top[sl][m]
-            w_old[m] = tw[sl][m]
+            weights = tw[sl][m]
+            acc = js["accessors"][pr["attributes"]["WEIGHTS_0"]]
+            if acc.get("normalized"):
+                # Allocate integer units by largest remainder. Independent
+                # rounding can leave byte/ushort rows one unit short or over.
+                limit = np.iinfo(np.dtype(CT[acc["componentType"]][0])).max
+                scaled = weights * limit
+                units = np.floor(scaled)
+                missing = limit - units.sum(axis=1)
+                rank = np.argsort(np.argsort(units - scaled, axis=1, kind="stable"), axis=1)
+                weights = (units + (rank < missing[:, None])) / limit
+            w_old[m] = weights
             acc_write(js, binc, pr["attributes"]["JOINTS_0"], j_old)
             acc_write(js, binc, pr["attributes"]["WEIGHTS_0"], w_old)
     if fixed and not dry:

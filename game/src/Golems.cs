@@ -9,9 +9,8 @@ namespace AshenAbyss;
 // Soulbinder minion kinds and golems (tools/golems/PLAN.md §1, §2, §2a).
 //
 // ART HANDOFF: every model the book's minions are drawn with is chosen in MinionArt.Table below, and nowhere else.
-// The 0.4.0 art is PLACEHOLDER: existing bestiary models recoloured (tint), given an edge glow (rim) and rescaled.
-// When the real models arrive, change Model (and Tint / Rim / Scale, usually to white / black / 1) in that table;
-// nothing else in the code names a model. Fuse points of the forged iron golem: FuseBones (same table, per model).
+// Soulbinder assets use white albedo modulation. Rim and scale are applied at runtime.
+// Only the forged iron golem overrides the four gear attachment bones.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 /// <summary>How one minion kind is drawn (see ART HANDOFF above).</summary>
@@ -23,41 +22,51 @@ public sealed class MinionArt
     public string[] Attacks, Idle;            // clips; null = the base definition's
     public string Run, Walk;
     public Element Element = Element.Physical;
-    /// <summary>Bones the forged item is fused to: right arm, left arm, torso, head (nearest bones of the stand-in model).</summary>
+    /// <summary>Bones the forged item is fused to: right arm, left arm, torso, head.</summary>
     public string ArmR = "hand_r", ArmL = "lowerarm_l", Torso = "spine_03", Head = "Head";
 
     public static readonly MinionArt[] Table =
     {
-        // ── 骸骨戰士 warriors: material and prop variants of the skeleton family ──
-        new() { Def = "sb_w_raider", Kind = "w_raider", Base = "minion_skeleton", Model = "mon_bone_scrap", Name = "骸骨掠襲者", Scale = 1.05f,
-                Tint = new Color(0.86f, 0.80f, 0.72f), Rim = new Color(0.95f, 0.45f, 0.15f) * 0.7f, Attacks = new[] { "Zombie_Scratch", "Punch_Jab" }, Idle = new[] { "Zombie_Idle_Loop" }, Run = "Sprint_Loop",
-                Note = "small lopsided scrap skeleton, ember rim: reads 'fast'" },
-        new() { Def = "sb_w_guard", Kind = "w_guard", Base = "minion_skeleton", Model = "mon_bone_pallbearer", Name = "骸骨持盾者", Scale = 1.05f,
-                Tint = new Color(0.78f, 0.80f, 0.84f), Rim = new Color(0.35f, 0.65f, 1f) * 0.7f, Attacks = new[] { "Shield_OneShot", "Sword_Regular_A" },
-                Note = "coffin-lid tower shield, cold blue rim: reads 'tank'" },
-        new() { Def = "sb_w_reaper", Kind = "w_reaper", Base = "minion_skeleton", Model = "mon_skeleton", Name = "骸骨收割者", Scale = 1.2f,
-                Tint = new Color(0.52f, 0.48f, 0.50f), Rim = new Color(0.75f, 0.2f, 0.9f) * 0.75f, Attacks = new[] { "Sword_Attack", "Sword_Heavy_Combo" },
-                Note = "larger soot-dark skeleton, violet rim, heavy swings" },
-        // ── 骸骨術士 mages (new) ──
-        new() { Def = "sb_m_shadow", Kind = "m_shadow", Base = "minion_thrower", Model = "mon_bone_urnbearer", Name = "骸骨影術士", Element = Element.Shadow,
-                Tint = new Color(0.72f, 0.62f, 0.86f), Rim = new Color(0.62f, 0.3f, 1f) * 0.8f, Attacks = new[] { "Spell_Simple_Shoot" },
-                Note = "urn-bearer skeleton, violet: shadow bolts" },
-        new() { Def = "sb_m_frost", Kind = "m_frost", Base = "minion_thrower", Model = "mon_skeleton", Name = "骸骨霜術士", Element = Element.Frost, Scale = 0.98f,
-                Tint = new Color(0.70f, 0.84f, 1.0f), Rim = new Color(0.4f, 0.8f, 1f) * 0.85f, Attacks = new[] { "Spell_Simple_Shoot" },
-                Note = "ice-blue skeleton casting: frost bolts" },
-        new() { Def = "sb_m_bone", Kind = "m_bone", Base = "minion_thrower", Model = "mon_skeleton_thrower", Name = "骸骨骨術士", Element = Element.Physical,
-                Tint = new Color(1.0f, 0.95f, 0.82f), Rim = new Color(1f, 0.85f, 0.5f) * 0.7f, Attacks = new[] { "OverhandThrow" },
-                Note = "bone-white spear thrower: bone spears paid with life" },
+        // ── 骸骨戰士 warriors ──
+        new() { Def = "sb_w_raider", Kind = "w_raider", Base = "minion_skeleton", Model = "mon_sb_raider", Name = "骸骨掠襲者",
+                Tint = Colors.White, Rim = new Color(0.14f, 0.52f, 0.42f), Scale = 1f,
+                Attacks = new[] { "Sword_Attack", "Sword_Regular_A" }, Idle = new[] { "Sword_Idle" }, Run = "Sprint_Loop",
+                Note = "Paired ring blades and a hide sling" },
+        new() { Def = "sb_w_guard", Kind = "w_guard", Base = "minion_skeleton", Model = "mon_sb_guard", Name = "骸骨持盾者",
+                Tint = Colors.White, Rim = new Color(0.15f, 0.38f, 0.54f), Scale = 1f,
+                Attacks = new[] { "Shield_OneShot", "Sword_Regular_A" },
+                Note = "Iron-bound coffin lid and short sword" },
+        new() { Def = "sb_w_reaper", Kind = "w_reaper", Base = "minion_skeleton", Model = "mon_sb_reaper", Name = "骸骨收割者",
+                Tint = Colors.White, Rim = new Color(0.38f, 0.16f, 0.5f), Scale = 1.2f,
+                Attacks = new[] { "Sword_Attack", "Sword_Heavy_Combo" },
+                Note = "Crescent harvest blade and torn ash cloak" },
+        // ── 骸骨術士 mages ──
+        new() { Def = "sb_m_shadow", Kind = "m_shadow", Base = "minion_thrower", Model = "mon_sb_mage_shadow", Name = "骸骨影術士", Element = Element.Shadow,
+                Tint = Colors.White, Rim = new Color(0.31f, 0.14f, 0.52f), Scale = 1f,
+                Attacks = new[] { "Spell_Simple_Shoot" },
+                Note = "Violet cowl with eclipse focus" },
+        new() { Def = "sb_m_frost", Kind = "m_frost", Base = "minion_thrower", Model = "mon_sb_mage_frost", Name = "骸骨霜術士", Element = Element.Frost,
+                Tint = Colors.White, Rim = new Color(0.18f, 0.46f, 0.57f), Scale = 1f,
+                Attacks = new[] { "Spell_Simple_Shoot" },
+                Note = "Rime diadem and split ice prism" },
+        new() { Def = "sb_m_bone", Kind = "m_bone", Base = "minion_thrower", Model = "mon_sb_mage_bone", Name = "骸骨骨術士", Element = Element.Physical,
+                Tint = Colors.White, Rim = new Color(0.48f, 0.38f, 0.23f), Scale = 1f,
+                Attacks = new[] { "OverhandThrow" },
+                Note = "Scapular mantle and barbed spear" },
         // ── 魔像 golems: 2.4–3 m bodies ──
-        new() { Def = "sb_golem_bone", Kind = "g_bone", Base = "minion_colossus", Model = "mon_bone_amalgam", Name = "骨魔像", Scale = 1.55f, Radius = 0.42f,
-                Tint = new Color(1.05f, 1.0f, 0.9f), Rim = new Color(0.85f, 0.95f, 0.75f) * 0.55f, Attacks = new[] { "Sword_Attack", "Sword_Heavy_Combo" },
-                Note = "barrow amalgam, bone-white, pale green edge: tank" },
-        new() { Def = "sb_golem_blood", Kind = "g_blood", Base = "minion_colossus", Model = "mon_ash_colossus", Name = "血魔像", Scale = 1.3f, Radius = 0.42f, Element = Element.Shadow,
-                Tint = new Color(0.48f, 0.08f, 0.08f), Rim = new Color(0.9f, 0.08f, 0.06f) * 0.5f, Attacks = new[] { "Sword_Attack", "Sword_Heavy_Combo" },
-                Note = "drift colossus soaked dark red, wet red edge glow: sustain" },
-        new() { Def = "sb_golem_iron", Kind = "g_iron", Base = "minion_colossus", Model = "mon_brass_sentinel", Name = "鐵魔像", Scale = 1.5f, Radius = 0.42f,
-                Tint = new Color(0.62f, 0.42f, 0.30f), Rim = new Color(1f, 0.5f, 0.15f) * 0.65f, Attacks = new[] { "Sword_Attack", "Sword_Heavy_Combo" },
-                Note = "riveted sentinel in rusty slag, forge-orange seams: bruiser; forged items fuse to hand_r / lowerarm_l / spine_03 / Head" },
+        new() { Def = "sb_golem_bone", Kind = "g_bone", Base = "minion_colossus", Model = "mon_sb_golem_bone", Name = "骨魔像", Radius = 0.42f,
+                Tint = Colors.White, Rim = new Color(0.27f, 0.45f, 0.34f), Scale = 1.49f,
+                Attacks = new[] { "Sword_Attack", "Sword_Heavy_Combo" },
+                Note = "Double ribcage and grown forearm cleaver" },
+        new() { Def = "sb_golem_blood", Kind = "g_blood", Base = "minion_colossus", Model = "mon_sb_golem_blood", Name = "血魔像", Radius = 0.42f, Element = Element.Shadow,
+                Tint = Colors.White, Rim = new Color(0.44f, 0.046f, 0.033f), Scale = 1.52f,
+                Attacks = new[] { "Sword_Attack", "Sword_Heavy_Combo" },
+                Note = "Clotted claws and exposed rib frame" },
+        new() { Def = "sb_golem_iron", Kind = "g_iron", Base = "minion_colossus", Model = "mon_sb_golem_iron", Name = "鐵魔像", Radius = 0.42f,
+                Tint = Colors.White, Rim = new Color(0.56f, 0.21f, 0.055f), Scale = 1.54f,
+                Attacks = new[] { "Sword_Attack", "Sword_Heavy_Combo" },
+                ArmR = "fuse_arm_r", ArmL = "fuse_arm_l", Torso = "fuse_torso", Head = "fuse_head",
+                Note = "Riveted slag plates with emissive welds" },
     };
 
     public static MinionArt OfKind(string kind) => Table.FirstOrDefault(a => a.Kind == kind);

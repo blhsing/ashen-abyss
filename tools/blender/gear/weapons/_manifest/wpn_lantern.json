@@ -2,7 +2,7 @@
  "base": "lantern",
  "prefix": "wpn",
  "atlas_px": 1024,
- "area_m2": 0.3138,
+ "area_m2": 0.3141,
  "notes": "",
  "entries": [
   {
@@ -16,7 +16,7 @@
    "variant": 1,
    "hands": 1,
    "grip": "l",
-   "tris": 1764,
+   "tris": 2664,
    "emissive": true,
    "bbox": [
     [
@@ -45,7 +45,7 @@
    "variant": 2,
    "hands": 1,
    "grip": "l",
-   "tris": 1684,
+   "tris": 2632,
    "emissive": true,
    "bbox": [
     [
@@ -74,7 +74,7 @@
    "variant": 3,
    "hands": 1,
    "grip": "l",
-   "tris": 1876,
+   "tris": 2836,
    "emissive": true,
    "bbox": [
     [
@@ -93,5 +93,5 @@
    "hint": "hangs towards +X (down when the arm hangs), tilted 20 deg to the little-finger side"
   }
  ],
- "built": "2026-11-21 18:48:43"
+ "built": "2026-12-13 10:46:18"
 }

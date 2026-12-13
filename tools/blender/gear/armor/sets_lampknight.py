@@ -77,6 +77,8 @@ def t2(K):
         set_co(mail, co)
         mail.data.update()
         K.clear_of_body(mail, 0.017)
+        if K.roll_fold > 0:  # the scallop changed the heights after finish_skirt
+            drapefix.drape_follow(mail, K.c.ref, roll_fold=K.roll_fold)
         bpy.context.view_layer.update()
         K.shell("tab_yoke", K.torso_mask(1.385, 1.52, 0.20) & (np.abs(B.x) < 0.165), "lk_tabard", off=0.021, smooth=3)
         f = K.panel("tab_front", "lk_tabard", -0.118, 0.118, 1.43, 0.58, front=True, gap=0.024, flare=0.16,

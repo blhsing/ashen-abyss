@@ -418,6 +418,24 @@ def fib_dirs(n, seed=0.0):
     return out
 
 
+def hanging_links(w, end, top, count, scale, metal, links, root_z, start_x, wire):
+    """A pointed bracket on the cap carries a hanging chain. Keep the old silhouette height."""
+    from prop_shapes import garland
+    radius = .0095
+    start = (start_x, top-radius-wire)
+    foot = (start_x-np.sign(end[0])*.007, 0, start[1]-.00642)
+    mount = [(0., 0, root_z), (.27*start_x, 0, .5*(root_z+foot[2])), foot]
+    w(g_tube(mount, [.009, .0075, .0045], n=8), metal, sharp=45)
+    for x, z in (start, end):
+        eye = torus(radius, wire, 12, 6)
+        # Keep the extremum independent of the tube generator's radial phase.
+        eye["v"][:, 1] *= (radius+wire)/eye["v"][:, 1].max()
+        w(eye, metal, T(x, 0, z) @ R('X', 90), sharp=70)
+    meshes = [geo(v, f) for v, f in garland(start, end, count, scale, wire)]
+    w(gjoin(*meshes), links, sharp=75)
+    log("   %s: %d alternating links, local catenary" % (w.owner, count))
+
+
 def spiked_ball(r, n_sp=14, sp_r=0.009, sp_h=0.028, center=(0, 0, 0), nu=12, nv=8, n=5, seed=0.0, skip=None):
     """(ball geometry, spikes geometry)"""
     c = np.array(center, float)

@@ -59,6 +59,12 @@ def skel_sig(js, binchunk):
     return sig, order
 
 
+# Only this model extends UAL. The four rigid attachment points must export as
+# unweighted leaf joints. The shared bones still get the full rest / IBM checks.
+IRON_SOCKETS = dict(fuse_arm_r='hand_r', fuse_arm_l='lowerarm_l',
+                    fuse_torso='spine_03', fuse_head='Head')
+
+
 def check(path, ref_sig, ref_order, ref_bones):
     cid = os.path.splitext(os.path.basename(path))[0]
     errs = []; warn = []
@@ -72,8 +78,15 @@ def check(path, ref_sig, ref_order, ref_bones):
     if len(js.get('skins', [])) != 1:
         errs.append("expected exactly 1 skin, got %d" % len(js.get('skins', [])))
     sig, order = skel_sig(js, binchunk)
-    if set(sig) != set(ref_sig):
-        errs.append("joint set differs: missing %s extra %s" % (sorted(set(ref_sig) - set(sig)), sorted(set(sig) - set(ref_sig))))
+    sockets = IRON_SOCKETS if cid == 'mon_sb_golem_iron' else {}
+    expected = set(ref_sig).union(sockets)
+    if set(sig) != expected:
+        errs.append("joint set differs: missing %s extra %s" % (sorted(expected - set(sig)), sorted(set(sig) - expected)))
+    for name, parent in sockets.items():
+        if name in sig and (sig[name][0] != parent or order.count(name) != 1):
+            errs.append("expected exactly one %s under %s" % (name, parent))
+        if any(p == name for p, *_ in sig.values()):
+            errs.append("socket %s is not a leaf" % name)
     worst_t = worst_r = worst_i = 0.0
     for k, (p, t, r, s, ibm) in ref_sig.items():
         if k not in sig:
@@ -84,7 +97,7 @@ def check(path, ref_sig, ref_order, ref_bones):
         worst_t = max(worst_t, float(np.abs(t - t2).max()), float(np.abs(s - s2).max()))
         worst_r = max(worst_r, float(min(np.abs(r - r2).max(), np.abs(r + r2).max())))
         worst_i = max(worst_i, float(np.abs(ibm - ibm2).max()))
-    if order != ref_order:
+    if [n for n in order if n not in sockets] != ref_order:
         warn.append("skin joint order differs from UAL1.glb (names/hierarchy identical)")
     if worst_t > 1e-4 or worst_r > 1e-4 or worst_i > 1e-3:
         errs.append("rest pose differs from UAL: dT=%.2g dR=%.2g dIBM=%.2g" % (worst_t, worst_r, worst_i))
@@ -146,8 +159,8 @@ def check(path, ref_sig, ref_order, ref_bones):
     if len(arms) != 1:
         errs.append("armatures: %d" % len(arms))
     names = [b.name for b in arms[0].data.bones]
-    if names != ref_bones:
-        if set(names) != set(ref_bones):
+    if [n for n in names if n not in sockets] != ref_bones or not set(sockets).issubset(names):
+        if set(names) != set(ref_bones).union(sockets):
             errs.append("blender bone names differ")
         else:
             warn.append("bone order differs (names identical)")
@@ -172,6 +185,10 @@ def check(path, ref_sig, ref_order, ref_bones):
         mobj[o.name] = dict(triangles=t, materials=[m.name for m in me.materials])
         if not any(md.type == 'ARMATURE' for md in o.modifiers):
             errs.append("mesh without armature modifier: " + o.name)
+        if sockets:
+            pins = {g.index for g in o.vertex_groups if g.name in sockets}
+            if pins and any(g.group in pins and g.weight > 0 for v in me.vertices for g in v.groups):
+                errs.append("%s has weights on a gear socket" % o.name)
         # every vertex weighted
         ng = np.array([len(v.groups) for v in me.vertices])
         if (ng == 0).any():
@@ -238,7 +255,7 @@ def main():
         for x in warn:
             print("    warn:", x)
     if write and not ids:
-        out = dict(rig="Quaternius Universal Animation Library armature (65 bones, unmodified)", units="metres, +Y up (glTF)",
+        out = dict(rig="Quaternius Universal Animation Library armature (65 shared bones, plus 4 attachment leaves on mon_sb_golem_iron)", units="metres, +Y up (glTF)",
                    facing="+Z (glTF) / -Y (Blender), same as the UAL mannequin",
                    material_prefixes=list(PREFIX), creatures=entries)
         with open(os.path.join(M.OUT_DIR, "manifest_monsters.json"), 'w', encoding='utf8') as f:

@@ -12,7 +12,7 @@ sys.path.insert(0, HERE)
 import iconlib as I
 import registry as REG
 import importlib
-for _m in ('props_items', 'props_misc', 'props_fx', 'props_armor', 'props_tokens', 'props_markers'):
+for _m in ('props_items', 'props_gems', 'props_misc', 'props_fx', 'props_armor', 'props_tokens', 'props_markers'):
     try:
         importlib.import_module(_m)             # each module fills REG.ICONS
     except Exception:
@@ -37,7 +37,17 @@ for iid in todo:
         continue
     try:
         I.clear()
+        # Deep paths for multiple glass boundaries and internal reflections only.
+        optics = iid.startswith("gem_") or iid in ("potion", "ring_4", "amulet_3", "amulet_4")
+        cycles = bpy.context.scene.cycles
+        cycles.max_bounces = cycles.transmission_bounces = 14 if optics else 6
+        cycles.glossy_bounces = 10 if optics else 4
+        jewel_scale = (14 if iid.startswith("ring_") or iid == "u_candle" else
+                       3 if iid.startswith("amulet_") else 1)
+        I.WEAR = jewel_scale > 1 or iid in {"helm_3","chest_4","gloves_4","gloves_5","boots_2","u_snuffer"}
         r = fn() or {}
+        if jewel_scale > 1:
+            I.enlarge_jewel(jewel_scale)
         o = dict(opt); o.update(r)
         I.shoot(cat, iid, res=res_over or o.get("res", 512), fill=o.get("fill", 0.80), samples=o.get("samples", 40))
         done += 1

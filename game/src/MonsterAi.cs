@@ -458,6 +458,7 @@ public partial class Monster
                     if (Now > _blockWindow) _blocks = 0;
                     _blocks++; _blockWindow = Now + 4.0;
                     Snd.At("shield_block", GlobalPosition, 0.5f);
+                    Model.Recoil(h.Dir, 0.45f);                       // the shield takes the blow: a short jolt, no flinch
                     Note("Shieldbearer.block");
                 }
                 else if (!_guardBroken && from != Vector2.Zero && !InFront(from, 180f))

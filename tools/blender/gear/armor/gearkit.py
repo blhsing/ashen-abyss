@@ -393,6 +393,9 @@ class Kit:
                     log("   drapes: %s side vents, %d edges" % (o.name, len(cut)))
             finally:
                 bm.free()
+        # Also covers station-driven lofts (e.g. the Astromancer robes).
+        if self.roll_fold > 0:
+            drapefix.drape_follow(o, self.c.ref, roll_fold=self.roll_fold)
         return solid(o, thick)
 
     def skirt(self, name, src, z_top=1.06, z_bot=0.55, gap_top=0.020, gap_bot=0.045, cls="cloth", nu=30, nv=10, thick=0.005,

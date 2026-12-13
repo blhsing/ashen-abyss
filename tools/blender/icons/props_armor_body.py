@@ -138,7 +138,7 @@ def gloves_3():
 
 @icon("gloves_4")
 def gloves_4():
-    """灰鑄臂鎧: ash-forged gauntlet on a long three-plate vambrace, clawed finger lames, ember light in every joint, swept fin"""
+    """灰鑄臂鎧: ash-forged gauntlet on a short three-plate vambrace, clawed finger lames, ember light in every joint, swept fin"""
     ash = I.ashplate(); gl = seam(3.0); bl = I.leather((0.022, 0.022, 0.026))
     parts, palm, J, T = hand(bl, r=0.0100)
     for j in J:
@@ -159,6 +159,7 @@ def gloves_4():
         parts.append(aim(I.cone(0.0105, 0.0008, 0.022, ash, "spike", 4), p, Vector((0, -0.8, 0.6))))
     parts.append(palm.ring(0.094, 0.0020, gl, 0.0040, -78, 78, name="knuckleseam"))
     # vambrace: three plates over a glowing core
+    cuff_start = len(parts)
     V = Shell([(-0.236, 0.072, 0.063), (-0.172, 0.067, 0.059), (-0.088, 0.053, 0.045), (-0.020, 0.042, 0.029), (0.016, 0.042, 0.027)], power=2.3)
     parts.append(V.mesh(gl, 32, thick=0, off=-0.0025, name="core"))
     for (z0, z1) in ((-0.236, -0.160), (-0.153, -0.082), (-0.075, 0.016)):
@@ -168,14 +169,17 @@ def gloves_4():
     fin = I.extrude([(0.0, 0.030), (0.030, 0.018), (0.070, -0.030), (0.092, -0.105), (0.098, -0.168), (0.062, -0.110), (0.034, -0.086), (0.0, -0.080)], 0.009, ash, "fin", bev=0.003)
     fin.location = (0.052, 0.004, -0.078); parts.append(fin)
     parts.append(I.tube([(0.056, -0.0052, -0.054), (0.090, -0.0052, -0.068), (0.126, -0.0052, -0.126), (0.143, -0.0052, -0.196)], 0.0018, 6, gl, "finseam"))
-    pose(parts, (0, 20, 18))
+    # Compress the plates, rivets and fin together about the wrist.
+    cuff = I.group(parts[cuff_start:], "short vambrace")
+    cuff.scale = (.96, 1, .59)
+    pose(parts[:cuff_start]+[cuff], (0, 17, 18))
     return dict(fill=0.86)
 
 
 @icon("gloves_5")
 def gloves_5():
     """燼握: dark gauntlet edged in tarnished gold, half closed in a grip, four ember stones burning on the knuckles"""
-    dk = dark5(); gd = I.gold(); emb = hot(4.4, 150.0, 0.30, 1.9); bl = I.leather((0.03, 0.025, 0.022))
+    dk = dark5(); gd = I.gold(); emb = hot(1.5, 150.0, .25, .67, col=(1,.16,.012)); bl = I.leather((0.03, 0.025, 0.022))
     parts, palm, J, T = hand(bl, r=0.0102, curl=22.0)
     for j in J:
         for k in range(3):
@@ -199,9 +203,9 @@ def gloves_5():
     parts.append(C.ring(-0.122, 0.0066, gd, 0.001))
     parts.append(C.band(-0.012, 0.018, gd, 0.0058, 0.005, name="wrist"))
     parts.append(C.line([(0, -0.116), (0, -0.016)], 0.0050, gd, 0.001, name="ridge"))
-    tab = tongue(0.066, 0.078, 0.007, dk, 1.0, 2, "peak"); tabg = tongue(0.082, 0.094, 0.005, gd, 1.0, 2, "peakedge")
-    tabg.location = (0, 0.003, 0.006)
-    parts.append(on(C, [tab, tabg], 0, -0.108, 0.006, tilt=-20))
+    for side in (-1, 1):
+        parts.append(C.line([(side*42,-.111),(side*18,-.029)],.0026,gd,.002))
+    parts += C.rivets(-.101, 9, gd, .0036, off=.002)
     pose(parts, GLOVE_POSE)
     return dict(fill=0.84)
 
@@ -494,7 +498,10 @@ def boots_2():
 
     def make(i):
         parts, Sh = boot(dk, dk, so)
-        parts.append(foot_part(FOOT, 0.68, 1.0, ir, 0.0050, 6, "toecap"))
+        toe = I.steel(color=(.21,.226,.24), rough=.43, amount=.13, edge=.38,
+                      edge_color=(.46,.47,.49))
+        parts.append(foot_part(FOOT, .665, 1., toe, .006, 9, "toecap"))
+        parts.append(foot_part(FOOT, .66, .702, bd, .008, 3, "rolled edge"))
         parts.append(foot_part(FOOT, 0.0, 0.17, ir, 0.0050, 4, "heelcup"))
         for sx in (-1, 1):
             y, zc, rx, rz = herm(FOOT, 0.72)

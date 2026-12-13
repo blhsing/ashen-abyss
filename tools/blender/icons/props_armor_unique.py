@@ -249,8 +249,8 @@ def u_reaper():
 # ------------------------------------------------------------------------------------------------ armour / jewellery uniques
 @icon("u_snuffer")
 def u_snuffer():
-    """熄燈者面甲: helm of the Hushed Order: a smooth blank face plate with no eye slit at all, a tall candle-snuffer cone
-    for a crest, cold dark steel with old bronze edging, a last thread of smoke"""
+    """熄燈者面甲: helm of the Hushed Order: a smooth blank face plate with no eye slit at all, a squat candle-snuffer cone
+    for a crest, cold dark steel with old bronze edging"""
     st = I.look('metal', "cold_steel", color=(0.075, 0.090, 0.125), rust=(0.03, 0.035, 0.05), rust2=(0.015, 0.018, 0.025), amount=0.35, rough=0.32,
                 edge=0.9, edge_color=(0.40, 0.46, 0.56))
     fc = I.look('metal', "cold_face", color=(0.50, 0.55, 0.64), rust=(0.10, 0.12, 0.16), rust2=(0.04, 0.05, 0.07), amount=0.16, rough=0.36,
@@ -282,18 +282,15 @@ def u_snuffer():
     parts.append(T.mesh(st, 40, thick=0.0062, a0=66, a1=294, name="tail"))
     parts.append(T.ring(-0.225, 0.0050, bz, 0.001, 66, 294))
     parts.append(H.ring(0.060, 0.0050, bz, 0.002, 58, 302))
-    # candle-snuffer crest: a tall belled cone with its hanging ring
+    # candle-snuffer crest: a short belled cone with its hanging ring
     cone = I.lathe([(0.076, 0.0), (0.064, 0.010), (0.047, 0.040), (0.030, 0.088), (0.0150, 0.136), (0.0070, 0.166), (0.0095, 0.174), (0.0095, 0.184), (0.0, 0.188)], 32, st, "snuffer")
     I.place(cone, loc=(0, 0.004, 0.122), rot=(8, 0, 0)); parts.append(cone)
     for (r, z, t) in ((0.074, 0.004, 0.0056), (0.030, 0.088, 0.0036)):
         b = I.torus(r, t, bz, "crestband", 32, 8); b.parent = cone; b.location = (0, 0, z); parts.append(b)
     hk = I.torus(0.0125, 0.0034, bz, "hook", 24, 8); hk.parent = cone; I.place(hk, loc=(0, 0, 0.198), rot=(90, 0, 0)); parts.append(hk)
-    g = pose([p for p in parts if p.parent is None], (0, 0, 30))
-    bpy.context.view_layer.update()
-    tip = cone.matrix_world @ Vector((0, 0, 0.212))
-    sm_ = I.fire(hot=(0.42, 0.47, 0.55), cool=(0.14, 0.16, 0.20), strength=0.55, key="coldsmoke2")
-    for k, (h, r, dx) in enumerate(((0.110, 0.014, 0.0), (0.075, 0.010, 0.012))):
-        f = I.flame(h, r, sm_, seed=5 + k, lean=(0, 10, 0)); f.location = tip + Vector((dx, 0, 0.004 + 0.02 * k)); f["nofit"] = 1
+    cone.scale = (1.05,1.05,.52)
+    hk.scale = (1,1.75,1)
+    pose([p for p in parts if p.parent is None], (0,0,25))
     return dict(fill=0.80)
 
 
@@ -388,8 +385,14 @@ def u_candle():
     pose(parts, J.RING_POSE)
     bpy.context.view_layer.update()
     wt = b.matrix_world @ Vector((0.0005, 0, 0.0119))
-    fl = I.flame(0.0132, 0.0036, I.fire(hot=(1.0, 0.62, 0.20), cool=(1.0, 0.22, 0.03), strength=2.7, key="candlefire3"), seed=3); fl.location = wt + Vector((0, 0, -0.0012))
-    core = I.ball(0.0009, I.emit((1.0, 0.60, 0.20), 2.6), "core", 2, (1, 1, 1.7)); core.location = wt + Vector((0, 0, 0.0020))
+    import props_markers_kit as K
+    flame = K.gradient("pricket", [(0,(.62,.12,.018)),(.27,(1,.83,.38)),
+                                    (.52,(1,.53,.09)),(1,(.89,.18,.015))])
+    fl = K.tongue(.0112,.00325,flame,seed=3,bend=.29)
+    fl.location = wt + Vector((0,0,-.00045))
+    fl.visible_shadow = fl.visible_diffuse = fl.visible_glossy = fl.visible_transmission = False
+    if hasattr(getattr(flame,"cycles",None), "emission_sampling"):
+        flame.cycles.emission_sampling = 'NONE'
     return dict(fill=0.76, samples=64, margin_glow=0.0)
 
 

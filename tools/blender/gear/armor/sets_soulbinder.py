@@ -15,6 +15,7 @@ soul.
       tall boots with lashed shin bones.
 """
 from gearkit import *
+import robeslit
 
 
 # ---------------------------------------------------------------------------------------------- helpers (private)
@@ -93,14 +94,24 @@ def _panel_gaps(z_top, z_bot, fn):
 
 
 def _ride(c, o, host, z0=0.99, z1=1.07):
-    """a hanging panel takes the weights of the skirt `host` it lies on below the waist -- so the two can never part:
-    with Kit.panel's own hang weights the skirt swallows the panel in a run -- and plain body weights above it"""
+    """Ride the skirt at the sides, retaining the apron split and the body weights above the waist."""
+    # In the open coat's centre there is no host surface to transfer from.
+    # Preserve the apron lip's original leg even where it crosses x=0.
+    lap = w_get(o)[0].copy() if o.get("robe_slits") else None
     w_transfer(o, host, smooth=0)
     W1, names = w_get(o)
+    W1 = W1.copy()  # Keep host weights across the second transfer.
+    if lap is not None:
+        outer = sstep(np.abs(get_co(o)[:, 0]), 0.060, 0.085)[:, None]
+        W1 = lap * (1.0 - outer) + W1 * outer
     w_transfer(o, c.ref, smooth=3, only=list(ROBE_BONES))
     W2, _ = w_get(o)
     k = sstep(get_co(o)[:, 2], z0, z1)[:, None]
     set_weights(o, W1 * (1 - k) + W2 * k, names, 4)
+    # Keep the host transfer through the final drape pass, including the
+    # weights the glyph decals inherit from their individual stole.
+    if host.get("robe_slits"):
+        o["robe_slits"] = True
     return o
 
 
@@ -118,7 +129,12 @@ def _skirt(K, name, src, z_top, z_bot, gapf, cls="cloth", nu=30, nv=10, thick=0.
         mod = fold_mod(list(folds), cy=cy) if folds else None
     o = robe(K.c, src, st, nu=nu, nv=nv, name=name, cls=cls, thick=0.0, ragged=ragged, u0=u0, u1=u1, close=close, calf_to_thigh=calf, mod=mod,
              seed=K.rs(), **kw)
-    return K.finish_skirt(o, thick)
+    # This local loft is used only by T2 and T3. T1 uses Kit.skirt.
+    openings = ("front", "rear") if close else ("rear",)
+    robeslit.cut_robe(o, K.c.ref, strength=K.roll_fold, openings=openings)
+    solid(o, thick)
+    bpy.context.view_layer.update()  # Kit.panel ray-casts this loft for overlay clearance.
+    return o
 
 
 def _armpit_fill(B, m):
@@ -257,11 +273,15 @@ def t2(K):
         wrinkle_shell(coat, 0.0022, 24.0, "z", K.rs(), mask=lambda co: 1 - sstep(np.abs(co[:, 0]), 0.20, 0.26))
         wrinkle_shell(coat, 0.0015, 85.0, "x", K.rs(), mask=lambda co: sstep(np.abs(co[:, 0]), 0.25, 0.33))
         gf = lambda z: float(np.interp(z, [0.32, 0.93, 1.05], [0.064, 0.046, 0.021]))
-        sk = _skirt(K, "coat_skirt", "sb_coat", 1.05, 0.32, gf, nv=12, folds=((5, 0.035, 0.1), (9, 0.014, 0.5)), calf=0.30, u0=0.75 + 0.03,
+        sk = _skirt(K, "coat_skirt", "sb_coat", 1.05, 0.32, gf, nv=13, folds=((5, 0.035, 0.1), (9, 0.014, 0.5)), calf=0.30, u0=0.75 + 0.03,
                     u1=1.75 - 0.03, close=False)
-        ap = K.panel("apron", "sb_apron", -0.105, 0.105, 1.07, 0.60, front=True, cls="leather", flare=0.05, thick=0.006, folds=((1.2, 0.006, 0.2),),
+        # Keep the coat's open front. Release the last 12 cm of the
+        # leather apron over it before turning the edges with Solidify.
+        ap = K.panel("apron", "sb_apron", -0.105, 0.105, 1.07, 0.60, front=True, cls="leather", flare=0.05, thick=0.0, over=[sk], folds=((1.2, 0.006, 0.2),),
                       gap=_panel_gaps(1.07, 0.60, lambda z: gf(z) + 0.0065 + 0.007 * sstep(1.03 - z, 0.0, 0.40)))
+        robeslit.cut_robe(ap, c.ref, strength=K.roll_fold, openings=("front",))
         _ride(c, ap, sk)
+        solid(ap, 0.006)
         K.belt("belt", "belt", z=1.068, width=0.050, gap=0.0305, buckle="iron")
         # bone toggles down the front of the coat
         tg = []
@@ -339,13 +359,13 @@ def t3(K):
                                   (0.425, 0.010, 0.012, 0.071, 0.064, 0.064), (0.535, 0.022, 0.012, 0.082, 0.066, 0.066)],
                n=14, nv=8, name="sleeve_l", cls="cloth", thick=0.006)
         gf = lambda z: float(np.interp(z, [0.43, 0.93, 1.05], [0.076, 0.048, 0.022]))
-        sk = _skirt(K, "vest_skirt", "sb_vestment", 1.05, 0.43, gf, nv=10, folds=((6, 0.040, 0.1), (11, 0.014, 0.5)), calf=0.5)
+        sk = _skirt(K, "vest_skirt", "sb_vestment", 1.05, 0.43, gf, nv=11, folds=((6, 0.040, 0.1), (11, 0.014, 0.5)), calf=0.5)
         # stole: two pale bands down the front with tiny soul glyphs
         gp = lambda z: 0.0215 if z > 1.08 else gf(z) + 0.0075 + 0.016 * sstep(1.03 - z, 0.0, 0.50)
         for s, nm in ((1, "l"), (-1, "r")):
             x0, x1 = (0.050, 0.112) if s > 0 else (-0.112, -0.050)
             st_ = K.panel("stole_" + nm, "sb_stole", x0, x1, 1.44, 0.47, front=True, gap=_panel_gaps(1.44, 0.47, gp), flare=0.0, point=0.03,
-                          thick=0.005, nu=5, folds=((1.0, 0.004, 0.1),))
+                          thick=0.005, nu=5, over=[sk], folds=((1.0, 0.004, 0.1),))
             _ride(c, st_, sk)
             for k, (z, shp) in enumerate(((1.290, chevron(0.011, 0.011, 0.0045)), (0.900, rhomb(0.0065, 0.013)),
                                           (0.700, hook(0.010, 0.011, 0.0042) if s > 0 else fork(0.011, 0.010, 0.0036)))):

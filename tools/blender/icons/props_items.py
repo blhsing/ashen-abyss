@@ -14,13 +14,24 @@ WPN = dict(greatsword=("hero_emberblade", False), staff=("hero_astromancer", Fal
 
 
 # ------------------------------------------------------------------------------------------------ weapons
-def finish(o, tier, col):
+def finish(o, tier, col, raster=False):
     """tier finishes on the baked hero materials: 3 = bright steel, no glow; 4 = ash-forged (black, ember seams);
     5 = ember-crowned (warm metal, strong glow in the class colour)"""
     for i, m in enumerate(o.data.materials):
         if m is None:
             continue
         nm = m.name.split("_")[0]
+        if raster and nm == 'emis':
+            import props_markers_kit as K
+            if tier == 3:
+                o.data.materials[i] = I.brass(amount=.24,rough=.36,edge=.38)
+            elif tier >= 4:
+                c = (1,.39,.055) if tier == 4 else col
+                o.data.materials[i] = K.glow(c, 1.21 if tier == 4 else 1.56)
+            else:
+                o.data.materials[i] = I.tint_material(m,"low_"+str(col),mul=(.15,)*3,
+                                                      emit=K.lin(col),emit_strength=.44)
+            continue
         if tier <= 2:
             if nm == 'emis':
                 o.data.materials[i] = I.tint_material(m, "t12", emit=col, emit_strength=0.25)
@@ -37,7 +48,7 @@ def finish(o, tier, col):
             o.data.materials[i] = I.tint_material(m, "t4", mul=(0.45, 0.42, 0.42))
 
 
-def weapon_parts(kind, tier):
+def weapon_parts(kind, tier, raster=False):
     char, has_off = WPN[kind]
     part = "wpn_%d" % min(tier, 3)
     main = I.weapon(char, part)
@@ -45,37 +56,61 @@ def weapon_parts(kind, tier):
     col = CLASS_COL[kind]
     for o in (main, off):
         if o is not None:
-            finish(o, tier, col)
+            finish(o, tier, col, raster)
     return main, off
 
 
-WIDEN = dict(greatsword=(1.75, 0.95, 0.0), staff=(2.3, 0.80, 0.006), scythe=(1.8, 0.82, 0.005), club=(1.5, 1.0, 0.0))   # widen, length, inflate
+WIDEN = dict(greatsword=(2.04, .87, .002), staff=(2.62, .75, .008), scythe=(1.97, .79, .008), club=(1.5, 1.0, 0.0))   # widen, length, inflate
 
 
-def glow_bits(kind, tier, main):
-    col = CLASS_COL[kind]
-    L = main.get("length", 1.0)
-    if tier >= 4:
-        c = EMBER if tier == 4 else col
-        I.sparks(5 if tier == 4 else 9, (L * 0.02, -0.06, L * 0.05), (L * 0.36, -0.02, L * 0.42), r=L * 0.008, col=c, seed=tier)
+def accent(kind,tier,main):
+    """Small, asymmetric magic trails behind the two families with a shared high-tier mesh."""
+    if tier < 4 or kind not in ("club","crossbow"):
+        return
+    import props_markers_kit as K
+    L = main["length"]
+    # Work in image space so an effect is always behind the object.
+    center = main.matrix_world @ Vector((0,0,L*(.31 if kind=="club" else .075)))
+    pitch = R(I.CAM_PITCH)
+    behind = Vector((0, math.cos(pitch), -math.sin(pitch)))
+    up = Vector((0,math.sin(pitch),math.cos(pitch)))
+    center += behind*L
+    if tier == 4:
+        paths = [[(-.21,.025),(-.135,.02),(-.18,-.04),(-.085,-.075),(-.085,-.13),(.04,-.19)]]
+        mat = K.glow((1,.39,.055),1.1)
+    else:
+        paths = []
+        for a,span,r in ((-62,132,.212),(122,97,.19)):
+            paths.append([(r*math.cos(R(a+span*i/20)), r*math.sin(R(a+span*i/20))) for i in range(21)])
+        mat = K.glow(CLASS_COL[kind],1.25)
+    for path in paths:
+        points = [center+L*(Vector((x,0,0))+up*z) for x,z in path]
+        widths = [L*(.001+.010*math.sin(math.pi*i/(len(path)-1))) for i in range(len(path))]
+        trail = I.tube(points,widths,8,mat,"soul trail")
+        trail.visible_shadow = trail.visible_diffuse = trail.visible_glossy = False
 
 
 def build_weapon(kind, tier):
-    main, off = weapon_parts(kind, tier)
+    main, off = weapon_parts(kind, tier, raster=True)
+    if main is None:
+        raise ValueError('missing hero icon mesh for %s tier %d' % (kind,tier))
     L = main.get("length", 1.0)
     if kind in WIDEN:
         w, zs, inf = WIDEN[kind]
         if inf:
             I.inflate(main, inf)
+        if kind == "club" and tier > 3:
+            w, zs = (1.85,.94) if tier == 4 else (2.08,.90)
         I.place(main, rot=(-8, 42, 0), scale=(w, w, zs))
     elif kind == "crossbow":
         I.inflate(main, 0.007)
-        I.place(main, rot=(-14, 40, 0))
+        I.place(main, rot=(-14, (40,40,40,30,49)[tier-1], 0))
         if off is not None:
             bpy.data.objects.remove(off, do_unlink=True)
     elif kind == "swordshield":
-        sl = off.get("length", 1.0)
-        I.place(off, loc=(-L * 0.05, 0.06, 0), rot=(-8, -10, 0))
+        sl = off.get("length", 1.0) if off is not None else L*.65
+        if off is not None:
+            I.place(off, loc=(-L * 0.05, 0.06, 0), rot=(-8, -10, 0))
         k = sl * 1.3 / L
         I.place(main, loc=(sl * 0.16, -0.12, 0), rot=(-6, 38, 0), scale=(k * 1.5, k * 1.5, k))
     elif kind == "gauntlet":
@@ -89,8 +124,8 @@ def build_weapon(kind, tier):
         k = bl * 1.45 / L
         I.place(main, loc=(bl * 0.30, -0.12, 0), rot=(-6, 44, 0), scale=(k * 1.6, k * 1.6, k))
     bpy.context.view_layer.update()
-    glow_bits(kind, tier, main)
-    return dict(fill=0.84)
+    accent(kind, tier, main)
+    return dict(fill=.77, samples=56)
 
 
 for _k in WPN:
@@ -124,19 +159,36 @@ def helm_shell(mat, h=0.135, r=0.108, thick=0.004, low=-0.035):
 @icon("helm_3")
 def helm_3():
     """守望者頭盔: steel sallet with a riveted brow band, a visor with an eye slit and a low crest"""
-    st = I.steel(); br = I.brass()
-    parts = [helm_shell(st, low=0.002)]
-    parts.append(_dark_inside(0.100, (0, 0, -0.01), (1, 1, 1.05)))
-    brow = I.lathe([(0.111, 0.004), (0.114, 0.012), (0.114, 0.030), (0.111, 0.038)], 48, br, "brow"); I.solid(brow, 0.003); parts.append(brow)
-    # visor: lower face guard (front 170 degrees) leaving an eye slit under the brow band
-    vis = I.lathe([(0.112, -0.020), (0.116, -0.045), (0.112, -0.085), (0.098, -0.118), (0.080, -0.128)], 36, st, "visor", arc=170.0)
-    I.solid(vis, 0.004); vis.rotation_euler = (0, 0, R(185)); parts.append(vis)
-    # neck guard at the back
-    tail = I.lathe([(0.110, -0.030), (0.118, -0.070), (0.135, -0.105)], 36, st, "tail", arc=190.0)
-    I.solid(tail, 0.004); tail.rotation_euler = (0, 0, R(-5)); parts.append(tail)
-    crest = I.tube(I.arc_pts(0.112, 20, 160, 20, plane='YZ', c=(0, 0, 0.02)), 0.007, 8, br, "crest"); parts.append(crest)
-    parts += _rivets(14, 0.116, 0.021, st, 0.0042)
-    parts += _rivets(5, 0.117, -0.062, br, 0.004, 215, 325)
+    from props_armor import Shell, inside, steel3
+    st = steel3(rough=.38, edge=.42)
+    br = I.brass(amount=.39)
+    parts = [helm_shell(st, thick=.007, low=.002), inside(.098,(0,0,-.006))]
+    brow = Shell([(.002,.111,.116),(.009,.116,.12),(.028,.115,.118),(.035,.11,.112)])
+    parts += [brow.mesh(br,56,thick=.006), brow.ring(.006,.0028,st)]
+    parts += brow.rivets(.02,14,st,.004,off=.0015)
+    # Project the face below the sight slit, with a folded breathing ridge.
+    V = Shell([(-.129,.084,.09),(-.112,.098,.107),(-.071,.113,.127),
+               (-.032,.117,.124),(-.019,.114,.119)],
+              bump=lambda a,z: .022*max(0,1-abs(a)/65)**2)
+    parts += [V.mesh(st,48,thick=.0065,a0=-95,a1=95),
+              V.ring(-.02,.0032,br,.001,-95,95),
+              V.ring(-.126,.004,st,0,-95,95),
+              V.line([(0,-.12),(0,-.022)],.0032,st,.001)]
+    for side in (-1,1):
+        # Inset dark vent mouths with raised punched rims.
+        for j in range(4):
+            a = side*(15+10*j)
+            z = -.099 + .006*j
+            parts.append(V.line([(a,z),(a,z+.032)],.0048,br,.0003))
+            parts.append(V.line([(a,z+.002),(a,z+.030)],.00345,I.leather((.009,.006,.004)),.003))
+        hinge = I.cone(.017,.015,.015,br,"pivot")
+        I.place(hinge,(side*.107,0,-.019),(0,side*90,0))
+        parts += [hinge, I.place(I.ball(.0075,st),(side*.122,0,-.019))]
+        parts.append(I.place(I.box(.007,.023,.036,st,"lug",.002),(side*.112,0,-.002)))
+    tail = Shell([(-.122,.133,.165,.023),(-.087,.119,.134,.011),(.008,.109,.112)])
+    parts += [tail.mesh(st,40,thick=.007,a0=87,a1=273),tail.ring(-.121,.004,br,0,87,273)]
+    parts.append(I.tube([(0,-.104,.035),(0,-.092,.078),(0,-.07,.113),
+                         (0,0,.139),(0,.07,.113),(0,.1,.065)],.0075,10,br,"comb"))
     g = I.group(parts); I.place(g, rot=(0, 0, 32))
     return dict(fill=0.80)
 
@@ -171,22 +223,34 @@ def pauldron(mat, side=1, r=0.085, z=0.335, x=0.205, lames=3, trim=None):
 @icon("chest_4")
 def chest_4():
     """灰鑄板甲: ash-forged black cuirass, layered pauldrons, ember light in the seams"""
-    ash = I.ashplate(); seam = I.emit(EMBER, 4.0)
-    parts = [torso(ash), _dark_inside(0.07, (0, 0.004, 0.40), (1, 1, 0.5))]
-    for s in (-1, 1):
-        parts += pauldron(ash, s, trim=I.iron())
-    # breast ridge + glowing seams
-    parts.append(I.tube([(0, -0.139, 0.10), (0, -0.146, 0.20), (0, -0.136, 0.30), (0, -0.108, 0.36)], 0.0075, 8, ash, "ridge"))
-    for s in (-1, 1):
-        parts.append(I.tube([(s * 0.012, -0.141, 0.11), (s * 0.016, -0.149, 0.20), (s * 0.014, -0.139, 0.30)], 0.0022, 6, seam, "seam"))
-        parts.append(I.tube([(s * 0.03, -0.128, 0.345), (s * 0.10, -0.108, 0.325), (s * 0.165, -0.06, 0.30)], 0.0022, 6, seam, "seam2"))
-    # fauld: two hoops of plate under the waist
+    from props_armor import Shell, pauldron as shoulder, inside, seam, buckle, on
+    ash = I.ashplate(color=(.062,.064,.075), edge=.42, rough=.415)
+    edge = I.steel(amount=.36,color=(.18,.16,.14),rough=.44)
+    fire = seam(1.24)
+    S = Shell([(0,.148,.109),(.095,.158,.116),(.21,.187,.134,-.006),
+               (.30,.191,.124,-.004),(.366,.15,.099),(.405,.086,.078),(.426,.075,.07)],
+              power=2.45, bump=lambda a,z:.011*max(0,1-abs(a)/38)**2)
+    parts = [S.mesh(ash,64,thick=.009), inside(.069,(0,0,.399),(1,1,.5)),
+             S.ring(.425,.006,edge), S.band(.398,.422,edge,.002,.007),
+             S.line([(0,.038),(0,.39)],.008,edge,.001)]
+    for side in (-1,1):
+        parts += shoulder(ash,side,trim=edge,thick=.008)
+        path = [(side*a,z) for a,z in ((3,.073),(5,.192),(5,.274),(23,.319),(58,.344))]
+        parts += [S.line(path,.008,edge,.001), S.line(path,.0036,fire,.007)]
+        parts.append(S.line([(side*58,.31),(side*32,.245),(side*13,.154)],.005,edge,.001))
+        for a,z in ((58,.306),(32,.245),(13,.154)):
+            parts.append(I.place(I.ball(.005,edge),S.pt(side*a,z,.006)))
     for k in range(2):
-        f = I.lathe([(0.152 + 0.012 * k, 0.0 - 0.045 * k), (0.166 + 0.014 * k, -0.05 - 0.045 * k)], 40, ash, "fauld"); I.solid(f, 0.004)
-        f.scale = (1.0, 0.74, 1.0); parts.append(f)
-    belt = I.lathe([(0.153, -0.004), (0.157, 0.004), (0.157, 0.022), (0.153, 0.03)], 40, I.leather(), "belt"); belt.scale = (1.0, 0.735, 1.0); parts.append(belt)
-    parts.append(I.ball(0.017, I.ember(EMBER, 4, 60, 0.3), "core", 3, (1, 0.5, 1)))
-    parts[-1].location = (0, -0.143, 0.235)
+        z = -.048*k
+        F = Shell([(z-.058,.17+.014*k,.126+.011*k),(z,.151+.012*k,.113+.009*k)],power=2.4)
+        parts += [F.mesh(ash,48,thick=.008),F.ring(z-.056,.0045,edge)]
+        parts += F.rivets(z-.044,12,edge,.004,off=.001)
+    parts += [S.band(.002,.041,I.leather(),.006,.006),
+              on(S,buckle(edge,.043,.037,.004),0,.021,.011)]
+    parts += S.rivets(.02,14,edge,.004,off=.007)
+    p = S.pt(0,.246,.013)
+    parts.append(I.place(I.torus(.020,.006,edge),p,(90,0,0)))
+    parts.append(I.place(I.shard(.019,I.ember((1,.11,.01),1.8,78,.28),"coal",7,24),p))
     g = I.group(parts); I.place(g, rot=(0, 0, 26))
     return dict(fill=0.82)
 
@@ -219,17 +283,33 @@ def ring_pose(parts, tilt=62, yaw=28):
 @icon("ring_4")
 def ring_4():
     """燼晶指環: gold hoop, claw setting, a glowing ember crystal"""
-    gd = I.gold()
-    parts = [band(gd, 0.0105, 0.0019)]
-    # bezel on the +X side of the hoop (hoop lies in XY): build along local Z then lay it outward
-    bez = [I.cone(0.0032, 0.0046, 0.004, gd, "bezel", 20)] + claws(gd, 6, 0.0046, 0.0062, 0.003)
-    st = I.crystal(0.0041, 0.0115, 6, 0.42, I.gem((1.0, 0.36, 0.06), 1.8, glow=1.2), "stone", base_tip=0.3)
-    st.location = (0, 0, 0.0025)
-    b = I.group(bez + [st]); I.place(b, loc=(0, -0.0118, 0), rot=(90, 0, 0))
-    for s in (-1, 1):
-        parts.append(I.ball(0.0019, gd, "shoulder", 2)); parts[-1].location = (s * 0.0052, -0.0102, 0)
-    g = I.group(parts + [b]); I.place(g, rot=(-62, 0, 24))
-    return dict(fill=0.78)
+    from props_armor_jewel import wide_band
+    from props_gems import jewel, cards
+    gd, iron = I.gold(amount=.38, rough=.37), I.ashplate(edge=.43)
+    parts = [wide_band(iron,.0105,.0032,.0023,.00054)]
+    for z in (-.0031,.0031):
+        parts.append(I.place(I.torus(.01145,.00063,gd), (0,0,z)))
+    for j in range(19):
+        a = R(-49+278*j/18)
+        p = (.0121*math.cos(a),.0121*math.sin(a),0)
+        parts.append(I.place(I.box(.0011,.002,.002,gd,"stud",.0002),p,(45,0,math.degrees(a))))
+    bez = [I.lathe([(0,0),(.0032,0),(.0053,.0028),(.0054,.0038),(.0044,.0041),
+                    (.002,.0018),(0,.0018)],32,gd,"basket")]
+    bez += claws(gd,6,.00515,.0051,.0019,.00065)
+    st = I.crystal(.00455,.0104,6,.39,jewel((1,.17,.014),1.78,.019,.02,.134),
+                   "fire opal",base_tip=.24)
+    st.location = (0,0,.00185)
+    b = I.group(bez + [st])
+    I.place(b,loc=(0,-.01155,0),rot=(90,0,0))
+    for s in (-1,1):
+        parts.append(I.tube([(s*.008,-.008,0),(s*.0054,-.0113,0),(s*.003,-.014,0)],
+                            [.0015,.0025,.0016],12,gd,"shoulder"))
+    I.place(I.group(parts+[b]),rot=(-55,0,27))
+    cards((0,0,.08),.24)  # metal and assembly are enlarged 14x before the shot
+    return dict(fill=.78,samples=112)
+
+
+# Legacy point-set helpers for the other prop builders.
 
 
 # ------------------------------------------------------------------------------------------------ gems
@@ -257,57 +337,3 @@ def cut_step(rx=0.012, ry=0.009, crown=0.3, pav=0.7, corner=0.25):
             for sy in (-1, 1):
                 pts.append((sx * (x - c), sy * y, rx * z)); pts.append((sx * x, sy * (y - c), rx * z))
     return pts
-
-
-def build_gem(kind, tier):
-    col = GEM_COL[kind]
-    glow = (0.0, 0.15, 0.7)[tier - 1]
-    m = I.gem(col, 1.72, glow=glow, rough=(0.22, 0.0, 0.0)[tier - 1])
-    if tier == 1:           # chipped: a rough broken shard
-        o = I.shard(0.011, m, "gem", seed=hash(kind) % 97 + 3, n=11, squash=(1.0, 0.8, 1.25))
-        I.place(o, rot=(20, 15, 30))
-    else:
-        if kind == "ruby":
-            pts = cut_round(0.012, 8)
-        elif kind == "sapphire":
-            pts = cut_round(0.012, 6, table=0.5, crown=0.42, pav=0.9)
-        elif kind == "topaz":
-            pts = cut_round(0.0125, 3, table=0.5, crown=0.34, pav=0.7)
-        elif kind == "emerald":
-            pts = cut_step(0.0125, 0.0095)
-        else:
-            pts = cut_round(0.012, 4, table=0.42, crown=0.4, pav=1.05)
-        o = I.hull(pts, m, "gem")
-        if kind == "amethyst":
-            o.scale = (0.72, 1.25, 1.0)
-        I.place(o, rot=(58, 0, 22 if kind != "emerald" else 35))
-        if tier == 3:
-            o.scale = tuple(s * 1.0 for s in o.scale)
-            I.sparks(7, (-0.014, -0.012, -0.012), (0.014, -0.004, 0.014), r=0.0006, col=tuple(min(1.0, c + 0.4) for c in col), seed=5, strength=9)
-    return dict(fill=(0.62, 0.74, 0.84)[tier - 1], samples=64)
-
-
-for _k in ("ruby", "sapphire", "topaz", "emerald", "amethyst"):
-    for _t in (1, 2, 3):
-        reg("gem_%s_%d" % (_k, _t), "item", (lambda k=_k, t=_t: build_gem(k, t)))
-
-
-def build_skull(tier):
-    """亡者顱骨: the skull of the game's own skeleton soldier (mon_skeleton); 1 stained and dull, 2 clean, 3 eyes alight"""
-    o = I.head_of("mon_skeleton")
-    for i, m in enumerate(o.data.materials):
-        if m is None:
-            continue
-        if 'emis' in m.name:
-            o.data.materials[i] = I.tint_material(m, "sk%d" % tier, emit=(0.55, 1.0, 0.7) if tier == 3 else (0.0, 0.0, 0.0), emit_strength=(0.0, 0.0, 5.0)[tier - 1])
-        elif tier == 1:
-            o.data.materials[i] = I.tint_material(m, "sk1", mul=(0.50, 0.44, 0.38), rough_add=0.1)
-    I.place(o, rot=(0, 0, 28 if tier != 1 else -24))
-    bpy.context.view_layer.update()
-    if tier == 3:
-        I.sparks(7, (-0.10, -0.14, -0.06), (0.12, -0.10, 0.12), r=0.004, col=(0.6, 1.0, 0.75), seed=9)
-    return dict(fill=(0.66, 0.76, 0.86)[tier - 1])
-
-
-for _t in (1, 2, 3):
-    reg("gem_skull_%d" % _t, "item", (lambda t=_t: build_skull(t)))

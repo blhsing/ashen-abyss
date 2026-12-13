@@ -195,7 +195,7 @@ def lantern_yoke(w, src, H, grip_src="grip"):
                   [0.0056, 0.0056, 0.0050, 0.0046, 0.0044], n=6, flat=1.0), src, sharp=50)
 
 
-def lantern_body(w, frame_src, r=0.046, h=0.140, n=6, roof=1.0, flame=1.0, M=None, wax="wax", fl="flame", ring=0.012, panes=None,
+def lantern_body(w, frame_src, r=0.046, h=0.140, n=6, roof=1.0, flame=1.0, M=None, wax="wax", fl="flame", ring=0.012, panes='glass_horn',
                  finial=True):
     """caged lantern in lantern space (hang point at the origin, body towards -Z)"""
     M = np.eye(4) if M is None else M
@@ -222,23 +222,20 @@ def lantern_body(w, frame_src, r=0.046, h=0.140, n=6, roof=1.0, flame=1.0, M=Non
         P.append((g_lathe([(0.0, zb - 0.020), (r * 0.20, zb - 0.026), (r * 0.10, zb - 0.036), (0.0, zb - 0.046)], n=6), frame_src, dict(sharp=40)))
     if wax:
         P.append((g_lathe([(0.0, zb + 0.004), (r * 0.32, zb + 0.004), (r * 0.30, zb + h * 0.22), (r * 0.12, zb + h * 0.24), (0.0, zb + h * 0.235)], n=8), wax, dict(sharp=50)))
+    from prop_shapes import plume, panes as glazing
     if flame > 0:
-        f0 = zb + h * 0.24
-        fr, fh = r * 0.46 * flame, h * 0.56 * flame
-        P.append((g_lathe([(0.0, f0 - 0.002), (fr * 0.70, f0 + fh * 0.14), (fr, f0 + fh * 0.34), (fr * 0.60, f0 + fh * 0.68), (0.0, f0 + fh)], n=8), fl, dict(sharp=180)))
+        f0 = zb + h * (.236 if wax else .14)
+        fr, fh = r * .56 * flame, h * .615 * flame
+        if wax:
+            P.append((cyl(.0018, f0-.004, f0+.009, 7), "cord_dark", dict(sharp=60)))
+        for core in (True, False):
+            mesh = geo(*plume(fr, fh, n*.77, core))
+            # Keep the hot center and the lower-energy mantle independently addressable.
+            kw = dict(sharp=180, heat=.94) if core else dict(sharp=180, layer="mantle")
+            P.append((gxf(mesh, T(0, 0, f0)), fl, kw))
     if panes:
-        pn = []
-        for i in range(n):
-            if i % 2:
-                continue
-            a0, a1 = TAU * (i + 0.5) / n, TAU * (i + 1.5) / n
-            p0 = np.array((r * 0.97 * math.cos(a0), r * 0.97 * math.sin(a0)))
-            p1 = np.array((r * 0.97 * math.cos(a1), r * 0.97 * math.sin(a1)))
-            c = (p0 + p1) / 2
-            d = c / np.linalg.norm(c)
-            Mx = frame((c[0], c[1], (zt + zb) / 2), (0, 0, 1), (d[0], d[1], 0))
-            pn.append(gxf(g_box(float(np.linalg.norm(p1 - p0)) * 0.92, 0.0024, h * 0.96), Mx))
-        P.append((gjoin(*pn), panes, dict(sharp=40)))
+        v, faces, uv = glazing(r, h, n, zb)
+        P.append((geo(v, faces), panes, dict(sharp=25, recalc=False, layer="glass", layer_uv=uv)))
     for (g_, src, kw) in P:
         w(gxf(g_, M), src, **kw)
     return zb
@@ -248,7 +245,7 @@ def lantern_body(w, frame_src, r=0.046, h=0.140, n=6, roof=1.0, flame=1.0, M=Non
       sheet=dict(pre_rot=(0, 70, 0), icon_roll=0.0))
 def lantern(w, v):
     if v == 2:
-        # watchman's lantern: six-sided open brass cage, vented roof, candle and flame, leather-bound yoke
+        # watchman's lantern: six-sided glazed brass cage, vented roof, candle and flame, leather-bound yoke
         H = np.array((0.094, 0.0, -0.034))
         lantern_yoke(w, "brass", H)
         lantern_body(w, "brass", r=0.046, h=0.138, n=6, M=T(*H) @ HANG)

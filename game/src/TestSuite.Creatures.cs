@@ -173,13 +173,13 @@ public sealed partial class TestSuite
             // the hit reaction: a blow big enough to flinch (life restored after); the flinch rule skips monsters that are
             // mid-attack, so after three tries the clip is asked for directly (proves the file's Hit clip is reachable)
             string hitClip = "-", hitHow = "flinch";
-            bool hitOk = false;
+            bool hitOk = false, jolted = false;
             for (int tries = 0; tries < 3 && !hitOk && GodotObject.IsInstanceValid(m) && !m.Dead; tries++)
             {
                 yield return 1.0f;
                 float life = m.Life;
                 m.TakeHit(new Hit { Source = p, Amount = Mathf.Min(m.MaxLife * 0.5f, m.MaxLife * 0.06f * Mathf.Max(1f, def.Poise)), Dir = (m.Pos2 - p.Pos2).Normalized() });
-                for (int i = 0; i < 4; i++) { yield return 0.05f; string c = Clip(m); seen.Add(c); if (c == "Hit") { hitOk = true; hitClip = c; } else if (hitClip == "-") hitClip = c; }
+                for (int i = 0; i < 4; i++) { yield return 0.05f; if (GodotObject.IsInstanceValid(m) && m.Model.Recoiling) jolted = true; string c = Clip(m); seen.Add(c); if (c == "Hit") { hitOk = true; hitClip = c; } else if (hitClip == "-") hitClip = c; }
                 if (GodotObject.IsInstanceValid(m) && !m.Dead) m.Life = Mathf.Max(life, m.MaxLife * 0.5f);
             }
             // death
@@ -200,7 +200,7 @@ public sealed partial class TestSuite
             {
                 // the AI never let it flinch (turrets, swarms, burrowers re-assert their own clip at once): does the file's Hit
                 // clip play when asked for, on the AI-less copy?
-                hitHow = "copy only (no flinch in play)";
+                hitHow = jolted ? "recoil jolt in play + clip on copy" : "copy only (NO reaction in play)";
                 corpse.Play("Hit_Chest", 1f, 0f, true);
                 yield return 0.1f;
                 string c = corpse.Anim.CurrentAnimation.ToString();

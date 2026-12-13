@@ -51,6 +51,8 @@ def workdir():
 
 
 def sheet_prompt(job):
+    if job.get("grid") == 1:
+        return "$imagegen Generate exactly one square image and do nothing else (no files, no shell commands). " + job["prompt"]
     s = job["subjects"]
     g = int(job.get("grid", 3))
     rows = []

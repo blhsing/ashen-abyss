@@ -112,6 +112,24 @@ def save(a, cat, iid):
 
 
 # ------------------------------------------------------------------------------------------------ Blender renders
+def prop_master(a, iid):
+    """Fit solid pixels first, so bloom can use the transparent margin without changing scale."""
+    a = fit(a, 256, thr=.50)
+    weapon = iid.startswith("wpn_")
+    a = grade(bloom(a, thresh=.88, radius=.017, gain=.33 if weapon else .42),
+              contrast=1.04, sat=1.025, lift=.026 if weapon else .0)
+    if weapon:
+        alpha = a[:, :, 3:4]
+        halo = blur(alpha[:, :, 0], 7.0)[:, :, None] * .34 * (1-alpha)
+        rgb = a[:, :, :3]*alpha + halo*np.array([.42,.48,.57], dtype=np.float32)
+        a[:, :, :3] = rgb / np.maximum(alpha+halo, 1e-5)
+        a[:, :, 3:4] = alpha+halo
+    # Fade the last 4 px to zero even on a broad, bright facet.
+    y, x = np.indices(a.shape[:2])
+    a[:, :, 3] *= np.clip(np.minimum.reduce([x,y,255-x,255-y])*.25,0,1)
+    return to_im(sharpen(a,.26))
+
+
 def do_render(sel):
     n = 0
     for p in sorted(glob.glob(os.path.join(RAW, "*", "*.png"))):
@@ -119,6 +137,17 @@ def do_render(sel):
         if sel and not (cat in sel or iid in sel or any(s.endswith("*") and iid.startswith(s[:-1]) for s in sel)):
             continue
         a = to_f(Image.open(p))
+        if ((cat == "item" and (iid.startswith(("wpn_", "gem_", "ring_", "amulet_")) or
+                               iid in {"helm_3","chest_4","gloves_4","gloves_5","boots_2","u_snuffer","u_candle"}))
+                or (cat, iid) == ("misc", "potion")):
+            if a[:, :, 3].max() <= .5:
+                print("post: no solid subject, skipping", p)
+                continue
+            d = os.path.join(OUT,cat)
+            os.makedirs(d,exist_ok=True)
+            prop_master(a, iid).save(os.path.join(d,iid+".png"), optimize=True)
+            n += 1
+            continue
         a = grade(bloom(a))
         if cat in OUTLINED:
             a = outline(a)
@@ -214,7 +243,7 @@ def do_sheets(sel):
             continue
         rgb = np.asarray(Image.open(png).convert("RGB"), dtype=np.float32) / 255.0
         grid = int(meta.get("grid", 3))
-        cells = slice_sheet(rgb, grid)
+        cells = {0: rgb} if grid == 1 else slice_sheet(rgb, grid)
         for k, cid in enumerate(meta["cells"]):
             if not cid:
                 continue

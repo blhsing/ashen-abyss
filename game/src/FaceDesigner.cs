@@ -768,6 +768,18 @@ public partial class FaceDesigner : Control
         foreach (var o in FaceManifest.Overlays.Where(o => o.For(Sex)))
         {
             var row = MenuKit.HBox(10);
+            // ART-CHAR's picture of the mark on a face, so the row shows what the slider paints
+            if (!string.IsNullOrEmpty(o.Thumb) && ResourceLoader.Exists(o.Thumb))
+            {
+                var pic = new TextureRect
+                {
+                    Texture = GD.Load<Texture2D>(o.Thumb), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                    StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = MouseFilterEnum.Ignore,
+                    SizeFlagsVertical = SizeFlags.ShrinkCenter, TooltipText = o.Name,
+                };
+                UiTheme.MinSize(pic, 64, 64);
+                row.AddChild(pic);
+            }
             var name = MenuKit.Text(o.Name, Fs(22), MenuKit.Ivory, MenuKit.UiFont);
             UiTheme.MinSize(name, 160, 0);
             row.AddChild(name);

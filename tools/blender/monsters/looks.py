@@ -1027,6 +1027,9 @@ def make_look_material(name, kind, params):
     if kind in ENHANCE:
         ENHANCE[kind](N, params, r)
     r = finish(N, kind, params, r)
+    if kind == 'rock' and 'panel' in params:
+        from effigy_script import carve
+        carve(N, params, r, DIST)
     P = N.new('ShaderNodeBsdfPrincipled'); P.name = 'P'
     N.set(P.inputs['Base Color'], r['color'])
     N.set(P.inputs['Roughness'], r['rough'])
@@ -1040,7 +1043,7 @@ def make_look_material(name, kind, params):
         N.set(P.inputs['Normal'], b.outputs[0])
     em = r.get('emit')
     if em:
-        N.set(P.inputs['Emission Color'], em[0])
+        N.set(P.inputs['Emission Color'], r.get('emission_rgb', em[0]))
         P.inputs['Emission Strength'].default_value = em[1]
         mat['mon_emit'] = [float(em[0][0]), float(em[0][1]), float(em[0][2]), float(em[1])]
     out = N.new('ShaderNodeOutputMaterial'); out.name = 'OUT'
@@ -1056,7 +1059,10 @@ def make_look_material(name, kind, params):
     # emission pass: emission COLOUR x pattern (black on non-emissive looks). The game shader adds the emission
     # texture to the emission colour and expects the texture to carry the colour (white emissiveFactor).
     ee = N.new('ShaderNodeEmission'); ee.name = 'E_EMI'
-    N.set(ee.inputs[0], N.mul(em[0], r.get('emask', 1.0)) if em else (0.0, 0.0, 0.0))
+    if 'emission_rgb' in r:
+        N.set(ee.inputs[0], r['emission_rgb'])
+    else:
+        N.set(ee.inputs[0], N.mul(em[0], r.get('emask', 1.0)) if em else (0.0, 0.0, 0.0))
     # stage-1 geometry masks: R = wide AO, G = tight AO, B = "inside" AO (convex edges, thin parts)
     def ao(dist, inside, local, samples=12):
         a = N.new('ShaderNodeAmbientOcclusion', samples=samples, inside=inside, only_local=local)
@@ -1308,6 +1314,10 @@ def bake_and_assign(C, objs, size=2048, ao_strength=0.5, mask_size=1024):
     if has_em:
         e = _np(imgs['emi'])[:, :, :3]                      # sRGB-encoded emission colour x pattern, black elsewhere
         if e.max() > 0.02:
+            T['em'] = _save_jpg(C.id + "_em", e, False, 90)
+        elif any('panel' in d['params'] for d in C.looks.values()):
+            # An empty mask must never turn an entire limestone return incandescent.
+            M.log("WARNING: inscription bake empty, suppressing unmasked emission")
             T['em'] = _save_jpg(C.id + "_em", e, False, 90)
     for im in imgs.values():
         bpy.data.images.remove(im)
