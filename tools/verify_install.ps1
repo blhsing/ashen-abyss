@@ -1,6 +1,6 @@
 # Launches the INSTALLED game once with test switches (private save slot 95, muted, bot, PrtSc at 12 s, quits at 25 s)
 # and reports what its log says about the window, the screenshot and the save. Read-only apart from that test slot.
-$exe = Join-Path $env:LOCALAPPDATA 'Programs\AshenAbyss\AshenAbyss.exe'
+$exe = Join-Path $env:USERPROFILE 'Games\AshenAbyss\AshenAbyss.exe'
 $logDir = Join-Path $env:APPDATA 'AshenAbyss\logs'
 $pics = Join-Path ([Environment]::GetFolderPath('MyPictures')) 'AshenAbyss'
 $before = Get-Date
