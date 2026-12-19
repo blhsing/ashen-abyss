@@ -1035,8 +1035,9 @@ public static class Fx
 
     /// <summary>
     /// The swirl of a portal. <paramref name="onGround"/>: the node's origin is the ground under it (the swirl stands
-    /// on it, 2 × radius wide and 2.5 × radius tall, with a pool of light at its foot) — attach it at ground level.
-    /// Otherwise the swirl is centred on the origin and has no pool (a small vortex held in the air).
+    /// on it, 2 × radius wide and 2.5 × radius tall) — attach it at ground level. No ring or pool is drawn beneath
+    /// it (the user found the circle redundant, 2026-12-19). Otherwise the swirl is centred on the origin
+    /// (a small vortex held in the air).
     /// </summary>
     public static Node3D Portal(Color c, float radius, bool onGround)
     {
@@ -1059,14 +1060,6 @@ public static class Fx
             var grow = NewAnim(FnGrow, disc, 0.5f);
             grow.V0 = full; grow.Always = true;
 
-            if (onGround)
-            {
-                var pool = MeshNode(_quad, _mZone);
-                pool.Scale = new Vector3(radius * 1.15f, 1f, radius * 1.15f);
-                pool.Position = new Vector3(0f, 0.05f, 0f);
-                Set(pool, PTint, c); Set(pool, PEdge, c); Set(pool, PFade, 0.42f); Set(pool, PHostile, 0f); Set(pool, PSeed, Rng.F()); Set(pool, PRadius, radius * 1.15f); Set(pool, PKind, 6f);
-                root.AddChild(pool);
-            }
 
             var motes = Loop(PortalPm(c, radius), Look.Dot, Mathf.Clamp((int)(10f + radius * 8f), 10, 30), 1.3f, radius + 3f);
             motes.Position = new Vector3(0f, 0.1f, 0f);

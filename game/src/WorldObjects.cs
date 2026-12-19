@@ -672,8 +672,7 @@ public static class WorldObjects
     {
         var it = Make("portal", pos, label, Palette.Gold, 2.8f, 2.9f);
         it.Sub = sub ?? "";
-        Part(it, TorusM, Glow(c, 2f), new Vector3(0, 0.08f, 0), new Vector3(1.3f, 1f, 1.3f), default, false);
-        Attach(it, Fx.Portal(c, 1.2f), new Vector3(0, BuiltGateways ? 0.02f : 1.4f, 0));       // [gfx 0.3, item 11] on the ground inside its ring (it hung 1.4 m above it)
+        Attach(it, Fx.Portal(c, 1.2f), new Vector3(0, BuiltGateways ? 0.02f : 1.4f, 0));       // the swirl alone, no ring beneath it (2026-12-19)
         Light(it, c, 1.3f, 7f, 1.6f);
         if (it.IsInsideTree())
         {
