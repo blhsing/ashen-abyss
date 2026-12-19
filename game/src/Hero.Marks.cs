@@ -136,6 +136,7 @@ public sealed class BagFilter
     public bool NewOnly;
     public string Preset;               // the preset these settings came from (null when hand-made)
     public bool Forgeable;              // [golem] 可鑄造魔像: metal items the iron golem can be forged from now (GolemForge.Refusal)
+    public bool All;                    // the 全部 preset: matches everything, but still counts as an active filter
 
     public static readonly (string name, ItemKind kind)[] Kinds =
     {
@@ -148,16 +149,17 @@ public sealed class BagFilter
     public static string BelowName(int i) => i == 0 ? "強度：不限" : i == 1 ? "低於目前等級" : $"強度低於 {PowerSteps[i - 2]}";
     public static int BelowCount => 2 + PowerSteps.Length;
 
-    public bool Active => Rarities.Any(x => x) || Kind >= 0 || Usable != 0 || Verdict != 0 || Below != 0 || Affix != Stat.Count || NewOnly || Forgeable;
+    public bool Active => All || Rarities.Any(x => x) || Kind >= 0 || Usable != 0 || Verdict != 0 || Below != 0 || Affix != Stat.Count || NewOnly || Forgeable;
 
     public void Clear()
     {
-        Array.Clear(Rarities); Kind = -1; Usable = 0; Verdict = 0; Below = 0; Affix = Stat.Count; NewOnly = false; Forgeable = false; Preset = null;
+        Array.Clear(Rarities); Kind = -1; Usable = 0; Verdict = 0; Below = 0; Affix = Stat.Count; NewOnly = false; Forgeable = false; All = false; Preset = null;
     }
 
     public bool Matches(Hero h, Item it, Func<Item, bool> isNew = null)
     {
         if (it == null) return false;
+        if (All) return true;
         if (Rarities.Any(x => x) && !Rarities[Math.Clamp((int)it.Rarity, 0, 4)]) return false;
         if (Kind >= 0 && it.Kind != Kinds[Kind].kind) return false;
         if (Usable == 1 && !h.UsableByClass(it)) return false;
@@ -178,7 +180,8 @@ public sealed class BagFilter
         return true;
     }
 
-    /// <summary>Applies a preset: "nonupgrade" 全部非升級, "lowcommon" 低於目前等級的普通與魔法, "otherclass" 非本職業.</summary>
+    /// <summary>Applies a preset: "nonupgrade" 全部非升級, "lowcommon" 低於目前等級的普通與魔法, "otherclass" 非本職業,
+    /// "commonmagic" 普通與魔法, "rarebelow" 稀有以下, "belowlevel" 低於目前等級, "all" 全部.</summary>
     public void ApplyPreset(string id)
     {
         Clear();
@@ -188,12 +191,16 @@ public sealed class BagFilter
             case "lowcommon": Rarities[(int)Rarity.Common] = true; Rarities[(int)Rarity.Magic] = true; Below = 1; break;
             case "otherclass": Usable = 2; break;
             case "forgeable": Forgeable = true; break;          // [golem] Soulbinder only (InventoryUi shows it for that class)
+            case "commonmagic": Rarities[(int)Rarity.Common] = true; Rarities[(int)Rarity.Magic] = true; break;
+            case "rarebelow": Rarities[(int)Rarity.Common] = true; Rarities[(int)Rarity.Magic] = true; Rarities[(int)Rarity.Rare] = true; break;
+            case "belowlevel": Below = 1; break;
+            case "all": All = true; break;
             default: return;
         }
         Preset = id;
     }
 
-    public static readonly (string id, string name)[] Presets = { ("nonupgrade", "全部非升級"), ("lowcommon", "低於目前等級的普通與魔法"), ("otherclass", "非本職業"), ("forgeable", "可鑄造魔像") };
+    public static readonly (string id, string name)[] Presets = { ("nonupgrade", "全部非升級"), ("lowcommon", "低於目前等級的普通與魔法"), ("commonmagic", "普通與魔法"), ("rarebelow", "稀有以下"), ("belowlevel", "低於目前等級"), ("otherclass", "非本職業"), ("all", "全部"), ("forgeable", "可鑄造魔像") };
 
     /// <summary>The bag items the filter shows (locked ones included; the bulk actions skip them).</summary>
     public List<Item> Pick(Hero h, Func<Item, bool> isNew = null) => h.D.Bag.Where(i => Matches(h, i, isNew)).ToList();

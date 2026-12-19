@@ -308,6 +308,17 @@ public sealed partial class TestSuite
         var nonUp = f.Pick(h);
         Check(!nonUp.Contains(gem) && nonUp.All(i => h.Judge(i) != GearVerdict.Better), "presets: 全部非升級 holds no upgrade and no gem",
             string.Join(", ", nonUp.Select(i => $"{i.Name}={GearEval.VerdictName(h.Judge(i))}")));
+        f.ApplyPreset("commonmagic");
+        Check(f.Pick(h).Contains(lowC) && f.Pick(h).Contains(lowM) && !f.Pick(h).Contains(rareLow) && f.Pick(h).All(i => i.Rarity <= Rarity.Magic),
+            "presets: 普通與魔法 picks only common and magic pieces");
+        f.ApplyPreset("rarebelow");
+        Check(f.Pick(h).Contains(rareLow) && f.Pick(h).All(i => i.Rarity <= Rarity.Rare),
+            "presets: 稀有以下 picks rare and below");
+        f.ApplyPreset("belowlevel");
+        Check(f.Pick(h).Contains(lowC) && !f.Pick(h).Contains(highM) && !f.Pick(h).Contains(gem),
+            "presets: 低於目前等級 picks low gear, never gems");
+        f.ApplyPreset("all");
+        Check(f.Active && f.Pick(h).Count == d.Bag.Count, "presets: 全部 is active and picks the whole bag");
         // a combined filter: rarity AND kind AND affix
         var f2 = new BagFilter(); f2.Rarities[(int)Rarity.Magic] = true; f2.Kind = Array.FindIndex(BagFilter.Kinds, k => k.kind == ItemKind.Boots);
         Check(f2.Pick(h).Count == 2 && f2.Pick(h).All(i => i.Kind == ItemKind.Boots && i.Rarity == Rarity.Magic), "filter: rarity and kind combine");

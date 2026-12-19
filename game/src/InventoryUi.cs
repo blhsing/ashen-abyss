@@ -820,7 +820,7 @@ public partial class InventoryUi : UiPanel
     private const float DollGrowMax = 48f;
     private static float DollGrow => MathF.Round(DollGrowMax * Mathf.Clamp((1.3f - UiTheme.TextScale) / 0.3f, 0f, 1f));
     private const float SmithRange = 9f;
-    private const string IdleHint = "左鍵：裝備　右鍵：卸下或選取寶石　Shift＋左鍵／R：標記回收　X：標記丟棄　L：鎖定　F：篩選";
+    private const string IdleHint = "左鍵：裝備　右鍵：卸下或選取寶石　Shift＋左鍵／R：標記回收　X：標記丟棄　L：鎖定　F：篩選　M：標記模式";
     private static readonly string[] SheetTabs = { "總覽", "攻勢", "守禦", "巧用", "裝備組" };
 
     // paper-doll cells: column (-1 = along the left edge, 1 = along the right edge, 0 = the middle: the two hands side by
@@ -845,6 +845,17 @@ public partial class InventoryUi : UiPanel
     private Control _doll, _cells, _nicheRim, _bagBox;
     private HeroPortrait3D _portrait;           // the hero, alive, in the niche between the two columns of cells
     private Button _junkBtn, _discardBtn, _filterBtn;
+    private Button _markRecycleBtn, _markDiscardBtn;
+    private PopupMenu _quickMenu;
+    // mark mode （標記模式）: while on, left click / drag paints that mark instead of equipping (right click or the
+    // mode button again leaves it). A stroke applies the first cell's resulting state to every cell it crosses.
+    private BagMark _markMode;
+    private bool _painting;
+    private BagMark _paintTo;
+    private int _paintCount;
+    private readonly HashSet<string> _painted = new();
+    private string _anchorUid;          // last bag item clicked, for Shift range marking in mark mode
+    private readonly Dictionary<string, SlotView> _bagViews = new();
     private PanelContainer _dollFrame, _filterFrame;
     private VBoxContainer _filterBody;
     private ScrollContainer _filterScroll;
@@ -886,6 +897,7 @@ public partial class InventoryUi : UiPanel
         EnsureBuilt();
         _open = true;
         _gemPick = null;
+        _markMode = BagMark.None; _painting = false;
         _msgT = 0;
         _faults = 0;
         Hook(Game.I?.Hero);
@@ -901,6 +913,7 @@ public partial class InventoryUi : UiPanel
     {
         _open = false;
         _gemPick = null;
+        _markMode = BagMark.None; _painting = false;
         _board.Clear();
         Hook(null);
         _portrait?.Unload();        // nothing is rendered and no model is kept while the panel is away
@@ -946,6 +959,7 @@ public partial class InventoryUi : UiPanel
         if (_dirty) Rebuild();
         if (_settle > 0) { _settle--; return; }     // rebuilt cells get their place at the end of the frame: hover resumes on the next
         _board.Poll(this);
+        PaintTick();
     }
 
     // ───────────────────────── static layout ─────────────────────────
@@ -1081,6 +1095,20 @@ public partial class InventoryUi : UiPanel
         tools.AddChild(_bagCount);
         right.AddChild(tools);
 
+        // bulk marking without the filter panel: a paint mode for hand-picking, and one-click preset marks
+        var markRow = new HBoxContainer();
+        markRow.AddThemeConstantOverride("separation", 10);
+        var markCap = UiTheme.Label("批次標記", UiTheme.FsCaption, UiTheme.Dim);
+        markCap.VerticalAlignment = VerticalAlignment.Center;
+        markRow.AddChild(markCap);
+        _markRecycleBtn = ItemUi.Btn("標回收", () => ToggleMarkMode(BagMark.Recycle), UiTheme.FsCaption);
+        markRow.AddChild(_markRecycleBtn);
+        _markDiscardBtn = ItemUi.Btn("標丟棄", () => ToggleMarkMode(BagMark.Discard), UiTheme.FsCaption);
+        markRow.AddChild(_markDiscardBtn);
+        markRow.AddChild(ItemUi.Btn("快速標記", OpenQuickMenu, UiTheme.FsCaption));
+        markRow.AddChild(ItemUi.Btn("清除標記", () => { int n = _hero?.ClearMarks() ?? 0; Say(n > 0 ? $"已清除 {n} 件物品的標記。" : "沒有需要清除的標記。"); }, UiTheme.FsCaption));
+        right.AddChild(markRow);
+
         // hint and message line: room for two lines is always kept, so a long message wraps (and ends in an ellipsis
         // only past the second line) and the frame does not change height when the text does
         _msg = UiTheme.Wrapped(UiTheme.Label(IdleHint, UiTheme.FsCaption, UiTheme.Dim));
@@ -1112,6 +1140,7 @@ public partial class InventoryUi : UiPanel
         ItemUi.Clear(_moneyBox);
         _moneyBox.AddChild(ItemUi.Money(_board, d));
         ItemUi.Clear(_bagBox);
+        _bagViews.Clear();
         _bagBox.AddChild(ItemUi.Well(ItemUi.BagGrid(_board, h, BagCell, OnBagLeft, OnBagRight, BagHint, DecorateBag)));
         _bagCount.Text = $"行囊 {d.Bag.Count} / {Hero.BagSize}";
         int junk = h.RecycleItems().Count, toss = h.DiscardItems().Count;
@@ -1120,6 +1149,8 @@ public partial class InventoryUi : UiPanel
         _discardBtn.Text = toss > 0 ? $"丟棄（{toss}）" : "丟棄";
         ItemUi.Tone(_discardBtn, toss > 0);
         ItemUi.Tone(_filterBtn, _filterOn || _filter.Active);
+        if (_markRecycleBtn != null) ItemUi.Tone(_markRecycleBtn, _markMode == BagMark.Recycle);
+        if (_markDiscardBtn != null) ItemUi.Tone(_markDiscardBtn, _markMode == BagMark.Discard);
         _dollFrame.Visible = !_filterOn;
         _filterFrame.Visible = _filterOn;
         if (_filterOn) BuildFilter(h);
@@ -1130,7 +1161,14 @@ public partial class InventoryUi : UiPanel
     {
         _msgT = 0f;
         if (_msg == null) return;
-        if (_gemPick != null)
+        if (_markMode != BagMark.None)
+        {
+            _msg.Text = _markMode == BagMark.Recycle
+                ? "標記回收模式：左鍵點選或按住拖曳塗抹標記，Shift＋左鍵標記範圍，右鍵結束。標好後到鐵匠處按「回收」。"
+                : "標記丟棄模式：左鍵點選或按住拖曳塗抹標記，Shift＋左鍵標記範圍，右鍵結束。標好後按「丟棄」。";
+            _msg.AddThemeColorOverride("font_color", _markMode == BagMark.Recycle ? ItemUi.RecycleColor : ItemUi.JunkColor);
+        }
+        else if (_gemPick != null)
         {
             _msg.Text = $"鑲嵌「{_gemPick.Name}」：點擊一件有空插槽的裝備（右鍵取消）";
             _msg.AddThemeColorOverride("font_color", ItemUi.PickColor);
@@ -1638,13 +1676,30 @@ public partial class InventoryUi : UiPanel
     /// <summary>Marks every item the filter shows (locked items and, for presets, legendary / unique pieces with a power are left alone).</summary>
     private void MarkShown(BagMark m)
     {
+        if (_hero == null) return;
+        if (!_filter.Active) { Fail("請先設定篩選條件，再一次標記所有符合的物品。"); return; }
+        MarkWith(_filter, m);
+    }
+
+    /// <summary>How many bag items a bulk mark would newly mark, and what it would skip (the quick menu's counts).</summary>
+    private int MarkableCount(BagFilter f, BagMark m)
+    {
+        var h = _hero;
+        if (h == null) return 0;
+        return f.Pick(h, ItemMarks.IsNew).Count(i => !h.IsProtected(i) && i.Aspect == null && i.Unique == null
+            && h.MarkOf(i) != m && h.WhyCantMark(i, m) == null);
+    }
+
+    /// <summary>Bulk-marks everything a filter picks. Preset picks never take a legendary / unique piece with a
+    /// power, and locked or gear-set items are always left alone; the message says what was skipped.</summary>
+    private void MarkWith(BagFilter f, BagMark m)
+    {
         var h = _hero;
         if (h == null) return;
-        if (!_filter.Active) { Fail("請先設定篩選條件，再一次標記所有符合的物品。"); return; }
-        var shown = _filter.Pick(h, ItemMarks.IsNew);
+        var shown = f.Pick(h, ItemMarks.IsNew);
         int locked = shown.Count(i => h.IsProtected(i));
         int special = 0;
-        if (_filter.Preset != null) { special = shown.Count(i => !h.IsProtected(i) && (i.Aspect != null || i.Unique != null)); shown.RemoveAll(i => i.Aspect != null || i.Unique != null); }
+        if (f.Preset != null) { special = shown.Count(i => !h.IsProtected(i) && (i.Aspect != null || i.Unique != null)); shown.RemoveAll(i => i.Aspect != null || i.Unique != null); }
         int gems = m == BagMark.Recycle ? shown.Count(i => !i.IsEquip) : 0;
         int n = h.MarkAll(shown, m);
         var skipped = new List<string>();
@@ -1653,7 +1708,150 @@ public partial class InventoryUi : UiPanel
         if (gems > 0) skipped.Add($"{gems} 顆寶石無法回收");
         Snd.Ui("ui_click");
         Say($"已將 {n} 件物品標記為{(m == BagMark.Recycle ? "回收" : "丟棄")}。{(skipped.Count > 0 ? "（略過：" + string.Join("、", skipped) + "）" : "")}");
-        Log.Info("inv", $"bulk mark {m}: {n} marked, skipped locked={locked} special={special} gems={gems} (filter preset={_filter.Preset ?? "-"})");
+        Log.Info("inv", $"bulk mark {m}: {n} marked, skipped locked={locked} special={special} gems={gems} (filter preset={f.Preset ?? "-"})");
+    }
+
+    // ───────────────────────── quick bulk marks （快速標記） ─────────────────────────
+
+    /// <summary>One-click bulk marks, with live counts: the common clean-out rules, no filter panel needed.
+    /// Every entry is a BagFilter preset, so the same protections apply (locked, gear-set and powered
+    /// legendary / unique pieces are never taken).</summary>
+    private static readonly (string preset, BagMark mark, string label)[] QuickMarks =
+    {
+        ("nonupgrade", BagMark.Recycle, "非升級裝備 → 回收"),
+        ("commonmagic", BagMark.Recycle, "普通與魔法 → 回收"),
+        ("rarebelow", BagMark.Recycle, "稀有以下 → 回收"),
+        ("belowlevel", BagMark.Recycle, "低於目前等級 → 回收"),
+        ("otherclass", BagMark.Recycle, "非本職業 → 回收"),
+        ("all", BagMark.Recycle, "全部未鎖定裝備 → 回收"),
+        ("commonmagic", BagMark.Discard, "普通與魔法 → 丟棄"),
+        ("nonupgrade", BagMark.Discard, "非升級裝備 → 丟棄"),
+    };
+
+    private void OpenQuickMenu()
+    {
+        var h = _hero;
+        if (h == null) return;
+        if (_quickMenu == null || !IsInstanceValid(_quickMenu))
+        {
+            _quickMenu = new PopupMenu();
+            _quickMenu.AddThemeFontSizeOverride("font_size", UiTheme.Fs(UiTheme.FsRow));
+            _quickMenu.IdPressed += id => Log.Guard("ui", () => QuickMarkPick((int)id));
+            AddChild(_quickMenu);
+        }
+        _quickMenu.Clear();
+        for (int i = 0; i < QuickMarks.Length; i++)
+        {
+            var (preset, mark, label) = QuickMarks[i];
+            var f = new BagFilter();
+            f.ApplyPreset(preset);
+            int n = MarkableCount(f, mark);
+            _quickMenu.AddItem($"{label}（{n} 件）", i);
+            _quickMenu.SetItemDisabled(i, n == 0);
+            if (i == 5) _quickMenu.AddSeparator();
+        }
+        _quickMenu.Position = (Vector2I)GetViewport().GetMousePosition();
+        _quickMenu.Popup();
+        Snd.Ui("ui_click");
+    }
+
+    private void QuickMarkPick(int id)
+    {
+        if (id < 0 || id >= QuickMarks.Length) return;
+        var (preset, mark, _) = QuickMarks[id];
+        var f = new BagFilter();
+        f.ApplyPreset(preset);
+        MarkWith(f, mark);
+    }
+
+    // ───────────────────────── mark mode （標記模式） ─────────────────────────
+
+    private void ToggleMarkMode(BagMark m)
+    {
+        _markMode = _markMode == m ? BagMark.None : m;
+        _painting = false;
+        _gemPick = null;
+        Snd.Ui("ui_click");
+        _msgT = 0f;
+        _dirty = true;
+        Log.Info("inv", $"mark mode {_markMode}");
+    }
+
+    private void ExitMarkMode()
+    {
+        if (_markMode == BagMark.None) return;
+        _markMode = BagMark.None;
+        _painting = false;
+        Snd.Ui("ui_click");
+        _msgT = 0f;
+        _dirty = true;
+    }
+
+    /// <summary>Left press in mark mode: toggles the cell and starts a paint stroke (or, with Shift, marks the
+    /// whole bag range from the last clicked item to this one).</summary>
+    private void MarkPress(Item it)
+    {
+        var h = _hero;
+        if (h == null || _markMode == BagMark.None) return;
+        if (Input.IsKeyPressed(Key.Shift) && _anchorUid != null && _anchorUid != it.Uid) { MarkRange(it); return; }
+        string why = h.WhyCantMark(it, _markMode);
+        if (why != null && h.MarkOf(it) != _markMode) { Fail(why); return; }
+        _paintTo = h.MarkOf(it) == _markMode ? BagMark.None : _markMode;
+        _painting = true;
+        _paintCount = 0;
+        _painted.Clear();
+        PaintCell(it);
+        _anchorUid = it.Uid;
+    }
+
+    private void MarkRange(Item it)
+    {
+        var h = _hero;
+        var bag = h.D.Bag;
+        int a = bag.FindIndex(i => i.Uid == _anchorUid), b = bag.FindIndex(i => i.Uid == it.Uid);
+        if (a < 0 || b < 0) { _anchorUid = it.Uid; return; }
+        var range = bag.Skip(Math.Min(a, b)).Take(Math.Abs(a - b) + 1).ToList();
+        int n = _markMode == BagMark.None ? 0 : h.MarkAll(range, _markMode);
+        _anchorUid = it.Uid;
+        Snd.Ui("ui_click");
+        Say($"已將範圍內的 {n} 件物品標記為{(_markMode == BagMark.Recycle ? "回收" : "丟棄")}。（鎖定或在裝備組中的不會被標記）");
+        Log.Info("inv", $"range mark {_markMode}: {n} of {range.Count}");
+    }
+
+    /// <summary>Applies the stroke's state to one cell without a rebuild (the badge catches up when the stroke
+    /// ends); an outline shows the change at once.</summary>
+    private void PaintCell(Item it)
+    {
+        var h = _hero;
+        if (h == null || it == null || !_painted.Add(it.Uid)) return;
+        if (h.MarkOf(it) == _paintTo) return;
+        if (!h.SetMark(it, _paintTo, false)) return;
+        _paintCount++;
+        if (_bagViews.TryGetValue(it.Uid, out var v) && GodotObject.IsInstanceValid(v.Node))
+            ItemUi.Outline(v.Node, _paintTo == BagMark.Recycle ? ItemUi.RecycleColor : _paintTo == BagMark.Discard ? ItemUi.JunkColor : UiTheme.Dim, 3);
+    }
+
+    /// <summary>While the button is held, every bag cell the pointer crosses takes the stroke's state.</summary>
+    private void PaintTick()
+    {
+        if (!_painting) return;
+        if (!Input.IsMouseButtonPressed(MouseButton.Left)) { EndPaint(); return; }
+        var it = _board.Hovered;
+        if (it != null && _hero != null && _hero.InBag(it)) PaintCell(it);
+    }
+
+    private void EndPaint()
+    {
+        _painting = false;
+        if (_paintCount > 0)
+        {
+            Snd.Ui("ui_click");
+            Say(_paintTo == BagMark.None
+                ? $"已取消 {_paintCount} 件物品的標記。"
+                : $"已將 {_paintCount} 件物品標記為{(_paintTo == BagMark.Recycle ? "回收" : "丟棄")}。");
+            Log.Info("inv", $"paint mark {_paintTo}: {_paintCount} items");
+        }
+        _dirty = true;      // badges and the 回收 / 丟棄 counts catch up
     }
 
     private void ClearShownMarks()
@@ -1752,6 +1950,7 @@ public partial class InventoryUi : UiPanel
                 case Key.X when it != null && _hero.InBag(it): ToggleOne(it, BagMark.Discard); break;
                 case Key.L when it != null: ToggleLockOf(it); break;
                 case Key.C: ClearShownMarks(); break;
+                case Key.M: ToggleMarkMode(k.ShiftPressed ? BagMark.Discard : BagMark.Recycle); break;
                 default: done = false; break;
             }
         }
@@ -1761,6 +1960,10 @@ public partial class InventoryUi : UiPanel
 
     private void DecorateBag(Item it, SlotView v)
     {
+        _bagViews[it.Uid] = v;
+        // in mark mode the cells that can still take the mark carry a faint rim in its colour
+        if (_markMode != BagMark.None && _hero != null && _hero.MarkOf(it) != _markMode && _hero.WhyCantMark(it, _markMode) == null)
+            ItemUi.Outline(v.Node, new Color(_markMode == BagMark.Recycle ? ItemUi.RecycleColor : ItemUi.JunkColor, 0.45f), 1);
         if (_filterOn && _filter.Active && !Shown(it)) ItemUi.Dimmed(v.Node, 0.66f);      // the filter dims what it does not show
         else if (_filterOn && _filter.Forgeable) GolemUi.ForgeBadge(v.Node);            // [golem] 可鑄造魔像: the forge badge on what the filter shows
         if (_gemPick != null)
@@ -1776,6 +1979,10 @@ public partial class InventoryUi : UiPanel
     {
         var h = _hero;
         if (h == null) return null;
+        if (_markMode != BagMark.None)
+            return ItemUi.Dim(_markMode == BagMark.Recycle
+                ? "左鍵／拖曳：標記或取消回收　Shift＋左鍵：標記範圍　右鍵：結束標記模式"
+                : "左鍵／拖曳：標記或取消丟棄　Shift＋左鍵：標記範圍　右鍵：結束標記模式");
         if (_gemPick != null)
             return ReferenceEquals(it, _gemPick) ? ItemUi.Dim("再次點擊：取消鑲嵌") : it.IsEquip ? SocketHint(it) : ItemUi.Dim("點擊：改選這顆寶石");
         string junk = it.Locked ? "L：解除鎖定" : (h.MarkOf(it) == BagMark.Recycle ? "Shift＋左鍵／R：取消回收" : "Shift＋左鍵／R：標記回收") + "　X：" + (h.MarkOf(it) == BagMark.Discard ? "取消丟棄" : "標記丟棄") + "　L：鎖定";
@@ -1790,9 +1997,10 @@ public partial class InventoryUi : UiPanel
         var h = _hero;
         if (h == null || !h.InBag(it)) return;
         ItemMarks.See(it);
+        if (_markMode != BagMark.None) { MarkPress(it); return; }
         if (_gemPick != null) { TrySocket(it); return; }
         if (Input.IsKeyPressed(Key.Ctrl)) { DropOnGround(h, it); return; }
-        if (Input.IsKeyPressed(Key.Shift)) { ToggleOne(it, BagMark.Recycle); return; }     // Shift＋左鍵: 回收 mark (R does the same, X the 丟棄 mark)
+        if (Input.IsKeyPressed(Key.Shift)) { ToggleOne(it, BagMark.Recycle); _anchorUid = it.Uid; return; }     // Shift＋左鍵: 回收 mark (R does the same, X the 丟棄 mark)
         if (it.Kind == ItemKind.Gem) { BeginGemPick(it); return; }
         EquipFromBag(h, it);
     }
@@ -1802,6 +2010,7 @@ public partial class InventoryUi : UiPanel
         var h = _hero;
         if (h == null || !h.InBag(it)) return;
         ItemMarks.See(it);
+        if (_markMode != BagMark.None) { ExitMarkMode(); return; }
         if (_gemPick != null) { CancelGemPick(); return; }
         if (it.Kind == ItemKind.Gem) { BeginGemPick(it); return; }
         EquipFromBag(h, it);

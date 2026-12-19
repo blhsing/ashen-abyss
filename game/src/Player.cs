@@ -261,14 +261,21 @@ public partial class Player : Actor
         Hover = null; HoverObj = null;
         HoverKind = HoverAct.None;
         if (Game.I.UiBlocksMouse) return;
-        // enemies are picked a little above the ground so tall monsters are easy to click
+        // enemies are picked along their whole body (ground, chest and head height), so clicking a tall
+        // monster's head or nameplate still attacks it instead of becoming a move order past it
         float t2 = Mathf.Abs(d.Y) > 1e-4f ? (1.0f - o.Y) / d.Y : 0;
         Vector2 aimHigh = World.To2(o + d * t2);
         float best = 1e9f;
         foreach (var m in World.Monsters)
         {
             if (m.Dead || m.Untargetable || m.Stealthed) continue;
-            float dist = Mathf.Min(m.Pos2.DistanceTo(Aim), m.Pos2.DistanceTo(aimHigh)) - m.Radius;
+            float dist = Mathf.Min(m.Pos2.DistanceTo(Aim), m.Pos2.DistanceTo(aimHigh));
+            if (d.Y < -1e-4f)
+            {
+                float th = (m.HeightM - o.Y) / d.Y;
+                if (th > 0f) dist = Mathf.Min(dist, m.Pos2.DistanceTo(World.To2(o + d * th)));
+            }
+            dist -= m.Radius;
             if (dist < 1.1f && dist < best) { best = dist; Hover = m; }
         }
         if (Hover == null) HoverObj = Interactable.Pick(Aim, 1.6f);
@@ -318,6 +325,25 @@ public partial class Player : Actor
         if (_act == Act.Free || _act == Act.Channel || MobileCasting) HandleOrders(dt);      // MOBILE: a Mobile cast walks on (Player.Mobile.cs)
         MobileTickEnd(dt);
         ClearPress();
+    }
+
+    private float _clickDiagAt = -10f;
+
+    /// <summary>Why a left click near an enemy became a move order (user report 2026-12-19: clicking an enemy
+    /// only moved). Throttled; silent when no enemy is anywhere near the click.</summary>
+    private void LogClickMiss()
+    {
+        if ((float)Game.I.Time - _clickDiagAt < 2f) return;
+        Monster near = null; float bd = 4f;
+        foreach (var m in World.Monsters)
+        {
+            if (m.Dead) continue;
+            float dd = m.Pos2.DistanceTo(Aim) - m.Radius;
+            if (dd < bd) { bd = dd; near = m; }
+        }
+        if (near == null) return;
+        _clickDiagAt = (float)Game.I.Time;
+        Log.Info("hero", $"left click near {near.Def?.Id} became a move: aim=({Aim.X:0.0},{Aim.Y:0.0}) enemy=({near.Pos2.X:0.0},{near.Pos2.Y:0.0}) edgeDist={bd:0.00} untargetable={near.Untargetable} stealthed={near.Stealthed} hoverObj={HoverObj?.Kind ?? "-"} uiBlocks={Game.I.UiBlocksMouse}");
     }
 
     private void ClearPress() { for (int i = 0; i < 6; i++) _press[i] = false; _pressEvade = false; _pressPotion = false; }
@@ -408,6 +434,7 @@ public partial class Player : Actor
         }
         else if ((_press[0] || Held(0)) && Hover == null && HoverObj == null && !shift && !Game.I.UiBlocksMouse)
         {
+            if (_press[0]) LogClickMiss();
             // a fresh click on the ground cancels the attack order; dragging the held button keeps attacking the same enemy
             bool attacking = !_press[0] && (_chSlot == 0 && _chTarget != null || _keepSlot == 0 && ValidTarget(_keepTarget));
             if (!attacking)

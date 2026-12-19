@@ -19,6 +19,8 @@ namespace AshenAbyss;
 ///             the expectations to --gpexpect=&lt;file&gt; and quits (the quit autosave).
 ///   verify  — after --load: compares the resumed level with --gpexpect.
 ///   portal  — opens a town portal from here (T), quits in town; verify then takes the portal back.
+///   boss    — self-contained: a fresh lampknight (slot 92) in wastes_boss clicks the boss, plain, after
+///             opening/closing the inventory, and on the head / nameplate. Needs --god; no player save.
 /// Ends with Game.Quit (saves). Use private slots 90-99.
 /// </summary>
 public partial class GameplayTest : Node
@@ -39,7 +41,7 @@ public partial class GameplayTest : Node
         if (_run == null)
         {
             if (G.State != Game.GameState.Play || P == null || !IsInstanceValid(P) || G.Level == null) return;
-            _run = _mode switch { "cancel" => Cancel(), "save" => SaveRun(), "verify" => Verify(), "portal" => PortalRun(), "portalback" => PortalBack(), "idle" => IdleCheck(), "chaseall" => ChaseAll(), "saveall" => SaveAll(), "verifyall" => VerifyAll(), "stash" => StashTest(), _ => Chase() };
+            _run = _mode switch { "cancel" => Cancel(), "save" => SaveRun(), "verify" => Verify(), "portal" => PortalRun(), "portalback" => PortalBack(), "idle" => IdleCheck(), "chaseall" => ChaseAll(), "saveall" => SaveAll(), "verifyall" => VerifyAll(), "stash" => StashTest(), "boss" => BossClick(), _ => Chase() };
             return;
         }
         if (G.State != Game.GameState.Play) return;          // a loading screen in between: wait
@@ -64,6 +66,55 @@ public partial class GameplayTest : Node
         var p = P; var lv = G.Level;
         Log.Info(Cat, $"woke in {lv.AreaId} seed={lv.Seed} at ({p.Pos2.X:0.000},{p.Pos2.Y:0.000}) facing={p.Facing:0.000} checkpoint=({lv.Checkpoint.X:0.0},{lv.Checkpoint.Y:0.0}) monsters={World.Monsters.Count}");
         Check(true, $"idle: loaded into {lv.AreaId}");
+    }
+
+    /// <summary>--gptest=boss: click the level boss with the basic skill, once plain and once after opening and
+    /// closing the inventory in the arena (the user''s 2026-12-19 report: left-clicking an enemy only moved).
+    /// Self-contained: it makes its own hero in a test slot and travels to the boss area, so it never depends
+    /// on (or touches) a player save. Run with --god.</summary>
+    private IEnumerator<float> BossClick()
+    {
+        var n = NewHero(92, "lampknight", "wastes_boss");
+        while (n.MoveNext()) yield return n.Current;
+        yield return 0.5f;
+        var p = P; var lv = G.Level; var boss = lv.BossMon;
+        Check(boss != null && IsInstanceValid(boss), $"boss-click: boss present area={lv.AreaId} arena=({lv.ArenaPos.X:0},{lv.ArenaPos.Y:0}) r={lv.ArenaRadius:0} doorSealed={lv.DoorSealed}");
+        if (boss == null || !IsInstanceValid(boss)) yield break;
+        p.Life = p.MaxLife;
+        Vector2 spot = World.Grid.NearestWalk(lv.ArenaPos + new Vector2(0, lv.ArenaRadius * 0.55f));
+        p.Teleport(spot); G.Cam?.Snap();
+        yield return 1.0f;          // engage + boss zoom
+        for (int round = 0; round < 2; round++)
+        {
+            if (round == 1)
+            {
+                G.Ui.Open("inventory");
+                yield return 1.0f;
+                G.Ui.Close("inventory");
+                yield return 0.5f;
+            }
+            for (int i = 0; i < 5; i++) { PointAt(boss); yield return 0.05f; }
+            var hover = p.Hover; var kind = p.HoverKind;
+            Log.Info(Cat, $"boss-click round={round} hover={Id(hover)} kind={kind} uiBlocks={G.UiBlocksMouse} anyOpen={G.Ui.AnyOpen} overUi={G.Ui.MouseOverUi} input={p.InputEnabled} dist={p.Pos2.DistanceTo(boss.Pos2):0.0} bossUntargetable={boss.Untargetable} bossStealthed={boss.Stealthed} aim=({p.Aim.X:0.0},{p.Aim.Y:0.0}) bossPos=({boss.Pos2.X:0.0},{boss.Pos2.Y:0.0})");
+            Check(hover == boss && kind == Player.HoverAct.Attack, $"boss-click round={round}: hover is the boss");
+            int f0 = p.Fired; float life0 = boss.Life; Vector2 at = p.Pos2;
+            Player.TestLeft = true; Click(0);
+            float el = 0f;
+            while (el < 6f && p.Fired == f0) { yield return 0.1f; el += 0.1f; if (IsInstanceValid(boss)) PointAt(boss); }
+            Player.TestLeft = false; Player.TestMouse = null;
+            Check(p.Fired > f0, $"boss-click round={round}: click fired basic skill fired={p.Fired - f0} after={el:0.0}s bossLife {life0:0}->{boss.Life:0} moved={p.Pos2.DistanceTo(at):0.0}m distNow={p.Pos2.DistanceTo(boss.Pos2):0.0} {p.ChaseDebug} last={p.LastChaseEnd}");
+            yield return 1.0f;
+            p.Stop(); p.Teleport(spot); G.Cam?.Snap();
+            yield return 0.5f;
+        }
+        // clicking the boss's head, or just above it where the nameplate sits, must still hover it
+        foreach (float h in new[] { boss.HeightM, boss.HeightM + 0.6f })
+        {
+            for (int i = 0; i < 5; i++) { Player.TestMouse = Screen(boss.GlobalPosition + Vector3.Up * h); yield return 0.05f; }
+            Check(p.Hover == boss, $"boss-click head h={h:0.0} (heightM={boss.HeightM:0.0}): hover={Id(p.Hover)} kind={p.HoverKind}");
+            Player.TestMouse = null;
+            yield return 0.2f;
+        }
     }
 
     private void Check(bool ok, string what)
