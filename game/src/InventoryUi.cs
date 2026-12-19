@@ -64,6 +64,7 @@ public sealed class SlotBoard
 {
     private readonly List<SlotView> _views = new();
     private SlotView _cur;
+    private bool _curAlt;               // Alt state the shown tooltip was built with (it retargets a ring comparison)
     private Panel _glow;
     public Action<SlotView> OnHover;
     public Item Hovered => _cur?.Item;
@@ -107,8 +108,9 @@ public sealed class SlotBoard
                 }
             }
         }
-        if (ReferenceEquals(hit, _cur)) return;
-        _cur = hit;
+        bool alt = Input.IsKeyPressed(Key.Alt);
+        if (ReferenceEquals(hit, _cur) && alt == _curAlt) return;
+        _cur = hit; _curAlt = alt;
         HoveredItem = hit?.Item;          // SYSTEMS: G opens the 武器指南 on the item under the pointer, whichever panel shows it
         DetachGlow();
         var ui = Game.I?.Ui;
@@ -371,14 +373,29 @@ public static class ItemUi
         return 1;
     }
 
+    /// <summary>
+    /// The ring slot a bag ring would go into from the inventory: the first ring slot, or the second while Alt is
+    /// held — hover comparison and click agree, and Alt flips both live. An empty slot is filled before either
+    /// worn ring is replaced. Null for anything that is not a ring.
+    /// </summary>
+    public static EquipSlot? RingTarget(Hero h, Item it)
+    {
+        if (h == null || it == null || it.Kind != ItemKind.Ring) return null;
+        var want = Input.IsKeyPressed(Key.Alt) ? EquipSlot.Ring2 : EquipSlot.Ring1;
+        var other = want == EquipSlot.Ring1 ? EquipSlot.Ring2 : EquipSlot.Ring1;
+        return h.D.Equip[(int)want] != null && h.D.Equip[(int)other] == null ? other : want;
+    }
+
     public static string Tip(SlotView v)
     {
         var it = v.Item;
         if (it == null) return v.Text ?? "";
         var h = Game.I?.Hero;
         bool cmp = v.Compare && h != null && !h.IsEquipped(it);
-        Item eq = cmp ? h.Compared(it) : null, eq2 = cmp ? h.ComparedExtra(it) : null;
-        string bb = ItemText.Tooltip(it, eq, h?.D.Level ?? 99, eq != null || eq2 != null, eq2, cmp ? h : null);
+        var ringSlot = cmp ? RingTarget(h, it) : null;
+        Item eq = !cmp ? null : ringSlot != null ? h.D.Equip[(int)ringSlot] : h.Compared(it);
+        Item eq2 = cmp ? h.ComparedExtra(it) : null;
+        string bb = ItemText.Tooltip(it, eq, h?.D.Level ?? 99, eq != null || eq2 != null, eq2, cmp ? h : null, ringSlot);
         string extra = v.Extra?.Invoke(it);
         return string.IsNullOrEmpty(extra) ? bb : bb + "\n" + extra;
     }
@@ -388,12 +405,14 @@ public static class ItemUi
     {
         var h = Game.I?.Hero;
         if (h == null || it == null || h.IsEquipped(it)) return null;
-        var eq = h.Compared(it);
+        var ringSlot = RingTarget(h, it);
+        var eq = ringSlot != null ? h.D.Equip[(int)ringSlot] : h.Compared(it);
         var eq2 = h.ComparedExtra(it);
         if (eq == null || ReferenceEquals(eq, it)) eq = null;
         if (eq == null && eq2 == null) return null;
-        // a two-hand weapon against main hand + off hand: both worn pieces are shown
-        string s = eq != null ? Dim("— 目前裝備 —") + "\n" + ItemText.Tooltip(eq, null, h.D.Level, false) : "";
+        // a two-hand weapon against main hand + off hand: both worn pieces are shown; a ring names its slot
+        string head = ringSlot == EquipSlot.Ring1 ? "— 目前戒指一（Alt：改比戒指二）—" : ringSlot == EquipSlot.Ring2 ? "— 目前戒指二（放開 Alt：改比戒指一）—" : "— 目前裝備 —";
+        string s = eq != null ? Dim(head) + "\n" + ItemText.Tooltip(eq, null, h.D.Level, false) : "";
         if (eq2 != null) s += (s.Length > 0 ? "\n\n" : "") + Dim("— 目前副手 —") + "\n" + ItemText.Tooltip(eq2, null, h.D.Level, false);
         return s;
     }
@@ -415,7 +434,12 @@ public static class ItemUi
     };
 
     /// <summary>Caption of a worn slot: 主手 / 副手 for the hands, the item kind otherwise.</summary>
-    public static string SlotName(EquipSlot s) => s == EquipSlot.MainHand ? "主手" : s == EquipSlot.OffHand ? "副手" : Names.Kind(KindOf(s));
+    public static string SlotName(EquipSlot s) => s switch
+    {
+        EquipSlot.MainHand => "主手", EquipSlot.OffHand => "副手",
+        EquipSlot.Ring1 => "戒指一", EquipSlot.Ring2 => "戒指二",
+        _ => Names.Kind(KindOf(s)),
+    };
 
     // ───────────────────────── style ─────────────────────────
 
@@ -1989,7 +2013,9 @@ public partial class InventoryUi : UiPanel
         if (it.Kind == ItemKind.Gem) return ItemUi.Dim(junk + "\nCtrl＋左鍵：丟在地上");
         string why = h.WhyCantEquip(it);
         return (why != null ? ItemUi.Col(Palette.Bad, why) + "\n" : "") + ItemUi.Dim("左鍵：裝備　" + junk
-            + (it.Kind == ItemKind.Weapon && !it.TwoHand && ItemDb.Allows(h.Class, it.Base, EquipSlot.OffHand) ? "\nAlt＋左鍵：裝備在副手" : "") + "\nCtrl＋左鍵：丟在地上");
+            + (it.Kind == ItemKind.Weapon && !it.TwoHand && ItemDb.Allows(h.Class, it.Base, EquipSlot.OffHand) ? "\nAlt＋左鍵：裝備在副手" : "")
+            + (it.Kind == ItemKind.Ring && h.D.Equip[(int)EquipSlot.Ring1] != null && h.D.Equip[(int)EquipSlot.Ring2] != null ? "\n左鍵：取代戒指一　Alt＋左鍵：取代戒指二" : "")
+            + "\nCtrl＋左鍵：丟在地上");
     }
 
     private void OnBagLeft(Item it)
@@ -2018,9 +2044,10 @@ public partial class InventoryUi : UiPanel
 
     private void EquipFromBag(Hero h, Item it)
     {
-        // Alt＋click puts a one-hand weapon in the off hand (dual-wield classes); otherwise the item finds its own slot
+        // Alt＋click puts a one-hand weapon in the off hand (dual-wield classes); a ring goes to the slot the
+        // hover comparison showed (first ring, second with Alt); otherwise the item finds its own slot
         EquipSlot? slot = it.Kind == ItemKind.Weapon && !it.TwoHand && Input.IsKeyPressed(Key.Alt) && ItemDb.Allows(h.Class, it.Base, EquipSlot.OffHand)
-            ? EquipSlot.OffHand : null;
+            ? EquipSlot.OffHand : ItemUi.RingTarget(h, it);
         string why = h.WhyCantEquip(it, slot);
         if (why != null)
         {

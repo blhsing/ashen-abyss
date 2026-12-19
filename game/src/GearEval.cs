@@ -95,14 +95,15 @@ public static class GearEval
         return new Hero(d);
     }
 
-    /// <summary>A copy of the hero (no buffs) with <paramref name="it"/> put on as Hero.Equip would (whatever it takes off is gone).</summary>
-    public static Hero Simulate(Hero h, Item it)
+    /// <summary>A copy of the hero (no buffs) with <paramref name="it"/> put on as Hero.Equip would (whatever it takes off is gone).
+    /// <paramref name="into"/> forces the slot (a ring into Ring1 or Ring2, to judge each swap on its own).</summary>
+    public static Hero Simulate(Hero h, Item it, EquipSlot? into = null)
     {
         var d = h.D.ShallowCopy();
         var e = (Item[])h.D.Equip.Clone();
         int at = Array.IndexOf(e, it);
         if (at >= 0) e[at] = null;
-        var slot = h.TargetSlot(it);
+        var slot = into ?? h.TargetSlot(it);
         e[(int)slot] = it;
         if (slot == EquipSlot.MainHand && it.TwoHand) e[(int)EquipSlot.OffHand] = null;
         if (slot == EquipSlot.OffHand && e[(int)EquipSlot.MainHand] is { } m && m.TwoHand) e[(int)EquipSlot.MainHand] = null;
@@ -133,18 +134,18 @@ public static class GearEval
     /// Judges an item for this hero (cached until the gear, level, board, skills or weighting change). Worn items and
     /// gems are NotGear; a weapon or off-hand the class cannot hold (or another class's unique) is Unusable.
     /// </summary>
-    public static GearJudgement Judge(Hero h, Item it)
+    public static GearJudgement Judge(Hero h, Item it, EquipSlot? into = null)
     {
         if (h == null || it == null || !it.IsEquip || h.IsEquipped(it)) return new GearJudgement { Verdict = GearVerdict.NotGear };
         if (!h.UsableByClass(it)) return new GearJudgement { Verdict = GearVerdict.Unusable, Special = it.Aspect != null || it.Unique != null };
-        string key = Sig(h, it);
+        string key = Sig(h, it) + "|" + (into?.ToString() ?? "auto");
         if (Cache.TryGetValue(key, out var j)) return j;
         if (Cache.Count > 4000) Cache.Clear();
         j = new GearJudgement { Special = it.Aspect != null || it.Unique != null, NeedLevel = it.ReqLevel > h.D.Level ? it.ReqLevel : 0 };
         try
         {
             var before = Baseline(h);
-            var after = Simulate(h, it);
+            var after = Simulate(h, it, into);
             float o0 = Offense(before), d0 = Defense(before), o1 = Offense(after), d1 = Defense(after);
             j.Off = o0 > 0f ? o1 / o0 - 1f : 0f;
             j.Def = d0 > 0f ? d1 / d0 - 1f : 0f;

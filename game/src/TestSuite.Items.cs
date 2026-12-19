@@ -246,6 +246,11 @@ public sealed partial class TestSuite
         for (int i = 0; i < 30; i++) { float mid = (lo + hi) * 0.5f; var (of, de) = Try(mid); if (de < -of) lo = mid; else hi = mid; }
         var ringB = Plain(ItemKind.Ring, 300, ClassId.Emberblade, null, (Stat.Armor, MathF.Round(hi)));
         var jr = GearEval.Judge(h, ringB);
+        // each ring swap judged on its own: over the crit ring offence falls, over the filler it does not
+        var jOverCrit = GearEval.Judge(h, ringB, EquipSlot.Ring1);
+        var jOverFiller = GearEval.Judge(h, ringB, EquipSlot.Ring2);
+        Check(jOverCrit.Off < jOverFiller.Off - 0.01f && GearEval.Simulate(h, ringB, EquipSlot.Ring2).D.Equip[(int)EquipSlot.Ring2] == ringB,
+            "gear eval: a ring is judged against each worn ring separately", $"over crit {GearEval.Line(jOverCrit)} / over filler {GearEval.Line(jOverFiller)}");
         Check(jr.Verdict == GearVerdict.Similar && jr.Off < 0f && jr.Def > 0f, "gear eval: swapping crit for armour is 相近", $"{GearEval.Line(jr)} (armour {MathF.Round(hi)} for 9% crit; replaces {h.Compared(ringB)?.Affixes.FirstOrDefault()?.Stat})");
 
         // 3. a two-hand weapon against main hand + off hand (lamp knight, sword and shield)

@@ -866,7 +866,7 @@ public static class ItemText
     /// <param name="alsoReplaced">a second worn item this one would also take off (a two-hand weapon clears the off hand;
     /// an off-hand clears a two-hand weapon): its affixes count as lost and its name is shown.</param>
     /// <param name="judge">the hero to judge the item for (GearEval): adds the 升級／相近／較差 line under the type line.</param>
-    public static string Tooltip(Item it, Item equipped = null, int playerLevel = 99, bool showCompare = true, Item alsoReplaced = null, Hero judge = null)
+    public static string Tooltip(Item it, Item equipped = null, int playerLevel = 99, bool showCompare = true, Item alsoReplaced = null, Hero judge = null, EquipSlot? judgeSlot = null)
     {
         var sb = new StringBuilder();
         var rc = Palette.Rarity(it.Rarity);
@@ -926,8 +926,10 @@ public static class ItemText
         }
         if (judge != null && it.IsEquip && !judge.IsEquipped(it))
         {
-            var jj = GearEval.Judge(judge, it);
+            var jj = GearEval.Judge(judge, it, judgeSlot);
             string line = jj.Verdict == GearVerdict.Unusable && hand ? "" : GearEval.Line(jj);      // the red banner above already says it
+            if (line.Length > 0 && judgeSlot is EquipSlot.Ring1 or EquipSlot.Ring2)
+                line = $"[color=#{Hex(Palette.TextDim)}]取代{(judgeSlot == EquipSlot.Ring1 ? "戒指一" : "戒指二")}：[/color]" + line;
             if (line.Length > 0) sb.Append(line).Append('\n');
         }
         { string forge = me != null ? GolemForge.TooltipLine(me, it) : null; if (forge != null) sb.Append(forge).Append('\n'); }     // [golem] the iron golem's forge verdict (Soulbinder)
